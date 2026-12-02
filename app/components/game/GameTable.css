@@ -1154,50 +1154,50 @@
 }
 
 
-/* Topla siva tema — samo ekran aktivne partije. */
+/* Antracitna tema — samo ekran aktivne partije. */
 .game-only-page,
 .game-only-page .belot-game,
 .belot-game {
-  background: radial-gradient(ellipse at 55% 35%, #858680 0%, #777873 52%, #62635e 100%);
+  background: radial-gradient(ellipse at 55% 35%, #353a40 0%, #292d32 52%, #202428 100%);
   color: #f7f5ef;
 }
 .belot-game .belot-sidebar-card {
-  background: #494d49;
+  background: #1d2125;
   color: #f7f5ef;
-  border-color: #a7a69d;
+  border-color: #62676c;
 }
 .belot-game .result-table,
 .belot-game .result-header,
 .belot-game .round-history-toggle,
 .belot-game .round-history {
-  background: #414540;
+  background: #191d21;
   color: #f7f5ef;
-  border-color: #92958b;
+  border-color: #555b62;
 }
 .belot-game .result-row {
-  background: #62665e;
+  background: #343a40;
   color: #fff;
-  border-color: #92958b;
+  border-color: #555b62;
 }
 .belot-game .result-row.total-row {
-  background: #50544e;
+  background: #292e34;
 }
 .belot-game .round-history-header,
 .belot-game .round-history-row {
-  background: #50544e;
+  background: #292e34;
   color: #f7f5ef;
 }
 .belot-game .belot-sidebar .game-chat-panel {
-  background: #494d49;
-  border-color: #96988e;
+  background: #1d2125;
+  border-color: #50565c;
   color: #f7f5ef;
 }
 .belot-game .game-chat-input-row input {
-  background: #353934;
-  border-color: #777b72;
+  background: #15191d;
+  border-color: #454b52;
 }
 .belot-game .belot-trump-corner {
-  background: linear-gradient(145deg, #60645b, #41453f);
+  background: linear-gradient(145deg, #383e45, #20252a);
 }
 .belot-game .belot-main-panel > .belot-hand-area {
   background: transparent;
@@ -1206,5 +1206,5 @@
 }
 .belot-game .profile-name-button {
   color: #fff;
-  text-shadow: 0 1px 3px #353832;
+  text-shadow: 0 1px 3px #15191d;
 }
