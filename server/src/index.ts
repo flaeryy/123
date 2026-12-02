@@ -141,8 +141,15 @@ function stopTurnTimer(roomCode: string) {
   timerStates.delete(roomCode);
 }
 
+// Privremeno isključeno radi testiranja gameplaya.
+const TURN_TIMER_ENABLED = false;
+
 function syncTurnTimer(state: GameState) {
   const code = state.roomCode;
+  if (!TURN_TIMER_ENABLED) {
+    stopTurnTimer(code);
+    return;
+  }
   const number = state.phase === "trump_call" ? state.trumpTurnPlayerNumber
     : state.phase === "declarations" ? state.declarationTurnPlayerNumber
     : state.phase === "playing" ? state.currentPlayerNumber : null;
