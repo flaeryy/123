@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import HungarianCard from "./HungarianCard";
 import GameToast from "./GameToast";
 import "./GameTable.css";
@@ -43,7 +43,8 @@ type GameTableProps = {
   turnDuration?: number | null;
   viewerId: string;
   currentUserId?: number;
-  onOpenProfile?: (username: string) => void;
+  onOpenProfile?: (username: string, anchor: DOMRect) => void;
+  onCloseProfile?: () => void;
   messages?: ChatMessage[];
   chatInput?: string;
   onChatInputChange?: (value: string) => void;
@@ -216,6 +217,7 @@ export default function GameTable({
   viewerId,
   currentUserId,
   onOpenProfile,
+  onCloseProfile,
   messages = [],
   chatInput = "",
   onChatInputChange,
@@ -254,6 +256,8 @@ export default function GameTable({
   onSubmitDeclarations,
   onStartNextDeal,
 }: GameTableProps) {
+  const profileHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); }, []);
   const [showRoundHistory, setShowRoundHistory] = useState(false);
   const [turnNow, setTurnNow] = useState(() => Date.now());
   useEffect(() => {
@@ -525,7 +529,7 @@ export default function GameTable({
                     isCurrent ? "active-player" : ""
                   }`}
                 >
-                  <div className="player-avatar" role="button" tabIndex={0} aria-label={`Profil igrača ${player.username}`} onMouseEnter={() => onOpenProfile?.(player.username)} onClick={() => onOpenProfile?.(player.username)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpenProfile?.(player.username); } }} style={isCurrent && turnFraction !== null ? {
+                  <div className="player-avatar" role="button" tabIndex={0} aria-label={`Profil igrača ${player.username}`} onMouseEnter={(event) => { const anchor = event.currentTarget.getBoundingClientRect(); if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); profileHoverTimer.current = setTimeout(() => onOpenProfile?.(player.username, anchor), 500); }} onMouseLeave={() => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); onCloseProfile?.(); }} onClick={(event) => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); onOpenProfile?.(player.username, event.currentTarget.getBoundingClientRect()); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpenProfile?.(player.username, event.currentTarget.getBoundingClientRect()); } }} style={isCurrent && turnFraction !== null ? {
                     borderColor: "transparent",
                     background: `linear-gradient(#fff, #fff) padding-box, conic-gradient(#e7c66b ${turnFraction * 360}deg, #173a2d 0deg) border-box`,
                     boxShadow: "0 3px 12px rgba(0,0,0,.32)",
