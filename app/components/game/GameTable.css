@@ -75,37 +75,39 @@
 
 .belot-trump-corner {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 0;
+  right: 0;
   z-index: 10;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 9px;
-  padding: 9px 14px;
-  border: 1px solid #d6bd78;
-  border-radius: 12px;
-  background: #103b2c;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  justify-content: center;
+  gap: 5px;
+  min-width: 90px;
+  max-width: 145px;
+  padding: 10px 12px 8px;
+  border-left: 1px solid rgba(214, 189, 120, .5);
+  border-bottom: 1px solid rgba(214, 189, 120, .5);
+  border-radius: 0 0 0 18px;
+  background: linear-gradient(145deg, #25513e, #102d23);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,.18);
 }
-
-.belot-trump-corner span {
-  color: #e7c66b;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
 .belot-trump-corner img {
-  width: 25px;
-  height: 25px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.3));
 }
-
 .belot-trump-corner strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
+  font-weight: 700;
+  color: #f3dfaa;
 }
-
 /* IGRACI - AVATARI CENTRIRANI NA RUBU STOLA */
 .belot-table-wrapper .table-player {
   position: absolute;
@@ -572,14 +574,19 @@
     --slide-x: 110px;
   }
   .belot-trump-corner {
-    top: 5px;
-    right: 5px;
-    gap: 5px;
+    top: 0;
+    right: 0;
+    min-width: 62px;
+    max-width: 100px;
+    gap: 3px;
     padding: 5px 8px;
   }
   .belot-trump-corner img {
-    width: 19px;
-    height: 19px;
+    width: 30px;
+    height: 30px;
+  }
+  .belot-trump-corner strong {
+    font-size: 11px;
   }
   .belot-hand-area {
     margin-top: 12px;
