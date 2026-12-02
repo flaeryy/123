@@ -116,6 +116,7 @@ type ClientGameState = {
     team1: number;
     team2: number;
     winningTeam: 1 | 2 | null;
+    contractMade?: boolean;
     declarationPoints: number;
   } | null;
   currentPlayerNumber: number;
