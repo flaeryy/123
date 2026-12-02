@@ -641,12 +641,10 @@ export default function GameTable({
         </section>
       </div>
 
-      {(phase === "round_finished" || phase === "finished") && (
+      {phase === "finished" && (
         <div className="game-finished-message">
           <strong>
-            {phase === "finished"
-              ? `Meč je završio. Pobjeđuje ekipa ${matchWinnerTeam ?? ""}!`
-              : `Dijeljenje ${roundNumber} je završeno.`}
+            {`Meč je završio. Pobjeđuje ekipa ${matchWinnerTeam ?? ""}!`}
           </strong>
           <span>
             Ova runda: {finalScore?.team1 ?? 0} : {finalScore?.team2 ?? 0}
