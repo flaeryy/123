@@ -15,6 +15,9 @@ export type ClientGamePlayer = {
 };
 
 export type ClientGameState = {
+  turnDeadline?: number | null;
+  turnDuration?: number | null;
+  serverTime?: number;
   roomCode: string;
   players: ClientGamePlayer[];
   phase:
