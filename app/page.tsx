@@ -584,7 +584,7 @@ function HomeContent() {
     socket.on("room_updated", handleRoomUpdated);
     function handleTurnTimeout(data: { message: string; socketId: string }) {
       setPendingBelaCard(null);
-      setTurnTimeout({ message: data.message, own: data.socketId === socket.id });
+      setTurnTimeout({ message: data.message, own: data.socketId === socket?.id });
     }
     function handleTurnTimeoutClosed() {
       setCurrentRoom(null);
