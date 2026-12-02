@@ -48,6 +48,7 @@ type GameTableProps = {
   onChatInputChange?: (value: string) => void;
   onSendChat?: () => void;
   trump: BelotSuit | null;
+  trumpCallerName?: string;
   team1Score: number;
   team2Score: number;
   team1MatchScore?: number;
@@ -218,6 +219,7 @@ export default function GameTable({
   onChatInputChange,
   onSendChat,
   trump,
+  trumpCallerName,
   team1Score,
   team2Score,
   team1MatchScore = team1Score,
@@ -432,14 +434,14 @@ export default function GameTable({
         </aside>
         <section className="belot-main-panel">
           {trump && (
-            <div className="belot-trump-corner">
-              <span>ADUT</span>
+            <div className="belot-trump-corner" title={`Adut: ${SUITS[trump].name}${trumpCallerName ? ` · Pozvao: ${trumpCallerName}` : ""}`}>
+
               <img
                 src={SUITS[trump].icon}
                 alt={SUITS[trump].name}
                 className="trump-icon"
               />
-              <strong>{SUITS[trump].name}</strong>
+              <strong>{trumpCallerName ?? SUITS[trump].name}</strong>
             </div>
           )}
 
