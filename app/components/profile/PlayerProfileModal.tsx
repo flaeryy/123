@@ -74,7 +74,7 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
   }
 
   return (
-    <div className={anchor ? "profile-popover" : "profile-overlay"} style={anchor ? { position: "fixed", zIndex: 1000, width: "min(300px, calc(100vw - 16px))", left: Math.max(8, Math.min(window.innerWidth - 308, anchor.right + 10 <= window.innerWidth - 300 ? anchor.right + 10 : anchor.left - 310)), top: Math.max(8, Math.min(anchor.top, window.innerHeight - 340)), pointerEvents: "none" } : undefined} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className={anchor ? "profile-popover" : "profile-overlay"} style={anchor ? { position: "fixed", zIndex: 1000, width: "min(300px, calc(100vw - 16px))", left: Math.max(8, Math.min(window.innerWidth - 308, anchor.right + 10 <= window.innerWidth - 300 ? anchor.right + 10 : anchor.left - 310)), top: Math.max(8, Math.min(anchor.top - (profile?.id === myUserId ? 110 : 0), window.innerHeight - (profile?.id === myUserId ? 410 : 340))), pointerEvents: "none" } : undefined} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="profile-modal" style={anchor ? { width: "100%", padding: 14, maxHeight: "calc(100vh - 16px)", overflow: "auto", pointerEvents: "auto" } : undefined} role="dialog" aria-modal={!anchor} aria-label="Profil igrača">
         <header className="profile-modal-header">
           <h2>Profil igrača</h2>
