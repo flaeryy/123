@@ -609,7 +609,7 @@ function HomeContent() {
       setPendingBelaCard(null);
       setTurnTimeout({
         message: data.message,
-        own: data.socketId === socket.id,
+        own: data.socketId === socket?.id,
       });
     }
     function handleTurnTimeoutClosed() {
