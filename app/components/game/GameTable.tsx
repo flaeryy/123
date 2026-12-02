@@ -525,7 +525,7 @@ export default function GameTable({
                     isCurrent ? "active-player" : ""
                   }`}
                 >
-                  <div className="player-avatar" style={isCurrent && turnFraction !== null ? {
+                  <div className="player-avatar" role="button" tabIndex={0} aria-label={`Profil igrača ${player.username}`} onMouseEnter={() => onOpenProfile?.(player.username)} onClick={() => onOpenProfile?.(player.username)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpenProfile?.(player.username); } }} style={isCurrent && turnFraction !== null ? {
                     borderColor: "transparent",
                     background: `linear-gradient(#fff, #fff) padding-box, conic-gradient(#e7c66b ${turnFraction * 360}deg, #173a2d 0deg) border-box`,
                     boxShadow: "0 3px 12px rgba(0,0,0,.32)",
@@ -568,7 +568,7 @@ export default function GameTable({
                       </div>
                     ))}
                   <div className="player-info">
-                    <button type="button" className="profile-name-button" onClick={() => onOpenProfile?.(player.username)}><strong>{player.username}</strong></button>
+                    <span className="profile-name-button" style={{ cursor: "default" }}><strong>{player.username}</strong></span>
                   </div>
                   {isCurrent && <span className="turn-indicator">●</span>}
                 </div>
