@@ -29,6 +29,7 @@ export type ClientGameState = {
     | "round_finished"
     | "finished";
   trumpSuit: BelotSuit | null;
+  trumpCallerPlayerNumber?: number | null;
   trumpTurnPlayerNumber: 1 | 2 | 3 | 4;
   declarationTurnPlayerNumber: 1 | 2 | 3 | 4 | null;
   completedDeclarationPlayers: number[];
