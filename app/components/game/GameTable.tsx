@@ -341,6 +341,8 @@ export default function GameTable({
   const positions = ["bottom", "right", "top", "left"] as const;
   const viewer = players.find((player) => player.id === viewerId);
   const viewerSeat = viewer?.seat ?? 0;
+  // Mi = vlastita ekipa, Vi = protivnici (sjedala 0/2 i 1/3).
+  const viewerIsTeam2 = viewerSeat % 2 === 1;
 
   const sortedPlayers = [...players].sort((a, b) => {
     const aPosition = (a.seat - viewerSeat + 4) % 4;
@@ -381,18 +383,18 @@ export default function GameTable({
 
               <div className="result-row">
                 <span>Ovo dijeljenje</span>
-                <strong>{finalScore?.team1 ?? team1Score}</strong>
-                <strong>{finalScore?.team2 ?? team2Score}</strong>
+                <strong>{viewerIsTeam2 ? (finalScore?.team2 ?? team2Score) : (finalScore?.team1 ?? team1Score)}</strong>
+                <strong>{viewerIsTeam2 ? (finalScore?.team1 ?? team1Score) : (finalScore?.team2 ?? team2Score)}</strong>
               </div>
               <div className="result-row">
                 <span>Zvanja</span>
-                <strong>{team1DeclarationPoints + team1Bela}</strong>
-                <strong>{team2DeclarationPoints + team2Bela}</strong>
+                <strong>{viewerIsTeam2 ? (team2DeclarationPoints + team2Bela) : (team1DeclarationPoints + team1Bela)}</strong>
+                <strong>{viewerIsTeam2 ? (team1DeclarationPoints + team1Bela) : (team2DeclarationPoints + team2Bela)}</strong>
               </div>
               <div className="result-row total-row">
                 <span>Ukupno</span>
-                <strong>{team1MatchScore}</strong>
-                <strong>{team2MatchScore}</strong>
+                <strong>{viewerIsTeam2 ? (team2MatchScore) : (team1MatchScore)}</strong>
+                <strong>{viewerIsTeam2 ? (team1MatchScore) : (team2MatchScore)}</strong>
               </div>
 
               <button
@@ -415,8 +417,8 @@ export default function GameTable({
                   {roundHistory.map((round) => (
                     <div className="round-history-row" key={round.roundNumber}>
                       <span>{round.roundNumber}.</span>
-                      <strong>{round.team1}</strong>
-                      <strong>{round.team2}</strong>
+                      <strong>{viewerIsTeam2 ? (round.team2) : (round.team1)}</strong>
+                      <strong>{viewerIsTeam2 ? (round.team1) : (round.team2)}</strong>
                     </div>
                   ))}
 
@@ -648,13 +650,13 @@ export default function GameTable({
       {phase === "finished" && (
         <div className="game-finished-message">
           <strong>
-            {`Meč je završio. Pobjeđuje ekipa ${matchWinnerTeam ?? ""}!`}
+            {`Meč je završio. ${matchWinnerTeam ? (matchWinnerTeam === (viewerIsTeam2 ? 2 : 1) ? "Pobijedili smo!" : "Protivnici su pobijedili!") : ""}`}
           </strong>
           <span>
             Ova runda: {finalScore?.team1 ?? 0} : {finalScore?.team2 ?? 0}
           </span>
           <span>
-            Meč do 1001: {team1MatchScore} : {team2MatchScore}
+            Meč do 1001: {viewerIsTeam2 ? (team2MatchScore) : (team1MatchScore)} : {viewerIsTeam2 ? (team1MatchScore) : (team2MatchScore)}
           </span>
         </div>
       )}
