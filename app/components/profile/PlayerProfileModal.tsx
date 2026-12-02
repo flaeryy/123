@@ -22,9 +22,10 @@ type Props = {
   myUserId: number;
   apiUrl: string;
   onClose: () => void;
+  anchor?: DOMRect;
 };
 
-export default function PlayerProfileModal({ userId, username, myUserId, apiUrl, onClose }: Props) {
+export default function PlayerProfileModal({ userId, username, myUserId, apiUrl, onClose, anchor }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
@@ -73,8 +74,8 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
   }
 
   return (
-    <div className="profile-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="profile-modal" role="dialog" aria-modal="true" aria-label="Profil igrača">
+    <div className={anchor ? "profile-popover" : "profile-overlay"} style={anchor ? { position: "fixed", zIndex: 1000, width: "min(300px, calc(100vw - 16px))", left: Math.max(8, Math.min(window.innerWidth - 308, anchor.right + 10 <= window.innerWidth - 300 ? anchor.right + 10 : anchor.left - 310)), top: Math.max(8, Math.min(anchor.top, window.innerHeight - 340)), pointerEvents: "none" } : undefined} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="profile-modal" style={anchor ? { width: "100%", padding: 14, maxHeight: "calc(100vh - 16px)", overflow: "auto", pointerEvents: "auto" } : undefined} role="dialog" aria-modal={!anchor} aria-label="Profil igrača">
         <header className="profile-modal-header">
           <h2>Profil igrača</h2>
           <button type="button" onClick={onClose} aria-label="Zatvori profil">×</button>
@@ -90,7 +91,7 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
                 <p>★ Rejting {profile.rating} / 10</p>
                 <small>Član od {new Date(profile.createdAt).toLocaleDateString("hr-HR")}</small>
               </div>
-              {profile.id === myUserId && (
+              {!anchor && profile.id === myUserId && (
                 <button className="profile-edit" type="button" onClick={() => setEditing(!editing)}>
                   {editing ? "Odustani" : "Promijeni avatar"}
                 </button>
