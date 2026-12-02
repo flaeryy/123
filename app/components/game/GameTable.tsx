@@ -38,6 +38,8 @@ type GameTableProps = {
   playedCards: PlayedCard[];
   trickCollectWinner?: number | null;
   currentPlayerId: string | null;
+  turnDeadline?: number | null;
+  turnDuration?: number | null;
   viewerId: string;
   currentUserId?: number;
   onOpenProfile?: (username: string) => void;
@@ -206,6 +208,8 @@ export default function GameTable({
   playedCards,
   trickCollectWinner = null,
   currentPlayerId,
+  turnDeadline,
+  turnDuration,
   viewerId,
   currentUserId,
   onOpenProfile,
@@ -247,6 +251,20 @@ export default function GameTable({
   onStartNextDeal,
 }: GameTableProps) {
   const [showRoundHistory, setShowRoundHistory] = useState(false);
+  const [turnNow, setTurnNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (turnDeadline == null) return;
+    let frame = 0;
+    const tick = () => {
+      setTurnNow(Date.now());
+      if (Date.now() < turnDeadline) frame = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [turnDeadline]);
+  const turnFraction = turnDeadline != null && turnDuration
+    ? Math.max(0, Math.min(1, (turnDeadline - turnNow) / (turnDuration * 1000)))
+    : null;
   const [playerAvatars, setPlayerAvatars] = useState<Record<string, number>>({});
   const playerNamesKey = players.map((player) => player.username).join("|");
 
@@ -503,7 +521,11 @@ export default function GameTable({
                     isCurrent ? "active-player" : ""
                   }`}
                 >
-                  <div className="player-avatar">
+                  <div className="player-avatar" style={isCurrent && turnFraction !== null ? {
+                    borderColor: "transparent",
+                    background: `linear-gradient(#fff, #fff) padding-box, conic-gradient(#e7c66b ${turnFraction * 360}deg, #173a2d 0deg) border-box`,
+                    boxShadow: "0 3px 12px rgba(0,0,0,.32)",
+                  } : undefined}>
                     <img
                       src={`/avatars/avatar-${String(playerAvatars[player.username] ?? 1).padStart(2, "0")}.png`}
                       alt={player.username}
