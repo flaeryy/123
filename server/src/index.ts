@@ -16,6 +16,7 @@ import {
   type GameState,
 } from "./game/game-engine.js";
 
+import { TurnTimerManager } from "./game/turn-timer.js";
 import type { Card, Suit } from "./game/cards.js";
 import { getTrickWinner, getLegalCards } from "./game/rules.js";
 import { registerAuthRoutes } from "./auth/auth.routes.js";
@@ -132,6 +133,67 @@ function broadcastAvailablePlayers() {
 
 // Aktivne partije u memoriji servera, povezane s kodom sobe.
 const activeGames = new Map<string, GameState>();
+const turnTimers = new TurnTimerManager();
+const timerStates = new Map<string, GameState>();
+
+function stopTurnTimer(roomCode: string) {
+  turnTimers.stop(roomCode);
+  timerStates.delete(roomCode);
+}
+
+function syncTurnTimer(state: GameState) {
+  const code = state.roomCode;
+  const number = state.phase === "trump_call" ? state.trumpTurnPlayerNumber
+    : state.phase === "declarations" ? state.declarationTurnPlayerNumber
+    : state.phase === "playing" ? state.currentPlayerNumber : null;
+  const player = state.players.find(p => p.playerNumber === number);
+  if (!player || state.activeDeclarations.length || pendingTrickResolutions.has(code) || pendingDeclarationReveals.has(code)) {
+    stopTurnTimer(code);
+    return;
+  }
+  if (timerStates.get(code) === state && turnTimers.isRunning(code)) return;
+  timerStates.set(code, state);
+  turnTimers.start(code, state.matchSettings.turnDuration, () => {
+    if (activeGames.get(code) !== state) return;
+    stopTurnTimer(code);
+    // Odmah blokiraj sve daljnje poteze.
+    activeGames.delete(code);
+    pendingRoomOperations.add(code);
+    const message = `${player.username} je napustio igru. Partija je prekinuta.`;
+    io.to(code).emit("turn_timeout", { message, socketId: player.socketId });
+    setTimeout(() => {
+      void closeTimedOutRoom(code, player.socketId, message);
+    }, 3000);
+  });
+}
+
+async function closeTimedOutRoom(code: string, offender: string, message: string) {
+  try {
+    const room = roomManager.closeRoom(code);
+    if (room) {
+      for (const member of room.players) {
+        const client = io.sockets.sockets.get(member.id);
+        if (member.id !== offender) client?.emit("room_closed", { message });
+        else client?.emit("turn_timeout_closed");
+        client?.leave(code);
+      }
+    }
+    await db.transaction(async tx => {
+      const [game] = await tx.select({ id: games.id, status: games.status })
+        .from(games).where(eq(games.roomCode, code)).limit(1);
+      if (game && game.status !== "finished") {
+        await tx.delete(gamePlayers).where(eq(gamePlayers.gameId, game.id));
+        await tx.delete(games).where(eq(games.id, game.id));
+      }
+    });
+  } catch (error) {
+    console.error("Greška pri zatvaranju neaktivne partije:", error);
+  } finally {
+    pendingRoomOperations.delete(code);
+    io.emit("public_rooms_updated", roomManager.listPublicRooms());
+    broadcastAvailablePlayers();
+  }
+}
 const pendingTrickResolutions = new Set<string>();
 const pendingDeclarationReveals = new Set<string>();
 const pendingRoomOperations = new Set<string>();
@@ -203,6 +265,9 @@ function getPlayerGameView(state: GameState, socketId: string) {
 
   return {
     ...publicState,
+    turnDeadline: turnTimers.getDeadline(state.roomCode),
+    turnDuration: turnTimers.getDuration(state.roomCode),
+    serverTime: Date.now(),
     remainingCards: [],
     players: state.players.map((item) => ({
       sameIpWarning: flaggedSocketIds(state.players.map((p) => p.socketId)).has(
@@ -959,6 +1024,7 @@ io.on("connection", (socket) => {
 
   // POMOĆNA FUNKCIJA: slanje privatnog prikaza partije svakom igraču.
   function broadcastGameState(state: GameState) {
+    syncTurnTimer(state);
     for (const player of state.players) {
       io.to(player.socketId).emit(
         "game_state",
@@ -1041,6 +1107,10 @@ io.on("connection", (socket) => {
       }
 
       const gameState = activeGames.get(room.code);
+        const turnDeadline = turnTimers.getDeadline(room.code);
+        if (turnDeadline !== null && Date.now() >= turnDeadline) {
+          throw new Error("Vrijeme za potez je isteklo.");
+        }
 
       if (!gameState) {
         throw new Error("Partija nije pronađena.");
@@ -1088,6 +1158,10 @@ io.on("connection", (socket) => {
         }
 
         const gameState = activeGames.get(room.code);
+        const turnDeadline = turnTimers.getDeadline(room.code);
+        if (turnDeadline !== null && Date.now() >= turnDeadline) {
+          throw new Error("Vrijeme za potez je isteklo.");
+        }
 
         if (!gameState) {
           throw new Error("Partija nije pronađena.");
@@ -1144,6 +1218,8 @@ io.on("connection", (socket) => {
             activeDeclarations: [],
           };
 
+          pendingDeclarationReveals.delete(room.code);
+          revealRoomCode = null;
           activeGames.set(room.code, clearedRevealState);
           broadcastGameState(clearedRevealState);
         }
@@ -1176,6 +1252,10 @@ io.on("connection", (socket) => {
       }
 
       const gameState = activeGames.get(room.code);
+        const turnDeadline = turnTimers.getDeadline(room.code);
+        if (turnDeadline !== null && Date.now() >= turnDeadline) {
+          throw new Error("Vrijeme za potez je isteklo.");
+        }
 
       if (!gameState) {
         throw new Error("Partija nije pronađena.");
@@ -1220,6 +1300,10 @@ io.on("connection", (socket) => {
       }
 
       const gameState = activeGames.get(room.code);
+        const turnDeadline = turnTimers.getDeadline(room.code);
+        if (turnDeadline !== null && Date.now() >= turnDeadline) {
+          throw new Error("Vrijeme za potez je isteklo.");
+        }
 
       if (!gameState) {
         throw new Error("Partija nije pronađena.");
@@ -1303,6 +1387,10 @@ io.on("connection", (socket) => {
         }
 
         const gameState = activeGames.get(room.code);
+        const turnDeadline = turnTimers.getDeadline(room.code);
+        if (turnDeadline !== null && Date.now() >= turnDeadline) {
+          throw new Error("Vrijeme za potez je isteklo.");
+        }
 
         if (!gameState) {
           throw new Error("Partija nije pronađena.");
@@ -1396,6 +1484,11 @@ io.on("connection", (socket) => {
           updatedState.phase === "round_finished" ||
           updatedState.phase === "finished"
         ) {
+          if (!lockedRoomCode) {
+            pendingTrickResolutions.add(room.code);
+            lockedRoomCode = room.code;
+            stopTurnTimer(room.code);
+          }
           // Kod DOSTA partija moze zavrsiti usred dijeljenja bez finalScore.
           if (
             updatedState.callingTeam === null ||
@@ -1467,6 +1560,10 @@ io.on("connection", (socket) => {
           });
         }
 
+        if (lockedRoomCode) {
+          pendingTrickResolutions.delete(lockedRoomCode);
+          lockedRoomCode = null;
+        }
         // Ažuriranje stanja partije u memoriji servera.
         activeGames.set(room.code, updatedState);
 
@@ -1484,6 +1581,7 @@ io.on("connection", (socket) => {
             team1Score: updatedState.team1MatchScore,
             team2Score: updatedState.team2MatchScore,
           });
+          stopTurnTimer(room.code);
           activeGames.delete(room.code);
           const closedRoom = roomManager.closeRoom(room.code);
           if (closedRoom) {
@@ -1518,6 +1616,8 @@ io.on("connection", (socket) => {
           activeGames.get(lockedRoomCode) === visibleTrickState
         ) {
           activeGames.set(lockedRoomCode, previousGameState);
+          pendingTrickResolutions.delete(lockedRoomCode);
+          lockedRoomCode = null;
           broadcastGameState(previousGameState);
         }
 
@@ -1528,6 +1628,8 @@ io.on("connection", (socket) => {
       } finally {
         if (lockedRoomCode) {
           pendingTrickResolutions.delete(lockedRoomCode);
+          const current = activeGames.get(lockedRoomCode);
+          if (current) broadcastGameState(current);
         }
       }
     },
@@ -1548,6 +1650,10 @@ io.on("connection", (socket) => {
       }
 
       const gameState = activeGames.get(room.code);
+        const turnDeadline = turnTimers.getDeadline(room.code);
+        if (turnDeadline !== null && Date.now() >= turnDeadline) {
+          throw new Error("Vrijeme za potez je isteklo.");
+        }
 
       if (!gameState) {
         throw new Error("Partija nije pronađena.");
@@ -1664,6 +1770,7 @@ io.on("connection", (socket) => {
 
       // Spremanje aktivne partije u memoriju servera.
       activeGames.set(room.code, seededGameState);
+      syncTurnTimer(seededGameState);
 
       // Svaki igrač dobiva vlastiti prikaz partije.
       for (const player of room.players) {
@@ -1755,6 +1862,7 @@ async function removeRoomMember(
       const closedRoom = roomManager.closeRoom(roomCode);
       if (!closedRoom) return false;
 
+      stopTurnTimer(roomCode);
       activeGames.delete(roomCode);
       socketUsers.delete(socketId);
       for (const member of members) {
@@ -1792,6 +1900,7 @@ async function removeRoomMember(
     }
 
     if (gameWasInProgress) {
+      stopTurnTimer(roomCode);
       activeGames.delete(roomCode);
     }
 
