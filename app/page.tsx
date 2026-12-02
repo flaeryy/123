@@ -89,6 +89,7 @@ type ClientGameState = {
     | "round_finished"
     | "finished";
   trumpSuit: BelotSuit | null;
+  trumpCallerPlayerNumber?: number | null;
   trumpTurnPlayerNumber: 1 | 2 | 3 | 4;
   declarationTurnPlayerNumber: 1 | 2 | 3 | 4 | null;
   completedDeclarationPlayers: number[];
@@ -1506,6 +1507,7 @@ function HomeContent() {
           onChatInputChange={setChatInput}
           onSendChat={sendChatMessage}
           trump={gameState.trumpSuit}
+          trumpCallerName={gameState.players.find(player => player.playerNumber === gameState.trumpCallerPlayerNumber)?.username}
           team1Score={gameState.team1TrickPoints}
           team2Score={gameState.team2TrickPoints}
           phase={gameState.phase}
