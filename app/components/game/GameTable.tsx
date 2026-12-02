@@ -73,6 +73,7 @@ type GameTableProps = {
     team1: number;
     team2: number;
     winningTeam: 1 | 2 | null;
+    contractMade?: boolean;
     declarationPoints: number;
   } | null;
   canStartNextDeal?: boolean;
@@ -481,6 +482,16 @@ export default function GameTable({
                 <div className="empty-table-message">Čeka se prva karta...</div>
               )}
             </div>
+
+            {(phase === "round_finished" || phase === "finished") &&
+              finalScore?.contractMade === false && finalScore.winningTeam !== null && (
+                <div className="declaration-reveal" role="status" style={{ minHeight: 76, zIndex: 12 }}>
+                  <strong style={{ fontSize: 13, letterSpacing: "0.12em" }}>PAD</strong>
+                  <span style={{ color: "#f8f5e9", fontWeight: 700, textAlign: "center" }}>
+                    {players.filter((player) => player.seat % 2 === (finalScore.winningTeam === 1 ? 1 : 0)).map((player) => player.username).join(" i ")} su pali!
+                  </span>
+                </div>
+              )}
 
             <GameDialogs
               phase={phase}
