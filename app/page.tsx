@@ -666,6 +666,11 @@ function HomeContent() {
       return;
     }
 
+    if (turnTimeout || currentGame.phase !== "playing" || currentGame.activeDeclarations.length > 0 || currentGame.currentPlayerNumber !== currentPlayer.playerNumber) {
+      showGameNotice("Niste na redu");
+      return;
+    }
+
     const hasTrumpKing = currentPlayer.hand.some(
       (handCard) =>
         handCard.suit === currentGame.trumpSuit && handCard.rank === "K",
@@ -1475,6 +1480,7 @@ function HomeContent() {
           turnDeadline={turnTimeout ? null : gameState.turnDeadline}
           turnDuration={gameState.turnDuration}
           gameNotice={gameNotice?.message}
+          onNotYourTurn={() => showGameNotice("Niste na redu")}
           onCloseGameNotice={() => setGameNotice(null)}
           onOpenProfile={(username) => setProfileTarget({ username })}
           players={gameState.players.map((player) => ({
