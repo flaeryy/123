@@ -94,7 +94,6 @@ function roomWithIpWarnings(room: Room) {
   };
 }
 
-
 type OnlinePlayer = {
   userId: number;
   username: string;
@@ -117,7 +116,8 @@ function getAvailablePlayers(): OnlinePlayer[] {
     players.set(user.userId, {
       userId: user.userId,
       username: user.username,
-      rating: typeof socket.data.rating === "number" ? socket.data.rating : undefined,
+      rating:
+        typeof socket.data.rating === "number" ? socket.data.rating : undefined,
     });
   }
 
@@ -136,7 +136,14 @@ const pendingTrickResolutions = new Set<string>();
 const pendingDeclarationReveals = new Set<string>();
 const pendingRoomOperations = new Set<string>();
 // Jedna aktivna pozivnica po sobi i primatelju; istek nakon 60 sekundi.
-const pendingInvites = new Map<string, { senderSocketId: string; targetUserId: number; timer: ReturnType<typeof setTimeout> }>();
+const pendingInvites = new Map<
+  string,
+  {
+    senderSocketId: string;
+    targetUserId: number;
+    timer: ReturnType<typeof setTimeout>;
+  }
+>();
 
 type RoomChatMessage = {
   id: number;
@@ -198,7 +205,9 @@ function getPlayerGameView(state: GameState, socketId: string) {
     ...publicState,
     remainingCards: [],
     players: state.players.map((item) => ({
-      sameIpWarning: flaggedSocketIds(state.players.map((p) => p.socketId)).has(item.socketId),
+      sameIpWarning: flaggedSocketIds(state.players.map((p) => p.socketId)).has(
+        item.socketId,
+      ),
       playerNumber: item.playerNumber,
       socketId: item.socketId,
       username: item.username,
@@ -348,14 +357,19 @@ io.on("connection", (socket) => {
   }
 
   // Rejting se dohvaca iz baze, ne od klijenta.
-  void db.select({ rating: users.rating }).from(users)
-    .where(eq(users.id, authenticatedUser.userId)).limit(1)
+  void db
+    .select({ rating: users.rating })
+    .from(users)
+    .where(eq(users.id, authenticatedUser.userId))
+    .limit(1)
     .then(([row]) => {
       if (!socket.connected) return;
       socket.data.rating = row?.rating ?? 0;
       broadcastAvailablePlayers();
     })
-    .catch((error) => console.error("Dohvat rejtinga aktivnog igraca nije uspio:", error));
+    .catch((error) =>
+      console.error("Dohvat rejtinga aktivnog igraca nije uspio:", error),
+    );
   broadcastAvailablePlayers();
 
   const userId = authenticatedUser.userId;
@@ -390,52 +404,86 @@ io.on("connection", (socket) => {
   });
 
   // Pozivnice smije slati samo domacin aktivne cekaonice.
-  socket.on("invite_room_player", (data: { targetUserId?: number }, callback) => {
-    try {
-      const room = roomManager.getPlayerRoom(socket.id);
-      if (!room || room.status !== "waiting") throw new Error("Soba nije dostupna.");
-      const sender = room.players.find((player) => player.id === socket.id);
-      if (!sender?.isHost) throw new Error("Samo admin moze pozivati igrace.");
-      if (room.players.length >= room.maxPlayers) throw new Error("Soba je puna.");
-      if (!Number.isInteger(data?.targetUserId) || data.targetUserId === sender.userId) throw new Error("Neispravan igrac.");
-      const target = [...io.sockets.sockets.values()].find((item) => {
-        const user = item.data.user as AuthenticatedUser | undefined;
-        return user?.userId === data.targetUserId && !roomManager.getUserRoom(user.userId);
-      });
-      if (!target) throw new Error("Igrac vise nije slobodan.");
-      const inviteKey = `${room.code}:${data.targetUserId}`;
-      if (pendingInvites.has(inviteKey)) throw new Error("Pozivnica je već poslana.");
-      const timer = setTimeout(() => {
-        const pending = pendingInvites.get(inviteKey);
-        if (!pending) return;
-        pendingInvites.delete(inviteKey);
-        io.to(pending.senderSocketId).emit("room_invite_status", { targetUserId: pending.targetUserId, status: "expired" });
-      }, 60000);
-      pendingInvites.set(inviteKey, { senderSocketId: socket.id, targetUserId: data.targetUserId as number, timer });
-      target.emit("room_invite", { roomCode: room.code, hostName: sender.username });
-      callback?.({ success: true });
-    } catch (error) {
-      callback?.({ success: false, message: error instanceof Error ? error.message : "Poziv nije poslan." });
-    }
-  });
+  socket.on(
+    "invite_room_player",
+    (data: { targetUserId?: number }, callback) => {
+      try {
+        const room = roomManager.getPlayerRoom(socket.id);
+        if (!room || room.status !== "waiting")
+          throw new Error("Soba nije dostupna.");
+        const sender = room.players.find((player) => player.id === socket.id);
+        if (!sender?.isHost)
+          throw new Error("Samo admin moze pozivati igrace.");
+        if (room.players.length >= room.maxPlayers)
+          throw new Error("Soba je puna.");
+        if (
+          !Number.isInteger(data?.targetUserId) ||
+          data.targetUserId === sender.userId
+        )
+          throw new Error("Neispravan igrac.");
+        const target = [...io.sockets.sockets.values()].find((item) => {
+          const user = item.data.user as AuthenticatedUser | undefined;
+
+          if (!user) return false;
+
+          return (
+            user.userId === data.targetUserId &&
+            !roomManager.getUserRoom(user.userId)
+          );
+        });
+        if (!target) throw new Error("Igrac vise nije slobodan.");
+        const inviteKey = `${room.code}:${data.targetUserId}`;
+        if (pendingInvites.has(inviteKey))
+          throw new Error("Pozivnica je već poslana.");
+        const timer = setTimeout(() => {
+          const pending = pendingInvites.get(inviteKey);
+          if (!pending) return;
+          pendingInvites.delete(inviteKey);
+          io.to(pending.senderSocketId).emit("room_invite_status", {
+            targetUserId: pending.targetUserId,
+            status: "expired",
+          });
+        }, 60000);
+        pendingInvites.set(inviteKey, {
+          senderSocketId: socket.id,
+          targetUserId: data.targetUserId as number,
+          timer,
+        });
+        target.emit("room_invite", {
+          roomCode: room.code,
+          hostName: sender.username,
+        });
+        callback?.({ success: true });
+      } catch (error) {
+        callback?.({
+          success: false,
+          message:
+            error instanceof Error ? error.message : "Poziv nije poslan.",
+        });
+      }
+    },
+  );
 
   // Odgovor primatelja otključava gumb Pozovi kod admina.
-  socket.on("respond_room_invite", (data: { roomCode?: string; accepted?: boolean }, callback) => {
-    const user = socket.data.user as AuthenticatedUser | undefined;
-    const inviteKey = `${data?.roomCode}:${user?.userId}`;
-    const pending = pendingInvites.get(inviteKey);
-    if (!user || !pending) {
-      callback?.({ success: false, message: "Pozivnica više nije aktivna." });
-      return;
-    }
-    clearTimeout(pending.timer);
-    pendingInvites.delete(inviteKey);
-    io.to(pending.senderSocketId).emit("room_invite_status", {
-      targetUserId: user.userId,
-      status: data.accepted ? "accepted" : "declined",
-    });
-    callback?.({ success: true });
-  });
+  socket.on(
+    "respond_room_invite",
+    (data: { roomCode?: string; accepted?: boolean }, callback) => {
+      const user = socket.data.user as AuthenticatedUser | undefined;
+      const inviteKey = `${data?.roomCode}:${user?.userId}`;
+      const pending = pendingInvites.get(inviteKey);
+      if (!user || !pending) {
+        callback?.({ success: false, message: "Pozivnica više nije aktivna." });
+        return;
+      }
+      clearTimeout(pending.timer);
+      pendingInvites.delete(inviteKey);
+      io.to(pending.senderSocketId).emit("room_invite_status", {
+        targetUserId: user.userId,
+        status: data.accepted ? "accepted" : "declined",
+      });
+      callback?.({ success: true });
+    },
+  );
 
   // KREIRANJE SOBE
   socket.on(
@@ -473,13 +521,22 @@ io.on("connection", (socket) => {
           );
         }
 
-        if (data.turnDuration !== undefined && ![15, 30, 45].includes(data.turnDuration as number)) {
+        if (
+          data.turnDuration !== undefined &&
+          ![15, 30, 45].includes(data.turnDuration as number)
+        ) {
           throw new Error("Trajanje poteza mora biti 15, 30 ili 45 sekundi.");
         }
-        if (data.gameType !== undefined && !["prolaz", "dosta"].includes(data.gameType as string)) {
+        if (
+          data.gameType !== undefined &&
+          !["prolaz", "dosta"].includes(data.gameType as string)
+        ) {
           throw new Error("Nepoznat tip igre.");
         }
-        if (data.targetScore !== undefined && ![501, 701, 1001].includes(data.targetScore as number)) {
+        if (
+          data.targetScore !== undefined &&
+          ![501, 701, 1001].includes(data.targetScore as number)
+        ) {
           throw new Error("Igra se do 501, 701 ili 1001 bod.");
         }
 
@@ -552,7 +609,10 @@ io.on("connection", (socket) => {
           room: roomWithIpWarnings(createdRoom),
         });
 
-        io.to(createdRoom.code).emit("room_updated", roomWithIpWarnings(createdRoom));
+        io.to(createdRoom.code).emit(
+          "room_updated",
+          roomWithIpWarnings(createdRoom),
+        );
         io.emit("public_rooms_updated", roomManager.listPublicRooms());
       } catch (error) {
         if (room) {
@@ -672,7 +732,10 @@ io.on("connection", (socket) => {
         const roomHistory = await fetchRoomChatHistory(joinedRoom.code);
         socket.emit("room_chat_history", roomHistory);
 
-        io.to(joinedRoom.code).emit("room_updated", roomWithIpWarnings(joinedRoom));
+        io.to(joinedRoom.code).emit(
+          "room_updated",
+          roomWithIpWarnings(joinedRoom),
+        );
         io.emit("public_rooms_updated", roomManager.listPublicRooms());
 
         callback?.({
@@ -779,7 +842,10 @@ io.on("connection", (socket) => {
             throw error;
           }
 
-          io.to(room.code).emit("room_updated", roomWithIpWarnings(updatedRoom));
+          io.to(room.code).emit(
+            "room_updated",
+            roomWithIpWarnings(updatedRoom),
+          );
 
           callback?.({ success: true });
         } finally {
@@ -871,7 +937,10 @@ io.on("connection", (socket) => {
           });
           targetSocket?.leave(room.code);
 
-          io.to(room.code).emit("room_updated", roomWithIpWarnings(updatedRoom));
+          io.to(room.code).emit(
+            "room_updated",
+            roomWithIpWarnings(updatedRoom),
+          );
           io.emit("public_rooms_updated", roomManager.listPublicRooms());
           broadcastAvailablePlayers();
 
@@ -1175,8 +1244,12 @@ io.on("connection", (socket) => {
       const room = roomManager.getPlayerRoom(socket.id);
       if (!room) throw new Error("Nisi u sobi.");
       const state = activeGames.get(room.code);
-      if (!state || state.phase !== "playing") throw new Error("Trenutno nije moguce odigrati kartu.");
-      if (pendingTrickResolutions.has(room.code) || pendingDeclarationReveals.has(room.code)) {
+      if (!state || state.phase !== "playing")
+        throw new Error("Trenutno nije moguce odigrati kartu.");
+      if (
+        pendingTrickResolutions.has(room.code) ||
+        pendingDeclarationReveals.has(room.code)
+      ) {
         throw new Error("Pricekaj da se zavrsi prikaz stiha.");
       }
       const player = state.players.find((item) => item.socketId === socket.id);
@@ -1189,12 +1262,23 @@ io.on("connection", (socket) => {
         state.trumpSuit!,
         state.currentTrick,
       );
-      if (!legal.some((card) => card.suit === data.card?.suit && card.rank === data.card?.rank)) {
+      if (
+        !legal.some(
+          (card) =>
+            card.suit === data.card?.suit && card.rank === data.card?.rank,
+        )
+      ) {
         throw new Error("Ta karta nije dozvoljena.");
       }
       callback({ success: true });
     } catch (error) {
-      callback({ success: false, message: error instanceof Error ? error.message : "Kartu nije moguce odigrati." });
+      callback({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Kartu nije moguce odigrati.",
+      });
     }
   });
 
@@ -1313,8 +1397,11 @@ io.on("connection", (socket) => {
           updatedState.phase === "finished"
         ) {
           // Kod DOSTA partija moze zavrsiti usred dijeljenja bez finalScore.
-          if (updatedState.callingTeam === null ||
-              (updatedState.phase === "round_finished" && !updatedState.finalScore)) {
+          if (
+            updatedState.callingTeam === null ||
+            (updatedState.phase === "round_finished" &&
+              !updatedState.finalScore)
+          ) {
             throw new Error("Konačni rezultat nije ispravno izračunat.");
           }
 
@@ -1331,31 +1418,39 @@ io.on("connection", (socket) => {
               team2Score: updatedState.team2MatchScore,
               callingTeam: updatedState.callingTeam,
               contractMade: updatedState.finalScore?.contractMade ?? null,
-              declarationPoints: updatedState.finalScore?.declarationPoints ??
-                (updatedState.team1DeclaredPoints + updatedState.team2DeclaredPoints),
-              team1Bela: updatedState.finalScore?.team1Bela ?? updatedState.team1Bela,
-              team2Bela: updatedState.finalScore?.team2Bela ?? updatedState.team2Bela,
+              declarationPoints:
+                updatedState.finalScore?.declarationPoints ??
+                updatedState.team1DeclaredPoints +
+                  updatedState.team2DeclaredPoints,
+              team1Bela:
+                updatedState.finalScore?.team1Bela ?? updatedState.team1Bela,
+              team2Bela:
+                updatedState.finalScore?.team2Bela ?? updatedState.team2Bela,
             });
           } else {
             const [savedGame] = await db
               .update(games)
               .set({
-                status:
-                  updatedState.phase === "finished" ? "finished" : "playing",
-                finishedAt: updatedState.phase === "finished" ? new Date() : null,
+                status: "playing",
+                finishedAt: null,
                 team1Score: updatedState.team1MatchScore,
                 team2Score: updatedState.team2MatchScore,
                 callingTeam: updatedState.callingTeam,
                 contractMade: updatedState.finalScore?.contractMade ?? null,
-                declarationPoints: updatedState.finalScore?.declarationPoints ?? (updatedState.team1DeclaredPoints + updatedState.team2DeclaredPoints),
-                team1Bela: updatedState.finalScore?.team1Bela ?? updatedState.team1Bela,
-                team2Bela: updatedState.finalScore?.team2Bela ?? updatedState.team2Bela,
+                declarationPoints:
+                  updatedState.finalScore?.declarationPoints ??
+                  updatedState.team1DeclaredPoints +
+                    updatedState.team2DeclaredPoints,
+                team1Bela:
+                  updatedState.finalScore?.team1Bela ?? updatedState.team1Bela,
+                team2Bela:
+                  updatedState.finalScore?.team2Bela ?? updatedState.team2Bela,
               })
               .where(
                 and(eq(games.roomCode, room.code), eq(games.status, "playing")),
               )
               .returning({ id: games.id });
-  
+
             if (!savedGame) {
               throw new Error(
                 "Rezultat nije spremljen. Partija nije pronađena ili je već završena.",
@@ -1378,7 +1473,10 @@ io.on("connection", (socket) => {
         // Svaki igrač dobiva vlastiti prikaz partije.
         broadcastGameState(updatedState);
 
-        if (updatedState.phase === "finished" && updatedState.matchWinnerTeam !== null) {
+        if (
+          updatedState.phase === "finished" &&
+          updatedState.matchWinnerTeam !== null
+        ) {
           // Mec je gotov: svim igracima saljemo pobjednika i vracamo ih u lobby.
           const winner = updatedState.matchWinnerTeam;
           io.to(room.code).emit("match_finished", {
@@ -1529,7 +1627,13 @@ io.on("connection", (socket) => {
           username: player.username,
         })),
         1,
-        { matchSettings: { gameType: room.gameType, targetScore: room.targetScore, turnDuration: room.turnDuration } },
+        {
+          matchSettings: {
+            gameType: room.gameType,
+            targetScore: room.targetScore,
+            turnDuration: room.turnDuration,
+          },
+        },
       );
       const seededGameState = seedBelaTestHand(
         gameState,
@@ -1662,8 +1766,11 @@ async function removeRoomMember(
       }
 
       try {
-        const [game] = await db.select({ id: games.id, status: games.status })
-          .from(games).where(eq(games.roomCode, roomCode)).limit(1);
+        const [game] = await db
+          .select({ id: games.id, status: games.status })
+          .from(games)
+          .where(eq(games.roomCode, roomCode))
+          .limit(1);
         if (game && game.status !== "finished") {
           await db.transaction(async (tx) => {
             await tx.delete(gamePlayers).where(eq(gamePlayers.gameId, game.id));
@@ -1804,7 +1911,7 @@ const start = async () => {
   try {
     await app.listen({
       port: 3001,
-      host: "127.0.0.1",
+      host: "0.0.0.0",
     });
 
     console.log("Belot server radi na portu 3001");

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useContext, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useContext,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Script from "next/script";
@@ -187,7 +194,9 @@ function HomeContent() {
   const [isPublic, setIsPublic] = useState(true);
   const [minRating, setMinRating] = useState("0");
   const [gameStarted, setGameStarted] = useState(false);
-  const [gameNotice, setGameNotice] = useState<{ message: string } | null>(null);
+  const [gameNotice, setGameNotice] = useState<{ message: string } | null>(
+    null,
+  );
   useEffect(() => {
     if (!gameNotice) return;
     const timeout = window.setTimeout(() => setGameNotice(null), 3000);
@@ -197,10 +206,18 @@ function HomeContent() {
     if (!gameStarted) setGameNotice(null);
   }, [gameStarted]);
   function showGameNotice(message: string) {
-    setGameNotice({ message: message === "Ta karta nije dozvoljena." ? "Tu kartu trenutačno ne možeš odigrati." : message });
+    setGameNotice({
+      message:
+        message === "Ta karta nije dozvoljena."
+          ? "Tu kartu trenutačno ne možeš odigrati."
+          : message,
+    });
   }
   // Upravljanje Socket.IO vezom izdvojeno je u zaseban hook.
-  const [profileTarget, setProfileTarget] = useState<{ userId?: number; username?: string } | null>(null);
+  const [profileTarget, setProfileTarget] = useState<{
+    userId?: number;
+    username?: string;
+  } | null>(null);
   const { socketRef, socketConnected } = useSocket(user, API_URL);
   const { logout, restoreSession } = useAuth(API_URL);
 
@@ -1255,7 +1272,7 @@ function HomeContent() {
             </Link>
           )}
         </div>
-      </main>
+      </main>,
     );
   }
 
@@ -1280,7 +1297,7 @@ function HomeContent() {
         onLeave={leaveRoom}
         onKickPlayer={kickRoomPlayer}
         onSwapPlayers={swapRoomPlayers}
-      />
+      />,
     );
   }
 
@@ -1406,7 +1423,7 @@ function HomeContent() {
             onJoinRoom={joinRoom}
           />
         </div>
-      </main>
+      </main>,
     );
   }
 
@@ -1436,7 +1453,15 @@ function HomeContent() {
           trickCollectWinner={trickCollectWinner}
           currentPlayerId={
             gameState.players.find(
-              (player) => player.playerNumber === gameState.currentPlayerNumber,
+              (player) =>
+                player.playerNumber ===
+                (gameState.phase === "trump_call"
+                  ? gameState.trumpTurnPlayerNumber
+                  : gameState.phase === "declarations"
+                    ? gameState.declarationTurnPlayerNumber
+                    : gameState.phase === "playing"
+                      ? gameState.currentPlayerNumber
+                      : null),
             )?.socketId ?? null
           }
           viewerId={socketRef.current?.id ?? ""}
@@ -1505,7 +1530,7 @@ function HomeContent() {
           onSubmitDeclarations={submitDeclarations}
           onStartNextDeal={startNextDeal}
         />
-      </main>
+      </main>,
     );
   }
 
@@ -1654,7 +1679,7 @@ function HomeContent() {
               {currentRoom ? (
                 <WaitingRoom
                   room={currentRoom}
-        onOpenProfile={(userId) => setProfileTarget({ userId })}
+                  onOpenProfile={(userId) => setProfileTarget({ userId })}
                   userId={user.id}
                   availablePlayers={availablePlayers}
                   pendingInviteIds={pendingInviteIds}
@@ -1681,7 +1706,7 @@ function HomeContent() {
               ) : (
                 <Lobby
                   publicRooms={publicRooms}
-            onOpenProfile={(userId) => setProfileTarget({ userId })}
+                  onOpenProfile={(userId) => setProfileTarget({ userId })}
                   loading={loading}
                   socketConnected={socketConnected}
                   currentRoomExists={!!currentRoom}
@@ -1859,7 +1884,7 @@ function HomeContent() {
         <span>BELOT ONLINE</span>
         <span>ČETIRI IGRAČA. DVA PARA. JEDNA POBJEDA.</span>
       </footer>
-    </main>
+    </main>,
   );
 }
 
