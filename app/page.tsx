@@ -198,13 +198,16 @@ function HomeContent() {
   const [isPublic, setIsPublic] = useState(true);
   const [minRating, setMinRating] = useState("0");
   const [gameStarted, setGameStarted] = useState(false);
-  const [turnTimeout, setTurnTimeout] = useState<{ message: string; own: boolean } | null>(null);
+  const [turnTimeout, setTurnTimeout] = useState<{
+    message: string;
+    own: boolean;
+  } | null>(null);
   const [gameNotice, setGameNotice] = useState<{ message: string } | null>(
     null,
   );
   useEffect(() => {
     if (!gameNotice) return;
-    const timeout = window.setTimeout(() => setGameNotice(null), 3000);
+    const timeout = window.setTimeout(() => setGameNotice(null), 1500);
     return () => window.clearTimeout(timeout);
   }, [gameNotice]);
   useEffect(() => {
@@ -542,14 +545,34 @@ function HomeContent() {
     // Početak partije.
     function handleGameStarted(state: ClientGameState) {
       setTurnTimeout(null);
-      setGameState(state.serverTime === undefined ? state : { ...state, turnDeadline: state.turnDeadline == null ? null : Date.now() + state.turnDeadline - state.serverTime });
+      setGameState(
+        state.serverTime === undefined
+          ? state
+          : {
+              ...state,
+              turnDeadline:
+                state.turnDeadline == null
+                  ? null
+                  : Date.now() + state.turnDeadline - state.serverTime,
+            },
+      );
       setGameStarted(true);
     }
 
     // Ažuriranje stanja partije.
     function handleGameState(state: ClientGameState) {
       if (state.currentTrick.length !== 4) setTrickCollectWinner(null);
-      setGameState(state.serverTime === undefined ? state : { ...state, turnDeadline: state.turnDeadline == null ? null : Date.now() + state.turnDeadline - state.serverTime });
+      setGameState(
+        state.serverTime === undefined
+          ? state
+          : {
+              ...state,
+              turnDeadline:
+                state.turnDeadline == null
+                  ? null
+                  : Date.now() + state.turnDeadline - state.serverTime,
+            },
+      );
       setGameStarted(true);
     }
 
@@ -584,7 +607,10 @@ function HomeContent() {
     socket.on("room_updated", handleRoomUpdated);
     function handleTurnTimeout(data: { message: string; socketId: string }) {
       setPendingBelaCard(null);
-      setTurnTimeout({ message: data.message, own: data.socketId === socket.id });
+      setTurnTimeout({
+        message: data.message,
+        own: data.socketId === socket.id,
+      });
     }
     function handleTurnTimeoutClosed() {
       setCurrentRoom(null);
@@ -666,7 +692,12 @@ function HomeContent() {
       return;
     }
 
-    if (turnTimeout || currentGame.phase !== "playing" || currentGame.activeDeclarations.length > 0 || currentGame.currentPlayerNumber !== currentPlayer.playerNumber) {
+    if (
+      turnTimeout ||
+      currentGame.phase !== "playing" ||
+      currentGame.activeDeclarations.length > 0 ||
+      currentGame.currentPlayerNumber !== currentPlayer.playerNumber
+    ) {
       showGameNotice("Niste na redu");
       return;
     }
@@ -1462,17 +1493,53 @@ function HomeContent() {
     return withProfile(
       <main className="game-only-page">
         {turnTimeout && (
-          <div role="alertdialog" aria-modal="true" aria-label="Partija prekinuta" style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(0,0,0,.72)", display: "grid", placeItems: "center", padding: 20 }}>
-            <div style={{ background: "#143b2d", color: "#fff", border: "1px solid #e7c66b", borderRadius: 12, padding: 24, textAlign: "center", maxWidth: 420 }}>
-              <h2>{turnTimeout.own ? "Izbačeni ste zbog neaktivnosti." : turnTimeout.message}</h2>
-              {turnTimeout.own ? <button type="button" onClick={() => {
-                setTurnTimeout(null);
-                setCurrentRoom(null);
-                setGameState(null);
-                setGameStarted(false);
-                clearChat();
-                router.replace("/lobby");
-              }}>Povratak u lobby</button> : <p>Povratak u lobby...</p>}
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-label="Partija prekinuta"
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 10000,
+              background: "rgba(0,0,0,.72)",
+              display: "grid",
+              placeItems: "center",
+              padding: 20,
+            }}
+          >
+            <div
+              style={{
+                background: "#143b2d",
+                color: "#fff",
+                border: "1px solid #e7c66b",
+                borderRadius: 12,
+                padding: 24,
+                textAlign: "center",
+                maxWidth: 420,
+              }}
+            >
+              <h2>
+                {turnTimeout.own
+                  ? "Izbačeni ste zbog neaktivnosti."
+                  : turnTimeout.message}
+              </h2>
+              {turnTimeout.own ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTurnTimeout(null);
+                    setCurrentRoom(null);
+                    setGameState(null);
+                    setGameStarted(false);
+                    clearChat();
+                    router.replace("/lobby");
+                  }}
+                >
+                  Povratak u lobby
+                </button>
+              ) : (
+                <p>Povratak u lobby...</p>
+              )}
             </div>
           </div>
         )}
@@ -1494,17 +1561,19 @@ function HomeContent() {
           playedCards={gameState.currentTrick}
           trickCollectWinner={trickCollectWinner}
           currentPlayerId={
-            turnTimeout ? null : gameState.players.find(
-              (player) =>
-                player.playerNumber ===
-                (gameState.phase === "trump_call"
-                  ? gameState.trumpTurnPlayerNumber
-                  : gameState.phase === "declarations"
-                    ? gameState.declarationTurnPlayerNumber
-                    : gameState.phase === "playing"
-                      ? gameState.currentPlayerNumber
-                      : null),
-            )?.socketId ?? null
+            turnTimeout
+              ? null
+              : (gameState.players.find(
+                  (player) =>
+                    player.playerNumber ===
+                    (gameState.phase === "trump_call"
+                      ? gameState.trumpTurnPlayerNumber
+                      : gameState.phase === "declarations"
+                        ? gameState.declarationTurnPlayerNumber
+                        : gameState.phase === "playing"
+                          ? gameState.currentPlayerNumber
+                          : null),
+                )?.socketId ?? null)
           }
           viewerId={socketRef.current?.id ?? ""}
           currentUserId={user.id}
@@ -1513,7 +1582,12 @@ function HomeContent() {
           onChatInputChange={setChatInput}
           onSendChat={sendChatMessage}
           trump={gameState.trumpSuit}
-          trumpCallerName={gameState.players.find(player => player.playerNumber === gameState.trumpCallerPlayerNumber)?.username}
+          trumpCallerName={
+            gameState.players.find(
+              (player) =>
+                player.playerNumber === gameState.trumpCallerPlayerNumber,
+            )?.username
+          }
           team1Score={gameState.team1TrickPoints}
           team2Score={gameState.team2TrickPoints}
           phase={gameState.phase}
