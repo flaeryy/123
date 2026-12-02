@@ -32,6 +32,7 @@ export type PlayedCard = {
 
 type GameTableProps = {
   gameNotice?: string;
+  onNotYourTurn?: () => void;
   onCloseGameNotice?: () => void;
   players: TablePlayer[];
   hand: BelotCard[];
@@ -203,6 +204,7 @@ function PlayingCard({
 
 export default function GameTable({
   gameNotice,
+  onNotYourTurn,
   onCloseGameNotice,
   players,
   hand,
@@ -612,12 +614,13 @@ export default function GameTable({
                     selected.suit === card.suit && selected.rank === card.rank,
                 )
               }
-              disabled={!canPlay && !canDeclare}
               onClick={() => {
                 if (canDeclare) {
                   toggleDeclarationCard(card);
-                } else {
+                } else if (canPlay) {
                   onPlayCard(card);
+                } else {
+                  onNotYourTurn?.();
                 }
               }}
             />
