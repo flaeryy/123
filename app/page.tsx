@@ -225,6 +225,7 @@ function HomeContent() {
   const [profileTarget, setProfileTarget] = useState<{
     userId?: number;
     username?: string;
+    anchor?: DOMRect;
   } | null>(null);
   const { socketRef, socketConnected } = useSocket(user, API_URL);
   const { logout, restoreSession } = useAuth(API_URL);
@@ -1215,6 +1216,7 @@ function HomeContent() {
           <PlayerProfileModal
             userId={profileTarget.userId}
             username={profileTarget.username}
+            anchor={profileTarget.anchor}
             myUserId={user.id}
             apiUrl={API_URL}
             onClose={() => setProfileTarget(null)}
@@ -1549,7 +1551,8 @@ function HomeContent() {
           gameNotice={gameNotice?.message}
           onNotYourTurn={() => showGameNotice("Niste na redu")}
           onCloseGameNotice={() => setGameNotice(null)}
-          onOpenProfile={(username) => setProfileTarget({ username })}
+          onOpenProfile={(username, anchor) => setProfileTarget({ username, anchor })}
+          onCloseProfile={() => setProfileTarget(null)}
           players={gameState.players.map((player) => ({
             id: player.socketId,
             username: player.username,
