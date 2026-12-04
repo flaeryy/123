@@ -166,15 +166,16 @@ function syncTurnTimer(state: GameState) {
     // Odmah blokiraj sve daljnje poteze.
     activeGames.delete(code);
     pendingRoomOperations.add(code);
+    const offenderUserId = socketUsers.get(player.socketId) ?? roomManager.getPlayerRoom(player.socketId)?.players.find(p => p.id === player.socketId)?.userId;
     const message = `${player.username} je napustio igru. Partija je prekinuta.`;
     io.to(code).emit("turn_timeout", { message, socketId: player.socketId });
     setTimeout(() => {
-      void closeTimedOutRoom(code, player.socketId, message);
+      void closeTimedOutRoom(code, player.socketId, message, offenderUserId);
     }, 3000);
   });
 }
 
-async function closeTimedOutRoom(code: string, offender: string, message: string) {
+async function closeTimedOutRoom(code: string, offender: string, message: string, offenderUserId?: number) {
   try {
     const room = roomManager.closeRoom(code);
     if (room) {
@@ -189,6 +190,9 @@ async function closeTimedOutRoom(code: string, offender: string, message: string
       const [game] = await tx.select({ id: games.id, status: games.status })
         .from(games).where(eq(games.roomCode, code)).limit(1);
       if (game && game.status !== "finished") {
+        if (game.status === "playing" && offenderUserId !== undefined) {
+          await tx.update(users).set({ abandonedGames: sql`${users.abandonedGames} + 1` }).where(eq(users.id, offenderUserId));
+        }
         await tx.delete(gamePlayers).where(eq(gamePlayers.gameId, game.id));
         await tx.delete(games).where(eq(games.id, game.id));
       }
@@ -1888,6 +1892,9 @@ async function removeRoomMember(
           .limit(1);
         if (game && game.status !== "finished") {
           await db.transaction(async (tx) => {
+            if (gameWasInProgress && game.status === "playing" && departingPlayer) {
+              await tx.update(users).set({ abandonedGames: sql`${users.abandonedGames} + 1` }).where(eq(users.id, departingPlayer.userId));
+            }
             await tx.delete(gamePlayers).where(eq(gamePlayers.gameId, game.id));
             await tx.delete(games).where(eq(games.id, game.id));
           });
@@ -1932,6 +1939,10 @@ async function removeRoomMember(
         // Završene partije čuvamo u povijesti.
         if (game.status === "finished") {
           return;
+        }
+
+        if (gameWasInProgress && game.status === "playing" && departingPlayer) {
+          await tx.update(users).set({ abandonedGames: sql`${users.abandonedGames} + 1` }).where(eq(users.id, departingPlayer.userId));
         }
 
         // Brišemo igrača samo iz nedovršene partije.
