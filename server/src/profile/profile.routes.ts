@@ -13,6 +13,7 @@ const publicFields = {
   gamesPlayed: users.gamesPlayed,
   wins: users.wins,
   losses: users.losses,
+  abandonedGames: users.abandonedGames,
   avatarId: users.avatarId,
   bestWinStreak: users.bestWinStreak,
 };
