@@ -1338,7 +1338,8 @@ function HomeContent() {
     return withProfile(
       <WaitingRoom
         room={currentRoom}
-        onOpenProfile={(userId) => setProfileTarget({ userId })}
+        onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
+                  onCloseProfile={() => setProfileTarget(null)}
         userId={user.id}
         availablePlayers={availablePlayers}
         pendingInviteIds={pendingInviteIds}
@@ -1467,7 +1468,8 @@ function HomeContent() {
 
           <Lobby
             publicRooms={publicRooms}
-            onOpenProfile={(userId) => setProfileTarget({ userId })}
+            onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
+                  onCloseProfile={() => setProfileTarget(null)}
             loading={loading}
             socketConnected={socketConnected}
             currentRoomExists={!!currentRoom}
@@ -1804,7 +1806,8 @@ function HomeContent() {
               {currentRoom ? (
                 <WaitingRoom
                   room={currentRoom}
-                  onOpenProfile={(userId) => setProfileTarget({ userId })}
+                  onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
+                  onCloseProfile={() => setProfileTarget(null)}
                   userId={user.id}
                   availablePlayers={availablePlayers}
                   pendingInviteIds={pendingInviteIds}
@@ -1831,7 +1834,8 @@ function HomeContent() {
               ) : (
                 <Lobby
                   publicRooms={publicRooms}
-                  onOpenProfile={(userId) => setProfileTarget({ userId })}
+                  onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
+                  onCloseProfile={() => setProfileTarget(null)}
                   loading={loading}
                   socketConnected={socketConnected}
                   currentRoomExists={!!currentRoom}
