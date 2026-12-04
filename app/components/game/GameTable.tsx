@@ -259,6 +259,27 @@ export default function GameTable({
 }: GameTableProps) {
   const profileHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); }, []);
+  // Zvuk samo pri dolasku na vlastiti potez, ne pri svakom renderu.
+  const lastTurnSoundKey = useRef<string | null>(null);
+  const ownTurnSoundKey =
+    viewerId && (canChooseTrump || canDeclare || canPlay)
+      ? `${roundNumber}:${phase}:${hand.length}`
+      : null;
+
+  useEffect(() => {
+    if (ownTurnSoundKey === null) {
+      lastTurnSoundKey.current = null;
+      return;
+    }
+    if (lastTurnSoundKey.current === ownTurnSoundKey) return;
+    lastTurnSoundKey.current = ownTurnSoundKey;
+    const audio = new Audio("/sound/na_potezu.mp3");
+    audio.volume = 0.6;
+    void audio.play().catch(() => {
+      // Preglednik može blokirati zvuk prije prve interakcije.
+    });
+  }, [ownTurnSoundKey]);
+
   const [showRoundHistory, setShowRoundHistory] = useState(false);
   const [turnNow, setTurnNow] = useState(() => Date.now());
   useEffect(() => {
