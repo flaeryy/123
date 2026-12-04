@@ -3,7 +3,7 @@
 import type { Room } from "../../types/belot";
 import "./WaitingRoom.css";
 import SharedIpWarning from "../common/SharedIpWarning";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export type AvailablePlayer = { userId: number; username: string; rating?: number };
 
@@ -13,7 +13,8 @@ type WaitingRoomProps = {
   availablePlayers: AvailablePlayer[];
   pendingInviteIds: number[];
   onInvitePlayer: (userId: number) => void;
-  onOpenProfile?: (userId: number) => void;
+  onOpenProfile?: (userId: number, anchor?: DOMRect) => void;
+  onCloseProfile?: () => void;
   loading: boolean;
   socketConnected: boolean;
   error?: string;
@@ -42,6 +43,7 @@ export default function WaitingRoom({
   pendingInviteIds,
   onInvitePlayer,
   onOpenProfile,
+  onCloseProfile,
   loading,
   socketConnected,
   error,
@@ -55,6 +57,19 @@ export default function WaitingRoom({
   onKickPlayer,
   onSwapPlayers,
 }: WaitingRoomProps) {
+  const profileTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function closePlayerProfile() {
+    if (profileTimer.current) clearTimeout(profileTimer.current);
+    profileTimer.current = null;
+    onCloseProfile?.();
+  }
+  function hoverPlayerProfile(userId: number, anchor: DOMRect) {
+    if (profileTimer.current) clearTimeout(profileTimer.current);
+    profileTimer.current = setTimeout(() => onOpenProfile?.(userId, anchor), 500);
+  }
+  useEffect(() => () => {
+    if (profileTimer.current) clearTimeout(profileTimer.current);
+  }, []);
   const [avatarIds, setAvatarIds] = useState<Record<string, number>>({});
 
   // Dohvati odabrane avatare za igrace u cekaonici.
@@ -229,7 +244,7 @@ export default function WaitingRoom({
                           {player ? (
                             <>
                               <div className="waiting-avatar-with-warning">
-                              <div className="waiting-player-avatar">
+                              <div className="waiting-player-avatar" onMouseEnter={event => hoverPlayerProfile(player.userId, event.currentTarget.getBoundingClientRect())} onMouseLeave={closePlayerProfile}>
                                 <img
                                   src={`/avatars/avatar-${String(avatarIds[player.username] ?? 1).padStart(2, "0")}.png`}
                                   alt={`Avatar ${player.username}`}
@@ -241,7 +256,7 @@ export default function WaitingRoom({
                               </div>
 
                               <div className="waiting-player-info">
-                                <button type="button" className="profile-name-button" onClick={(event) => { event.stopPropagation(); onOpenProfile?.(player.userId); }}><strong>{player.username}</strong></button>
+                                <button type="button" className="profile-name-button" onClick={(event) => { event.stopPropagation(); onOpenProfile?.(player.userId, event.currentTarget.getBoundingClientRect()); }}><strong>{player.username}</strong></button>
                                 <span>
                                   {player.isHost ? "Domaćin" : "Igrač"}
                                   {" · "}Rejting {player.rating}
@@ -324,7 +339,7 @@ export default function WaitingRoom({
               <div className="waiting-invite-player" key={player.userId}>
                 <span className="waiting-invite-avatar">{player.username.slice(0, 1).toUpperCase()}</span>
                 <div className="waiting-invite-player-info">
-                  <strong>{player.username}</strong>
+                  <button type="button" className="profile-name-button" onMouseEnter={event => hoverPlayerProfile(player.userId, event.currentTarget.getBoundingClientRect())} onMouseLeave={closePlayerProfile} onClick={event => onOpenProfile?.(player.userId, event.currentTarget.getBoundingClientRect())}><strong>{player.username}</strong></button>
                   <span>Rejting: {player.rating ?? "—"}</span>
                 </div>
                 {isHost && (
