@@ -11,6 +11,7 @@ type Profile = {
   gamesPlayed: number;
   wins: number;
   losses: number;
+  abandonedGames: number;
   avatarId: number;
   bestWinStreak: number;
   winRate: number;
@@ -74,7 +75,7 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
   }
 
   return (
-    <div className={anchor ? "profile-popover" : "profile-overlay"} style={anchor ? { position: "fixed", zIndex: 1000, width: "min(300px, calc(100vw - 16px))", left: Math.max(8, Math.min(window.innerWidth - 308, anchor.right + 10 <= window.innerWidth - 300 ? anchor.right + 10 : anchor.left - 310)), top: Math.max(8, Math.min(anchor.top - (profile?.id === myUserId ? 110 : 0), window.innerHeight - (profile?.id === myUserId ? 410 : 340))), pointerEvents: "none" } : undefined} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className={anchor ? "profile-popover" : "profile-overlay"} style={anchor ? { position: "fixed", zIndex: 1000, width: "min(300px, calc(100vw - 16px))", left: Math.max(8, Math.min(window.innerWidth - 308, anchor.right + 10 <= window.innerWidth - 300 ? anchor.right + 10 : anchor.left - 310)), top: Math.max(8, Math.min(anchor.top - (profile?.id === myUserId ? 110 : 0), window.innerHeight - (profile?.id === myUserId ? 450 : 380))), pointerEvents: "none" } : undefined} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="profile-modal" style={anchor ? { width: "100%", padding: 14, maxHeight: "calc(100vh - 16px)", overflow: "auto", pointerEvents: "auto" } : undefined} role="dialog" aria-modal={!anchor} aria-label="Profil igrača">
         <header className="profile-modal-header">
           <h2>Profil igrača</h2>
@@ -113,6 +114,7 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
               <div><strong>{profile.wins}</strong><span>Pobjeda</span></div>
               <div><strong>{profile.losses}</strong><span>Poraza</span></div>
             </div>
+            <div className="profile-stat-line"><span>Prekinute partije</span><strong>{profile.abandonedGames ?? 0}</strong></div>
             <div className="profile-stat-line"><span>Uspješnost</span><strong>{profile.winRate.toLocaleString("hr-HR")} %</strong></div>
             <div className="profile-progress"><div style={{ width: `${Math.min(100, Math.max(0, profile.winRate))}%` }} /></div>
             <div className="profile-stat-line"><span>Najviše pobjeda zaredom</span><strong>{profile.bestWinStreak}</strong></div>
