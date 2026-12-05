@@ -1,0 +1,47 @@
+/* Shared room card, independent of the page layout. */
+.belot-room-card {
+  display:flex; align-items:center; justify-content:space-between;
+  width:100%; min-height:112px; padding:16px 22px; gap:24px;
+  border:1px solid #e0ebe3; border-radius:14px; background:#fff;
+  color:#243e31; text-align:left; cursor:pointer;
+  box-shadow:0 2px 8px rgba(20,80,45,.03);
+  transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;
+}
+.belot-room-card:hover:not(:disabled) {background:#f0faf3;border-color:#8bcda4;transform:translateY(-2px);box-shadow:0 5px 16px rgba(20,80,45,.08);}
+.belot-room-card:disabled {opacity:.55;cursor:not-allowed;}
+.belot-room-card:focus-visible {outline:3px solid #087e60;outline-offset:3px;}
+.belot-room-info {display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-start;min-width:0;gap:12px;}
+.belot-room-heading {display:flex;align-items:center;gap:12px;width:100%;}
+.belot-room-heading-text {display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;}
+.belot-room-symbol {display:grid;place-items:center;flex-shrink:0;width:42px;height:42px;border-radius:12px;background:#e6f5eb;color:#08783b;font-size:25px;}
+.belot-room-name {color:#20372b;font-size:18px;font-weight:750;overflow-wrap:anywhere;}
+.belot-room-description {margin:0;color:#7b9183;font-size:12px;line-height:1.4;}
+.belot-room-settings {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;width:100%;margin:0;}
+.belot-room-setting {display:inline-flex;align-items:center;flex:0 0 auto;gap:4px;padding:6px 10px;border:1px solid #d9ebdf;border-radius:8px;background:#f0f8f2;color:#286347;font-size:12px;font-weight:650;line-height:1.25;white-space:nowrap;}
+.belot-room-right {display:flex;align-items:center;flex-shrink:0;gap:14px;}
+.belot-room-seats {display:flex;align-items:center;gap:6px;}
+.belot-room-seat {display:grid;place-items:center;width:36px;height:36px;border-radius:10px;}
+.belot-room-seat.occupied {background:#159b60;color:#fff;}
+.belot-room-seat.empty {background:#edf2ef;color:#b3c2b9;}
+.belot-room-player-count {min-width:34px;color:#60786a;font-size:13px;font-weight:700;text-align:center;white-space:nowrap;}
+.belot-room-enter {display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#e4f5e9;color:#08783b;font-size:26px;font-weight:700;}
+.belot-room-card.belot-room-card-private {background:#fff;border-color:#f0d6d6;}
+.belot-room-card-private .belot-room-symbol {background:#ffebeb;color:#d23a3a;}
+.belot-room-card-private .belot-room-enter {background:#ffebeb;color:#c52c2c;}
+.belot-room-card.belot-room-card-private:hover:not(:disabled) {background:#fff8f8;border-color:#eaa9a9;box-shadow:0 6px 18px rgba(150,36,36,.09);}
+@media (max-width:620px) {
+  .belot-room-card {flex-direction:column;align-items:stretch;min-height:80px;gap:10px;padding:12px;}
+  .belot-room-info {gap:9px;}
+  .belot-room-heading {gap:8px;}
+  .belot-room-symbol {width:32px;height:32px;font-size:20px;}
+  .belot-room-name {font-size:14px;}
+  .belot-room-description {font-size:10px;}
+  .belot-room-settings {gap:5px;}
+  .belot-room-setting {padding:4px 6px;font-size:10px;}
+  .belot-room-right {justify-content:space-between;gap:6px;}
+  .belot-room-seats {gap:3px;}
+  .belot-room-seat {width:25px;height:27px;}
+  .belot-room-seat svg {width:15px;height:15px;}
+  .belot-room-player-count {min-width:25px;font-size:11px;}
+  .belot-room-enter {width:28px;height:28px;font-size:21px;}
+}
