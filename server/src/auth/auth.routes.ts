@@ -14,6 +14,7 @@ type RegisterBody = {
   username: string;
   email: string;
   password: string;
+  avatarId?: number;
 };
 
 type LoginBody = {
@@ -48,7 +49,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
-      const result = await registerUser(username, email, password);
+      const result = await registerUser(username, email, password, request.body.avatarId);
       return reply.code(201).send(result);
 
     } catch (error) {
