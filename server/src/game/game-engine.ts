@@ -563,6 +563,10 @@ export function playCard(
 
   const team2TricksWon = state.team2TricksWon + (winningTeam === 2 ? 1 : 0);
 
+  // Štiglja: samo ekipa koja je zvala adut i osvojila svih osam štihova.
+  const team1SweepBonus = isLastTrick && state.callingTeam === 1 && team1TricksWon === 8 ? 90 : 0;
+  const team2SweepBonus = isLastTrick && state.callingTeam === 2 && team2TricksWon === 8 ? 90 : 0;
+
   // Izračunavamo konačni rezultat nakon posljednjeg štiha.
   let finalScore: FinalGameResult | null = null;
 
@@ -587,11 +591,12 @@ export function playCard(
       state.callingTeam,
       declarations,
     );
+    finalScore = { ...finalScore, team1: finalScore.team1 + team1SweepBonus, team2: finalScore.team2 + team2SweepBonus };
   }
   // Kod DOSTA rezultat se provjerava nakon svakog zavrsenog stiha.
   // Zvanja i bela se pribrajaju jednom, kao dio trenutnog dijeljenja.
-  const dostaTeam1 = state.team1MatchScore + team1TrickPoints + state.team1DeclaredPoints + belaTeam1;
-  const dostaTeam2 = state.team2MatchScore + team2TrickPoints + state.team2DeclaredPoints + belaTeam2;
+  const dostaTeam1 = state.team1MatchScore + team1TrickPoints + state.team1DeclaredPoints + belaTeam1 + team1SweepBonus;
+  const dostaTeam2 = state.team2MatchScore + team2TrickPoints + state.team2DeclaredPoints + belaTeam2 + team2SweepBonus;
   const dostaWinner = checkDostaWinner(state.matchSettings, dostaTeam1, dostaTeam2);
 
   // Kod PROLAZ rezultat se upisuje tek nakon posljednjeg stiha.
