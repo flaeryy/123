@@ -504,7 +504,7 @@ export default function GameTable({
               )}
             </div>
 
-            {(phase === "round_finished" || phase === "finished") &&
+            {phase === "round_finished" &&
               finalScore?.contractMade === false && finalScore.winningTeam !== null && (
                 <div className="declaration-reveal" role="status" style={{ minHeight: 76, zIndex: 12 }}>
                   <strong style={{ fontSize: 13, letterSpacing: "0.12em" }}>PAD</strong>
@@ -513,6 +513,16 @@ export default function GameTable({
                   </span>
                 </div>
               )}
+
+            {phase === "finished" && matchWinnerTeam != null && (
+              <div className="declaration-reveal" role="status" style={{ minHeight: 100, zIndex: 13, textAlign: "center" }}>
+                <strong style={{ color: "#e7c66b", fontSize: 14, letterSpacing: "0.12em" }}>KRAJ PARTIJE</strong>
+                <span style={{ color: "#f8f5e9", fontSize: 18, fontWeight: 700 }}>
+                  {players.filter(player => player.seat % 2 === (matchWinnerTeam === 1 ? 0 : 1)).map(player => player.username).join(" i ")} su pobijedili!
+                </span>
+                <span style={{ color: "#e7c66b" }}>{team1MatchScore} : {team2MatchScore}</span>
+              </div>
+            )}
 
             <GameDialogs
               phase={phase}
@@ -679,19 +689,6 @@ export default function GameTable({
         </section>
       </div>
 
-      {phase === "finished" && (
-        <div className="game-finished-message">
-          <strong>
-            {`Meč je završio. ${matchWinnerTeam ? (matchWinnerTeam === (viewerIsTeam2 ? 2 : 1) ? "Pobijedili smo!" : "Protivnici su pobijedili!") : ""}`}
-          </strong>
-          <span>
-            Ova runda: {finalScore?.team1 ?? 0} : {finalScore?.team2 ?? 0}
-          </span>
-          <span>
-            Meč do 1001: {viewerIsTeam2 ? (team2MatchScore) : (team1MatchScore)} : {viewerIsTeam2 ? (team1MatchScore) : (team2MatchScore)}
-          </span>
-        </div>
-      )}
 
 
 
