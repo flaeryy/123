@@ -1,5 +1,6 @@
 "use client";
 
+import "./RoomCard.css";
 import type { Room } from "../../types/belot";
 
 type RoomCardProps = {
