@@ -63,8 +63,8 @@ io.use(async (socket, next) => {
 
     const user = await getSessionUser(token);
 
-    if (!user) {
-      return next(new Error("Sesija nije valjana ili je istekla."));
+    if (!user || !user.profileComplete) {
+      return next(new Error("Sesija nije valjana ili profil nije dovršen."));
     }
 
     (socket.data as { user?: AuthenticatedUser }).user = user;
