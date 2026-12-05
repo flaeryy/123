@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Room } from "../../types/belot";
 import RoomCard from "./RoomCard";
 import "./Lobby.css";
@@ -37,22 +37,7 @@ export default function Lobby({
   onRoomCodeChange,
   onCreateRoom,
   onJoinRoom,
-  onOpenProfile,
-  onCloseProfile,
 }: LobbyProps) {
-  const profileTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  function closePlayerProfile() {
-    if (profileTimer.current) clearTimeout(profileTimer.current);
-    profileTimer.current = null;
-    onCloseProfile?.();
-  }
-  function hoverPlayerProfile(userId: number, anchor: DOMRect) {
-    if (profileTimer.current) clearTimeout(profileTimer.current);
-    profileTimer.current = setTimeout(() => onOpenProfile?.(userId, anchor), 500);
-  }
-  useEffect(() => () => {
-    if (profileTimer.current) clearTimeout(profileTimer.current);
-  }, []);
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   // Samo frontend: opcije jos nisu dio create_room zahtjeva ni servera.
   const [turnDuration, setTurnDuration] = useState<15 | 30 | 45>(30);
@@ -331,25 +316,14 @@ export default function Lobby({
           ) : (
             <div className="public-room-list">
               {publicRooms.map((room) => (
-                <div key={`${room.code}-${room.players[0]?.id ?? ""}`} className="lobby-room-with-profile">
                 <RoomCard
+                  key={room.code}
                   room={room}
                   loading={loading}
                   disabled={currentRoomExists}
                   onJoin={onJoinRoom}
                   onPrivateJoin={() => setActivePanel("join")}
                 />
-                <div className="lobby-player-profiles" style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                  {room.players.map(player => (
-                    <button key={player.userId} type="button" className="lobby-host-profile-button"
-                      onMouseEnter={event => hoverPlayerProfile(player.userId, event.currentTarget.getBoundingClientRect())}
-                      onMouseLeave={closePlayerProfile}
-                      onClick={event => onOpenProfile?.(player.userId, event.currentTarget.getBoundingClientRect())}>
-                      {player.username}
-                    </button>
-                  ))}
-                </div>
-                </div>
               ))}
             </div>
           )}
