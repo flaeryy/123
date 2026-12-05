@@ -58,7 +58,8 @@ export function registerProfileRoutes(app: FastifyInstance) {
   app.patch<{ Body: { username?: string; avatarId?: number } }>("/profiles/me/setup", async (request, reply) => {
     const session = await getSessionUser(getBearerToken(request.headers.authorization));
     if (!session) return reply.code(401).send({ success: false, message: "Potrebna je prijava." });
-    const username = request.body?.username?.trim();
+    if (session.profileComplete) return reply.code(409).send({ success: false, message: "Profil je već dovršen." });
+    const username = typeof request.body?.username === "string" ? request.body.username.trim() : undefined;
     const avatarId = request.body?.avatarId;
     if (typeof username !== "string" || !/^[\p{L}\p{N}_-]{3,30}$/u.test(username) || typeof avatarId !== "number" || !Number.isInteger(avatarId) || avatarId < 1 || avatarId > 12)
       return reply.code(400).send({ success: false, message: "Neispravan nadimak ili avatar." });
