@@ -705,6 +705,43 @@ io.on("connection", (socket) => {
     },
   );
 
+  // Postavke smije mijenjati samo domacin prije pocetka igre.
+  socket.on("update_room_settings", async (data: Partial<Pick<Room, "isPublic" | "minRating" | "turnDuration" | "gameType" | "targetScore">>, callback) => {
+    let lockedCode: string | undefined;
+    try {
+      const room = roomManager.getPlayerRoom(socket.id);
+      if (!room || room.status !== "waiting" || !room.players.some(p => p.id === socket.id && p.isHost)) {
+        throw new Error("Samo domaćin može mijenjati postavke u čekaonici.");
+      }
+      if (pendingRoomOperations.has(room.code)) throw new Error("Pričekaj završetak prethodne operacije.");
+      if (!data || typeof data.isPublic !== "boolean" || typeof data.minRating !== "number" ||
+          !Number.isInteger(data.minRating) || data.minRating < 0 || data.minRating > 10 ||
+          (data.turnDuration !== 15 && data.turnDuration !== 30 && data.turnDuration !== 45) ||
+          (data.gameType !== "prolaz" && data.gameType !== "dosta") ||
+          (data.targetScore !== 501 && data.targetScore !== 701 && data.targetScore !== 1001)) {
+        throw new Error("Neispravne postavke partije.");
+      }
+      const settings = { isPublic: data.isPublic, minRating: data.minRating, turnDuration: data.turnDuration, gameType: data.gameType, targetScore: data.targetScore };
+      if (room.players.some(p => !p.isHost && p.rating < settings.minRating)) {
+        throw new Error("Neki igrači u sobi ne zadovoljavaju novi minimalni rejting.");
+      }
+      pendingRoomOperations.add(room.code);
+      lockedCode = room.code;
+      const [saved] = await db.update(games).set({ isPublic: settings.isPublic, minRating: settings.minRating })
+        .where(and(eq(games.roomCode, room.code), eq(games.status, "waiting"))).returning({ id: games.id });
+      if (!saved) throw new Error("Soba više nije dostupna.");
+      Object.assign(room, settings);
+      const updated = roomWithIpWarnings(room);
+      io.to(room.code).emit("room_updated", updated);
+      io.emit("public_rooms_updated", roomManager.listPublicRooms());
+      callback?.({ success: true, room: updated });
+    } catch (error) {
+      callback?.({ success: false, message: error instanceof Error ? error.message : "Spremanje nije uspjelo." });
+    } finally {
+      if (lockedCode) pendingRoomOperations.delete(lockedCode);
+    }
+  });
+
   // PRIDRUŽIVANJE SOBI
   socket.on(
     "join_room",
