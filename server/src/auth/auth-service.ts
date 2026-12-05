@@ -176,6 +176,7 @@ export async function registerUser(
       `,
     );
   } catch (error) {
+    console.error("RESEND ERROR:", error instanceof Error ? error.message : "Nepoznata greška pri slanju e-maila.");
     // Ako slanje ne uspije, uklanjamo nepotvrđeni račun
     await db.delete(users).where(eq(users.id, userId));
     throw new AuthError(
