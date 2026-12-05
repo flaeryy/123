@@ -384,7 +384,7 @@ export async function loginWithGoogle(credential: string) {
     const account = await db.transaction(async (tx) => {
       const [newUser] = await tx
         .insert(users)
-        .values({ username })
+        .values({ username, profileComplete: false })
         .returning({ id: users.id });
 
       const [newAccount] = await tx
