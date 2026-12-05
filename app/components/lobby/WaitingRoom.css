@@ -700,3 +700,5 @@
 .waiting-invite-button:disabled { cursor: not-allowed; }
 .waiting-invite-button:disabled:not(:hover) { box-shadow: none; }
 .waiting-invite-button:disabled { background: #d9eae0; border-color: #c4ddcd; color: #397457; }
+
+.waiting-room-settings{border:1px solid #c9ded0;border-radius:16px;padding:18px;margin-bottom:16px;background:#f4faf6;color:#183a2a}.waiting-room-settings h2{margin:0;font-size:1.1rem}.waiting-room-settings dl,.waiting-room-settings form{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:12px 0 0}.waiting-room-settings dt,.waiting-room-settings label{font-size:.82rem;color:#486b58}.waiting-room-settings dd{margin:5px 0 0;font-weight:700}.waiting-room-settings label{display:flex;flex-direction:column;gap:6px}.waiting-room-settings select,.waiting-room-settings button{border:1px solid #a6c7b4;border-radius:8px;padding:8px;background:#fff;color:#183a2a}.waiting-room-settings button{cursor:pointer;font-weight:600}.waiting-settings-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}.waiting-settings-actions button[type=submit]{background:#256b44;color:white}
