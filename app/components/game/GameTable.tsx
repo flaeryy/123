@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { playSound } from "../../hooks/useSound";
+import SoundToggle from "../common/SoundToggle";
 import HungarianCard from "./HungarianCard";
 import GameToast from "./GameToast";
 import "./GameTable.css";
@@ -273,11 +275,7 @@ export default function GameTable({
     }
     if (lastTurnSoundKey.current === ownTurnSoundKey) return;
     lastTurnSoundKey.current = ownTurnSoundKey;
-    const audio = new Audio("/sound/na_potezu.mp3");
-    audio.volume = 0.6;
-    void audio.play().catch(() => {
-      // Preglednik može blokirati zvuk prije prve interakcije.
-    });
+    playSound("/sound/na_potezu.mp3", 0.6);
   }, [ownTurnSoundKey]);
 
   const [showRoundHistory, setShowRoundHistory] = useState(false);
@@ -391,6 +389,7 @@ export default function GameTable({
 
   return (
     <main className="belot-game">
+      <div className="belot-game-sound-bar"><SoundToggle dark /></div>
       <div className="belot-layout">
         <aside className="belot-sidebar">
           <div className="belot-sidebar-card">
