@@ -55,6 +55,22 @@ export function registerProfileRoutes(app: FastifyInstance) {
     return { success: true, profile: { ...profile, winRate: profile.gamesPlayed > 0 ? Math.round(profile.wins / profile.gamesPlayed * 1000) / 10 : 0 } };
   });
 
+  app.patch<{ Body: { username?: string; avatarId?: number } }>("/profiles/me/setup", async (request, reply) => {
+    const session = await getSessionUser(getBearerToken(request.headers.authorization));
+    if (!session) return reply.code(401).send({ success: false, message: "Potrebna je prijava." });
+    const username = request.body?.username?.trim();
+    const avatarId = request.body?.avatarId;
+    if (typeof username !== "string" || !/^[\p{L}\p{N}_-]{3,30}$/u.test(username) || typeof avatarId !== "number" || !Number.isInteger(avatarId) || avatarId < 1 || avatarId > 12)
+      return reply.code(400).send({ success: false, message: "Neispravan nadimak ili avatar." });
+    try {
+      const [updated] = await db.update(users).set({ username, avatarId, profileComplete: true }).where(eq(users.id, session.userId)).returning({ id: users.id, username: users.username });
+      return { success: true, user: { ...updated, email: session.email } };
+    } catch (error) {
+      request.log.error(error);
+      return reply.code(409).send({ success: false, message: "Nadimak nije dostupan." });
+    }
+  });
+
   // Avatar smije mijenjati samo vlasnik valjane sesije.
   app.patch<{ Body: { avatarId?: number } }>("/profiles/me/avatar", async (request, reply) => {
     const session = await getSessionUser(getBearerToken(request.headers.authorization));
