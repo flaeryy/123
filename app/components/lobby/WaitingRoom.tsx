@@ -7,7 +7,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 export type AvailablePlayer = { userId: number; username: string; rating?: number };
 
+type RoomSettings = Pick<Room, "isPublic" | "minRating" | "turnDuration" | "gameType" | "targetScore">;
 type WaitingRoomProps = {
+  onUpdateSettings: (settings: RoomSettings, done: (success: boolean) => void) => void;
   room: Room;
   userId: number;
   availablePlayers: AvailablePlayer[];
@@ -42,6 +44,7 @@ export default function WaitingRoom({
   availablePlayers,
   pendingInviteIds,
   onInvitePlayer,
+  onUpdateSettings,
   onOpenProfile,
   onCloseProfile,
   loading,
@@ -98,6 +101,7 @@ export default function WaitingRoom({
     (player) => player.userId === userId && player.isHost,
   );
 
+  const [settingsDraft, setSettingsDraft] = useState<RoomSettings | null>(null);
   const [selectedSeat, setSelectedSeat] = useState<number | null>(null);
   const [playerSearch, setPlayerSearch] = useState("");
   const visiblePlayers = useMemo(() => availablePlayers.filter((player) =>
@@ -186,6 +190,24 @@ export default function WaitingRoom({
             </div>
           </div>
 
+          <section className="waiting-room-settings">
+            <div className="waiting-room-section-heading">
+              <h2>Postavke partije</h2>
+              {isHost && !settingsDraft && <button type="button" disabled={loading || !socketConnected} onClick={() => setSettingsDraft({ isPublic: room.isPublic, minRating: room.minRating, turnDuration: room.turnDuration, gameType: room.gameType, targetScore: room.targetScore })}>Uredi</button>}
+            </div>
+            {isHost && settingsDraft ? (
+              <form onSubmit={event => { event.preventDefault(); onUpdateSettings(settingsDraft, success => { if (success) setSettingsDraft(null); }); }}>
+                <label>Vrsta sobe<select value={String(settingsDraft.isPublic)} onChange={e => setSettingsDraft({...settingsDraft, isPublic: e.target.value === "true"})}><option value="true">Javna</option><option value="false">Privatna</option></select></label>
+                <label>Minimalni rejting<select value={settingsDraft.minRating} onChange={e => setSettingsDraft({...settingsDraft, minRating: Number(e.target.value)})}>{Array.from({length: 11}, (_, i) => <option key={i} value={i}>{i}</option>)}</select></label>
+                <label>Trajanje poteza<select value={settingsDraft.turnDuration} onChange={e => setSettingsDraft({...settingsDraft, turnDuration: Number(e.target.value) as Room["turnDuration"]})}>{[15,30,45].map(n => <option key={n} value={n}>{n} sekundi</option>)}</select></label>
+                <label>Tip igre<select value={settingsDraft.gameType} onChange={e => setSettingsDraft({...settingsDraft, gameType: e.target.value as Room["gameType"]})}><option value="prolaz">Prolaz</option><option value="dosta">Dosta</option></select></label>
+                <label>Igra se do<select value={settingsDraft.targetScore} onChange={e => setSettingsDraft({...settingsDraft, targetScore: Number(e.target.value) as Room["targetScore"]})}>{[501,701,1001].map(n => <option key={n} value={n}>{n} bod</option>)}</select></label>
+                <div className="waiting-settings-actions"><button type="button" disabled={loading} onClick={() => setSettingsDraft(null)}>Odustani</button><button type="submit" disabled={loading || !socketConnected}>Spremi</button></div>
+              </form>
+            ) : (
+              <dl><div><dt>Vrsta sobe</dt><dd>{room.isPublic ? "Javna" : "Privatna"}</dd></div><div><dt>Minimalni rejting</dt><dd>{room.minRating}</dd></div><div><dt>Trajanje poteza</dt><dd>{room.turnDuration} sekundi</dd></div><div><dt>Tip igre</dt><dd>{room.gameType === "dosta" ? "Dosta" : "Prolaz"}</dd></div><div><dt>Igra se do</dt><dd>{room.targetScore} bod</dd></div></dl>
+            )}
+          </section>
           <section className="waiting-room-players-panel">
             <div className="waiting-room-section-heading">
               <div>
@@ -301,6 +323,7 @@ export default function WaitingRoom({
                   disabled={
                     loading ||
                     !socketConnected ||
+                    settingsDraft !== null ||
                     room.players.length !== room.maxPlayers
                   }
                 >
