@@ -25,6 +25,7 @@ import WaitingRoom, {
 import { useRoomChat } from "./hooks/useRoomChat";
 import { useSocket } from "./hooks/useSocket";
 import { useAuth } from "./hooks/useAuth";
+import AuthModal from "./components/auth/AuthModal";
 import RoomCard from "./components/lobby/RoomCard";
 import LobbyHeader from "./components/lobby/LobbyHeader";
 import PlayerProfileModal from "./components/profile/PlayerProfileModal";
@@ -136,6 +137,7 @@ type AuthResponse = {
   success?: boolean;
   message?: string;
   sessionToken?: string;
+  needsProfile?: boolean;
   user?: User;
 };
 
@@ -174,6 +176,9 @@ type RoomResponse = {
 function HomeContent() {
   const pathname = usePathname();
   const router = useRouter();
+  const [authStep, setAuthStep] = useState<1 | 2>(1);
+  const [avatarId, setAvatarId] = useState(1);
+  const [pendingProfile, setPendingProfile] = useState<User | null>(null);
   const [mode, setMode] = useState<Mode>("login");
   const [authReady, setAuthReady] = useState(false);
   const [username, setUsername] = useState("");
@@ -257,7 +262,7 @@ function HomeContent() {
 
   // Dohvat javnih soba za prijavljene i neprijavljene korisnike.
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (pathname !== "/" && pathname !== "/login") return;
 
     const fetchPublicRooms = async () => {
       try {
@@ -303,10 +308,7 @@ function HomeContent() {
         throw new Error(data.message ?? "Prijava putem Googlea nije uspjela.");
       }
 
-      sessionStorage.setItem("belot_session", data.sessionToken);
-      sessionStorage.setItem("belot_user", JSON.stringify(data.user));
-      setUser(data.user);
-      router.replace("/lobby");
+      acceptAuth(data.user, data.sessionToken, data.needsProfile);
     } catch (error) {
       setError(
         error instanceof Error
@@ -352,7 +354,9 @@ function HomeContent() {
     const restoredUser = restoreSession();
 
     if (restoredUser) {
-      setUser(restoredUser);
+      if ((restoredUser as User & { needsProfile?: boolean }).needsProfile) {
+        setPendingProfile(restoredUser); setUsername(restoredUser.username); setAuthStep(2); router.replace("/login");
+      } else setUser(restoredUser);
     }
 
     setAuthReady(true); // NOVO
@@ -887,6 +891,52 @@ function HomeContent() {
     }
   }
 
+  function acceptAuth(nextUser: User, token: string, needsProfile?: boolean) {
+    sessionStorage.setItem("belot_session", token);
+    sessionStorage.setItem("belot_user", JSON.stringify({ ...nextUser, needsProfile: !!needsProfile }));
+    if (needsProfile) {
+      setPendingProfile(nextUser); setUsername(nextUser.username); setAuthStep(2);
+      router.replace("/login");
+    } else {
+      setPendingProfile(null); setAuthStep(1); setUser(nextUser); router.replace("/lobby");
+    }
+  }
+
+  async function submitAuthModal(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pendingProfile) {
+      setLoading(true); setError("");
+      try {
+        const response = await fetch(`${API_URL}/profiles/me/setup`, {
+          method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("belot_session")}` },
+          body: JSON.stringify({ username, avatarId }),
+        });
+        const data = await response.json() as AuthResponse;
+        if (!response.ok || !data.user) throw new Error(data.message ?? "Spremanje profila nije uspjelo.");
+        acceptAuth(data.user, sessionStorage.getItem("belot_session") ?? "");
+      } catch (e) { setError(e instanceof Error ? e.message : "Spremanje nije uspjelo."); }
+      finally { setLoading(false); }
+      return;
+    }
+    if (mode === "register" && authStep === 1) {
+      setError(""); setMessage(""); setAuthStep(2); return;
+    }
+    await handleSubmit(event);
+  }
+
+  async function closeAuthModal() {
+    if (loading) return;
+    if (pendingProfile) {
+      try { await logout(); } catch { sessionStorage.removeItem("belot_session"); sessionStorage.removeItem("belot_user"); }
+      setPendingProfile(null);
+    }
+    setAuthStep(1); setPassword(""); setError(""); setMessage(""); router.replace("/");
+  }
+
+  useEffect(() => {
+    if (pathname === "/login" && authStep === 1 && authReady) initializeGoogleButton();
+  }, [pathname, authStep, authReady, mode]);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
@@ -897,7 +947,7 @@ function HomeContent() {
       const endpoint = mode === "login" ? "/auth/login" : "/auth/register";
 
       const body =
-        mode === "login" ? { email, password } : { username, email, password };
+        mode === "login" ? { email, password } : { username, email, password, avatarId };
 
       const response = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
@@ -918,6 +968,7 @@ function HomeContent() {
           data.message ?? "Registracija je uspješna. Provjeri svoj e-mail.",
         );
         setPassword("");
+        setMode("login"); setAuthStep(1);
         return;
       }
 
@@ -925,14 +976,10 @@ function HomeContent() {
         throw new Error("Server nije vratio podatke za prijavu.");
       }
 
-      sessionStorage.setItem("belot_session", data.sessionToken);
-      sessionStorage.setItem("belot_user", JSON.stringify(data.user));
-
-      setUser(data.user);
+      acceptAuth(data.user, data.sessionToken, data.needsProfile);
       setPassword("");
       setMessage("");
       setError("");
-      router.replace("/lobby");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Došlo je do pogreške.");
     } finally {
@@ -963,6 +1010,7 @@ function HomeContent() {
 
   function changeMode(nextMode: Mode) {
     setMode(nextMode);
+    setAuthStep(1);
     setShowPassword(false);
     setError("");
     setMessage("");
@@ -1243,7 +1291,7 @@ function HomeContent() {
   if (!authReady) {
     return null;
   }
-  if (pathname === "/") {
+  if (pathname === "/" || (pathname === "/login" && !user)) {
     return withProfile(
       <main className="belot-home">
         <header className="belot-home-header">
@@ -1343,6 +1391,10 @@ function HomeContent() {
             </Link>
           )}
         </div>
+        {pathname === "/login" && <>
+          {GOOGLE_CLIENT_ID && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={initializeGoogleButton}/>}
+          <AuthModal mode={mode} step={authStep} pending={!!pendingProfile} email={email} password={password} username={username} avatarId={avatarId} loading={loading} error={error} message={message} googleEnabled={!!GOOGLE_CLIENT_ID} googleRef={googleButtonRef} onEmail={setEmail} onPassword={setPassword} onUsername={setUsername} onAvatar={setAvatarId} onMode={changeMode} onSubmit={submitAuthModal} onBack={()=>setAuthStep(1)} onClose={()=>void closeAuthModal()}/>
+        </>}
       </main>,
     );
   }
