@@ -20,6 +20,7 @@ export const users = pgTable("users", {
   losses: integer("losses").notNull().default(0),
   abandonedGames: integer("abandoned_games").notNull().default(0),
   // Odabrani avatar i rekord uzastopnih pobjeda.
+  profileComplete: boolean("profile_complete").notNull().default(true),
   avatarId: integer("avatar_id").notNull().default(1),
   currentWinStreak: integer("current_win_streak").notNull().default(0),
   bestWinStreak: integer("best_win_streak").notNull().default(0),
