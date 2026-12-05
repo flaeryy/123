@@ -1624,6 +1624,10 @@ io.on("connection", (socket) => {
         ) {
           // Mec je gotov: svim igracima saljemo pobjednika i vracamo ih u lobby.
           const winner = updatedState.matchWinnerTeam;
+          stopTurnTimer(room.code);
+          pendingRoomOperations.add(room.code);
+          await new Promise<void>(resolve => setTimeout(resolve, 3000));
+          pendingRoomOperations.delete(room.code);
           io.to(room.code).emit("match_finished", {
             winnerTeam: winner,
             team1Score: updatedState.team1MatchScore,
