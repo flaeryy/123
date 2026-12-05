@@ -1,5 +1,6 @@
 "use client";
 
+import SoundToggle from "../common/SoundToggle";
 import type { Room } from "../../types/belot";
 import "./WaitingRoom.css";
 import SharedIpWarning from "../common/SharedIpWarning";
@@ -148,6 +149,7 @@ export default function WaitingRoom({
         </div>
 
         <div className="waiting-room-topbar-meta">
+          <SoundToggle />
           <span className={socketConnected ? "online-dot" : "offline-dot"} />
           <span>{socketConnected ? "Povezan" : "Povezivanje..."}</span>
           <button
