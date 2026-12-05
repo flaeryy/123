@@ -25,6 +25,8 @@ import WaitingRoom, {
 import { useRoomChat } from "./hooks/useRoomChat";
 import { useSocket } from "./hooks/useSocket";
 import { useAuth } from "./hooks/useAuth";
+import { playSound } from "./hooks/useSound";
+import SoundToggle from "./components/common/SoundToggle";
 import AuthModal from "./components/auth/AuthModal";
 import RoomCard from "./components/lobby/RoomCard";
 import LobbyHeader from "./components/lobby/LobbyHeader";
@@ -665,12 +667,10 @@ function HomeContent() {
     if (lastShuffleRoundRef.current === gameState.roundNumber) return;
     lastShuffleRoundRef.current = gameState.roundNumber;
 
-    const audio = new Audio("/sound/mjesanje_sound.mp3");
-    audio.volume = 0.65;
     shuffleAudioRef.current?.pause();
+    const audio = playSound("/sound/mjesanje_sound.mp3", 0.65);
     shuffleAudioRef.current = audio;
-    // Preglednik moze blokirati zvuk dok korisnik prvi put ne klikne na stranicu.
-    void audio.play().catch(() => {});
+    if (!audio) return;
     const stopSound = window.setTimeout(() => {
       audio.pause();
       audio.currentTime = 0;
@@ -1301,6 +1301,7 @@ function HomeContent() {
           </Link>
 
           <div className="belot-home-header-actions">
+            <SoundToggle />
             {user ? (
               <Link href="/lobby" className="belot-home-profile-link">
                 <span className="belot-home-small-avatar">
