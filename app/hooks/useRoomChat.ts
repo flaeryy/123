@@ -1,3 +1,4 @@
+import { playSound } from "./useSound";
 import {
   useCallback,
   useState,
@@ -36,11 +37,7 @@ export function useRoomChat(
 
         // Zvuk čuje samo korisnik koji je primio poruku.
         if (message.userId !== currentUserId) {
-          const audio = new Audio("/sound/chat_sound.mp3");
-
-          audio.volume = 0.3;
-
-          void audio.play().catch(() => {});
+          playSound("/sound/chat_sound.mp3", 0.3);
         }
       }
       socket.on("room_chat_history", handleChatHistory);
