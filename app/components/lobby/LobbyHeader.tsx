@@ -1,5 +1,6 @@
 "use client";
 
+import SoundToggle from "../common/SoundToggle";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import "./LobbyHeader.css";
@@ -49,6 +50,7 @@ export default function LobbyHeader({
         </Link>
 
         <div className="belot-header-right">
+          <SoundToggle />
           <div className="belot-header-user">
             <div className="belot-header-avatar">
               <img
