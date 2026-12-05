@@ -1181,6 +1181,19 @@ function HomeContent() {
       );
   }
 
+  function updateRoomSettings(settings: Pick<Room, "isPublic" | "minRating" | "turnDuration" | "gameType" | "targetScore">, done: (success: boolean) => void) {
+    const socket = socketRef.current;
+    if (!socket?.connected) { setError("Nisi povezan s poslužiteljem."); done(false); return; }
+    setLoading(true);
+    setError("");
+    socket.emit("update_room_settings", settings, (response: RoomResponse) => {
+      setLoading(false);
+      if (!response.success) setError(response.message ?? "Spremanje postavki nije uspjelo.");
+      else if (response.room) setCurrentRoom(response.room);
+      done(response.success);
+    });
+  }
+
   function startGame() {
     const socket = socketRef.current;
 
@@ -1338,6 +1351,7 @@ function HomeContent() {
     return withProfile(
       <WaitingRoom
         room={currentRoom}
+                  onUpdateSettings={updateRoomSettings}
         onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
                   onCloseProfile={() => setProfileTarget(null)}
         userId={user.id}
@@ -1806,6 +1820,7 @@ function HomeContent() {
               {currentRoom ? (
                 <WaitingRoom
                   room={currentRoom}
+                  onUpdateSettings={updateRoomSettings}
                   onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
                   onCloseProfile={() => setProfileTarget(null)}
                   userId={user.id}
