@@ -42,6 +42,7 @@ async function createSession(account: {
   userId: number;
   username: string;
   email: string;
+  profileComplete?: boolean;
 }) {
   const sessionToken = randomBytes(32).toString("hex");
   const sessionTokenHash = hashToken(sessionToken);
@@ -56,6 +57,7 @@ async function createSession(account: {
   return {
     success: true,
     sessionToken,
+    needsProfile: account.profileComplete === false,
     expiresAt,
     user: {
       id: account.userId,
@@ -70,7 +72,9 @@ export async function registerUser(
   username: string,
   email: string,
   password: string,
+  avatarId = 1,
 ) {
+  if (!Number.isInteger(avatarId) || avatarId < 1 || avatarId > 12) throw new AuthError(400, "Neispravan avatar.");
   username = username.trim();
   email = email.trim().toLowerCase();
 
@@ -116,7 +120,7 @@ export async function registerUser(
     const result = await db.transaction(async (tx) => {
       const [newUser] = await tx
         .insert(users)
-        .values({ username })
+        .values({ username, avatarId })
         .returning({ id: users.id });
 
       const [newAccount] = await tx
@@ -251,6 +255,7 @@ export async function loginUser(email: string, password: string) {
       accountId: accounts.id,
       userId: users.id,
       username: users.username,
+      profileComplete: users.profileComplete,
       email: accounts.email,
       passwordHash: accounts.passwordHash,
       emailVerifiedAt: accounts.emailVerifiedAt,
@@ -309,6 +314,7 @@ export async function loginWithGoogle(credential: string) {
       accountId: accounts.id,
       userId: users.id,
       username: users.username,
+      profileComplete: users.profileComplete,
       email: accounts.email,
     })
     .from(accounts)
@@ -325,6 +331,7 @@ export async function loginWithGoogle(credential: string) {
       accountId: accounts.id,
       userId: users.id,
       username: users.username,
+      profileComplete: users.profileComplete,
       email: accounts.email,
       googleId: accounts.googleId,
       emailVerifiedAt: accounts.emailVerifiedAt,
@@ -395,6 +402,7 @@ export async function loginWithGoogle(credential: string) {
         userId: newUser.id,
         username,
         email,
+        profileComplete: false,
       };
     });
 
@@ -440,6 +448,7 @@ export async function getSessionUser(sessionToken: string) {
       accountId: accounts.id,
       userId: users.id,
       username: users.username,
+      profileComplete: users.profileComplete,
       email: accounts.email,
     })
     .from(sessions)
