@@ -245,6 +245,17 @@ class RoomManager {
     );
   }
 
+  // Ponovno poveži postojeće mjesto s novom autentificiranom vezom.
+  reconnectPlayer(userId: number, oldSocketId: string, newSocketId: string): Room | undefined {
+    const room = this.getPlayerRoom(oldSocketId);
+    const player = room?.players.find(p => p.userId === userId && p.id === oldSocketId);
+    if (!room || !player || this.playerRooms.has(newSocketId)) return undefined;
+    player.id = newSocketId;
+    this.playerRooms.delete(oldSocketId);
+    this.playerRooms.set(newSocketId, room.code);
+    return room;
+  }
+
   returnToLobby(roomCode: string): Room | undefined {
     const room = this.getRoom(roomCode);
 
