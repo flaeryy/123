@@ -489,6 +489,10 @@ function HomeContent() {
       setPublicRooms(rooms);
     }
 
+    function handleUsernameUpdated(data: { username: string }) {
+      updateLocalUsername(data.username);
+    }
+
     // Ažuriranje trenutne sobe.
     function handleRoomUpdated(room: Room) {
       setCurrentRoom(room);
@@ -614,6 +618,7 @@ function HomeContent() {
     socket.on("room_invite", handleRoomInvite);
     socket.on("room_invite_status", handleInviteStatus);
     socket.on("room_updated", handleRoomUpdated);
+    socket.on("username_updated", handleUsernameUpdated);
     function handleTurnTimeout(data: { message: string; socketId: string }) {
       setPendingBelaCard(null);
       setTurnTimeout({
@@ -649,6 +654,7 @@ function HomeContent() {
       socket.off("room_invite", handleRoomInvite);
       socket.off("room_invite_status", handleInviteStatus);
       socket.off("room_updated", handleRoomUpdated);
+      socket.off("username_updated", handleUsernameUpdated);
       socket.off("turn_timeout", handleTurnTimeout);
       socket.off("turn_timeout_closed", handleTurnTimeoutClosed);
       socket.off("room_closed", handleRoomClosed);
@@ -1281,6 +1287,13 @@ function HomeContent() {
     });
   }
 
+  function updateLocalUsername(nextUsername: string) {
+    if (!user || typeof nextUsername !== "string") return;
+    const nextUser = { ...user, username: nextUsername };
+    sessionStorage.setItem("belot_user", JSON.stringify(nextUser));
+    setUser(current => current && current.id === user.id && current.username !== nextUsername ? { ...current, username: nextUsername } : current);
+  }
+
   // Jedan popup profila koristimo u lobbyju, cekaonici i tijekom igre.
   function withProfile(content: ReactNode) {
     return (
@@ -1292,6 +1305,8 @@ function HomeContent() {
             username={profileTarget.username}
             anchor={profileTarget.anchor}
             myUserId={user.id}
+            canEditUsername={!currentRoom && !gameStarted}
+            onUsernameChanged={updateLocalUsername}
             apiUrl={API_URL}
             onClose={() => setProfileTarget(null)}
           />
