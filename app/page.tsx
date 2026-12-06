@@ -7,15 +7,10 @@ import {
   useContext,
   type ReactNode,
 } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import Script from "next/script";
 //import { io, type Socket } from "socket.io-client";
 import { AppShellContext } from "./AppShellContext";
-import GameTable, {
-  type BelotCard,
-} from "./components/game/GameTable";
-import Lobby from "./components/lobby/Lobby";
+import type { BelotCard } from "./components/game/GameTable";
 import WaitingRoom, {
   type AvailablePlayer,
 } from "./components/lobby/WaitingRoom";
@@ -25,10 +20,6 @@ import { useSocketEvents } from "./hooks/useSocketEvents";
 import { useAuth } from "./hooks/useAuth";
 import { useAuthActions } from "./hooks/useAuthActions";
 import { useRestoreSession } from "./hooks/useRestoreSession";
-import SoundToggle from "./components/common/SoundToggle";
-import AuthModal from "./components/auth/AuthModal";
-import RoomCard from "./components/lobby/RoomCard";
-import LobbyHeader from "./components/lobby/LobbyHeader";
 import PlayerProfileModal from "./components/profile/PlayerProfileModal";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -40,7 +31,10 @@ import { useGameActions } from "./hooks/useGameActions";
 import { useGoogleAuth } from "./hooks/useGoogleAuth";
 import { useGameNotice } from "./hooks/useGameNotice";
 import { useShuffleSound } from "./hooks/useShuffleSound";
-import RoomInviteNotice from "./components/lobby/RoomInviteNotice";
+import HomeScreen from "./components/screens/HomeScreen";
+import LobbyScreen from "./components/screens/LobbyScreen";
+import GameScreen from "./components/screens/GameScreen";
+import LegacyScreen from "./components/screens/LegacyScreen";
 
 function HomeContent() {
   const pathname = usePathname();
@@ -319,118 +313,36 @@ function HomeContent() {
   }
   if (pathname === "/" || (pathname === "/login" && !user)) {
     return withProfile(
-      <main className="belot-home">
-        <header className="belot-home-header">
-          <Link href="/" className="belot-home-logo">
-            <div className="belot-header-logo" aria-hidden="true">
-              <img className="belot-logo-ace ace-heart" src="/cards/hearts/heart-ace.png" alt="" />
-              <img className="belot-logo-ace ace-bell" src="/cards/bell/bell-ace.png" alt="" />
-              <img className="belot-logo-ace ace-acorn" src="/cards/acorn/acorn-ace.png" alt="" />
-              <img className="belot-logo-ace ace-leaf" src="/cards/leaf/leaf-ace.png" alt="" />
-            </div>
-            <div className="belot-header-brand-text">
-              <strong>BELOT</strong>
-              <small>Online kartaška igra</small>
-            </div>
-          </Link>
-
-          <div className="belot-home-header-actions">
-            <SoundToggle />
-            {user ? (
-              <Link href="/lobby" className="belot-home-profile-link">
-                <span className="belot-home-small-avatar">
-                  {user.username.charAt(0).toUpperCase()}
-                </span>
-                <span>{user.username}</span>
-              </Link>
-            ) : (
-              <Link href="/login" className="belot-home-login">
-                Prijavi se
-              </Link>
-            )}
-          </div>
-        </header>
-
-        <div className="belot-home-content">
-          {user ? (
-            <section className="belot-home-user-card">
-              <div className="belot-home-avatar">
-                {user.username.charAt(0).toUpperCase()}
-              </div>
-
-              <div className="belot-home-user-info">
-                <strong>{user.username}</strong>
-                <span>Belot igrač</span>
-              </div>
-
-              <div className="belot-home-online">
-                <span className="belot-home-online-dot" />
-                {socketConnected ? "Online" : "Povezivanje..."}
-              </div>
-            </section>
-          ) : (
-            <section className="belot-home-guest-card">
-              <div className="belot-home-avatar">♣</div>
-
-              <div className="belot-home-user-info">
-                <strong>Dobro došao u Belot!</strong>
-                <span>Prijavi se za pristup sobama i igri.</span>
-              </div>
-
-              <Link href="/login" className="belot-home-login">
-                Prijavi se
-              </Link>
-            </section>
-          )}
-
-          <section className="belot-home-rooms">
-            <div className="belot-home-rooms-header">
-              <h2>Lista slobodnih igara</h2>
-              {user && <span>{publicRooms.length}</span>}
-            </div>
-
-            <div className="belot-home-rooms-content">
-              {publicRooms.length === 0 ? (
-                <div className="belot-home-rooms-notice">
-                  <p>Trenutno nema slobodnih soba.</p>
-                </div>
-              ) : (
-                <div className="belot-home-room-list">
-                  {publicRooms.map((room) => (
-                    <RoomCard
-                      key={`${room.code}-${room.players[0]?.id ?? ""}`}
-                      room={room}
-                      loading={loading}
-                      disabled={!!currentRoom}
-                      onJoin={(code) => {
-                        if (!user) {
-                          router.push("/login");
-                          return;
-                        }
-
-                        joinRoom(code);
-                      }}
-                      onPrivateJoin={() => {
-                        router.push(user ? "/lobby" : "/login");
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-
-          {user && (
-            <Link href="/lobby" className="belot-home-enter">
-              Uđi u lobby
-            </Link>
-          )}
-        </div>
-        {pathname === "/login" && <>
-          {GOOGLE_CLIENT_ID && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={initializeGoogleButton}/>}
-          <AuthModal mode={mode} step={authStep} pending={!!pendingProfile} email={email} password={password} username={username} avatarId={avatarId} loading={loading} error={error} message={message} googleEnabled={!!GOOGLE_CLIENT_ID} googleRef={googleButtonRef} onEmail={setEmail} onPassword={setPassword} onUsername={setUsername} onAvatar={setAvatarId} onMode={changeMode} onSubmit={submitAuthModal} onBack={()=>setAuthStep(1)} onClose={()=>void closeAuthModal()}/>
-        </>}
-      </main>,
+      <HomeScreen
+        pathname={pathname}
+        router={router}
+        user={user}
+        socketConnected={socketConnected}
+        publicRooms={publicRooms}
+        loading={loading}
+        currentRoom={currentRoom}
+        joinRoom={joinRoom}
+        GOOGLE_CLIENT_ID={GOOGLE_CLIENT_ID}
+        initializeGoogleButton={initializeGoogleButton}
+        mode={mode}
+        authStep={authStep}
+        pendingProfile={pendingProfile}
+        email={email}
+        password={password}
+        username={username}
+        avatarId={avatarId}
+        error={error}
+        message={message}
+        googleButtonRef={googleButtonRef}
+        setEmail={setEmail}
+        setPassword={setPassword}
+        setUsername={setUsername}
+        setAvatarId={setAvatarId}
+        changeMode={changeMode}
+        submitAuthModal={submitAuthModal}
+        setAuthStep={setAuthStep}
+        closeAuthModal={closeAuthModal}
+      />,
     );
   }
 
@@ -464,67 +376,28 @@ function HomeContent() {
 
   if (user && !currentRoom && !gameStarted) {
     return withProfile(
-      <main className="lobby-dashboard">
-        {roomInvite && <RoomInviteNotice roomInvite={roomInvite} onDecline={() => respondToInvite(false)} onAccept={() => respondToInvite(true)} />}
-
-        <LobbyHeader
-          avatarRevision={avatarRevision}
-          username={user.username}
-          socketConnected={socketConnected}
-          loading={loading}
-          onLogout={handleLogout}
-          onOpenProfile={() => setProfileTarget({ userId: user.id })}
-        />
-
-        <div className="lobby-dashboard-content">
-          <div className="lobby-welcome">
-            <div>
-              <h1>Pronađi svoju partiju</h1>
-              <p>
-                Pridruži se slobodnoj sobi ili kreiraj novu i zaigraj belot.
-              </p>
-            </div>
-
-            <div
-              className={`lobby-connection ${
-                socketConnected ? "is-online" : "is-offline"
-              }`}
-            >
-              <span className="lobby-connection-dot" />
-              {socketConnected ? "Spojen na server" : "Povezivanje..."}
-            </div>
-          </div>
-
-          {error && (
-            <div className="message error" role="alert">
-              {error}
-            </div>
-          )}
-
-          {message && (
-            <div className="message success" role="status">
-              {message}
-            </div>
-          )}
-
-          <Lobby
-            publicRooms={publicRooms}
-            onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
-                  onCloseProfile={() => setProfileTarget(null)}
-            loading={loading}
-            socketConnected={socketConnected}
-            currentRoomExists={!!currentRoom}
-            isPublic={isPublic}
-            minRating={minRating}
-            roomCode={roomCode}
-            onPublicChange={setIsPublic}
-            onMinRatingChange={setMinRating}
-            onRoomCodeChange={setRoomCode}
-            onCreateRoom={createRoom}
-            onJoinRoom={joinRoom}
-          />
-        </div>
-      </main>,
+      <LobbyScreen
+        user={user}
+        roomInvite={roomInvite}
+        respondToInvite={respondToInvite}
+        avatarRevision={avatarRevision}
+        socketConnected={socketConnected}
+        loading={loading}
+        handleLogout={handleLogout}
+        setProfileTarget={setProfileTarget}
+        error={error}
+        message={message}
+        publicRooms={publicRooms}
+        currentRoom={currentRoom}
+        isPublic={isPublic}
+        minRating={minRating}
+        roomCode={roomCode}
+        setIsPublic={setIsPublic}
+        setMinRating={setMinRating}
+        setRoomCode={setRoomCode}
+        createRoom={createRoom}
+        joinRoom={joinRoom}
+      />,
     );
   }
 
@@ -537,466 +410,89 @@ function HomeContent() {
       );
     }
     return withProfile(
-      <main className="game-only-page">
-        {turnTimeout && (
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-label="Partija prekinuta"
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 10000,
-              background: "rgba(0,0,0,.72)",
-              display: "grid",
-              placeItems: "center",
-              padding: 20,
-            }}
-          >
-            <div
-              style={{
-                background: "#143b2d",
-                color: "#fff",
-                border: "1px solid #e7c66b",
-                borderRadius: 12,
-                padding: 24,
-                textAlign: "center",
-                maxWidth: 420,
-              }}
-            >
-              <h2>
-                {turnTimeout.own
-                  ? "Izbačeni ste zbog neaktivnosti."
-                  : turnTimeout.message}
-              </h2>
-              {turnTimeout.own ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTurnTimeout(null);
-                    setCurrentRoom(null);
-                    setGameState(null);
-                    setGameStarted(false);
-                    clearChat();
-                    router.replace("/lobby");
-                  }}
-                >
-                  Povratak u lobby
-                </button>
-              ) : (
-                <p>Povratak u lobby...</p>
-              )}
-            </div>
-          </div>
-        )}
-        <GameTable
-          turnDeadline={turnTimeout ? null : gameState.turnDeadline}
-          turnDuration={gameState.turnDuration}
-          gameNotice={gameNotice?.message}
-          onNotYourTurn={() => showGameNotice("Niste na redu")}
-          onCloseGameNotice={() => setGameNotice(null)}
-          onOpenProfile={(username, anchor) => setProfileTarget({ username, anchor })}
-          onCloseProfile={() => setProfileTarget(null)}
-          players={gameState.players.map((player) => ({
-            id: player.socketId,
-            username: player.username,
-            seat: (player.playerNumber - 1) as 0 | 1 | 2 | 3,
-            isDealer: player.isDealer,
-            sameIpWarning: player.sameIpWarning,
-          }))}
-          hand={gameState.myHand}
-          playedCards={gameState.currentTrick}
-          trickCollectWinner={trickCollectWinner}
-          currentPlayerId={
-            turnTimeout
-              ? null
-              : (gameState.players.find(
-                  (player) =>
-                    player.playerNumber ===
-                    (gameState.phase === "trump_call"
-                      ? gameState.trumpTurnPlayerNumber
-                      : gameState.phase === "declarations"
-                        ? gameState.declarationTurnPlayerNumber
-                        : gameState.phase === "playing"
-                          ? gameState.currentPlayerNumber
-                          : null),
-                )?.socketId ?? null)
-          }
-          viewerId={socketRef.current?.id ?? ""}
-          currentUserId={user.id}
-          messages={chatMessages}
-          chatInput={chatInput}
-          onChatInputChange={setChatInput}
-          onSendChat={sendChatMessage}
-          trump={gameState.trumpSuit}
-          trumpCallerName={
-            gameState.players.find(
-              (player) =>
-                player.playerNumber === gameState.trumpCallerPlayerNumber,
-            )?.username
-          }
-          team1Score={gameState.team1TrickPoints}
-          team2Score={gameState.team2TrickPoints}
-          phase={gameState.phase}
-          roundNumber={gameState.roundNumber}
-          team1MatchScore={gameState.team1MatchScore}
-          team2MatchScore={gameState.team2MatchScore}
-          roundHistory={gameState.roundHistory}
-          matchWinnerTeam={gameState.matchWinnerTeam}
-          finalScore={gameState.finalScore}
-          team1DeclarationPoints={gameState.team1DeclaredPoints}
-          team2DeclarationPoints={gameState.team2DeclaredPoints}
-          team1Bela={gameState.team1Bela}
-          team2Bela={gameState.team2Bela}
-          belaAnnouncedBy={gameState.belaAnnouncedBy}
-          activeDeclarations={gameState.activeDeclarations}
-          canStartNextDeal={
-            !turnTimeout &&
-            gameState.phase === "round_finished" &&
-            currentRoom?.players.some(
-              (player) => player.userId === user.id && player.isHost,
-            ) === true
-          }
-          nextDealLoading={loading}
-          declarationTurnPlayerNumber={gameState.declarationTurnPlayerNumber}
-          completedDeclarationPlayers={gameState.completedDeclarationPlayers}
-          declarationAnnouncements={gameState.declarationAnnouncements}
-          canDeclare={
-            !turnTimeout &&
-            gameState.phase === "declarations" &&
-            gameState.players.some(
-              (player) =>
-                player.socketId === socketRef.current?.id &&
-                player.playerNumber === gameState.declarationTurnPlayerNumber,
-            )
-          }
-          canPlay={
-            !turnTimeout &&
-            gameState.phase === "playing" &&
-            gameState.activeDeclarations.length === 0 &&
-            gameState.players.some(
-              (player) =>
-                player.socketId === socketRef.current?.id &&
-                player.playerNumber === gameState.currentPlayerNumber,
-            )
-          }
-          canChooseTrump={
-            !turnTimeout &&
-            gameState.phase === "trump_call" &&
-            gameState.activeDeclarations.length === 0 &&
-            gameState.players.some(
-              (player) =>
-                player.socketId === socketRef.current?.id &&
-                player.playerNumber === gameState.trumpTurnPlayerNumber,
-            )
-          }
-          trumpTurnPlayerNumber={gameState.trumpTurnPlayerNumber}
-          onPlayCard={sendCardToServer}
-          belaDecisionOpen={!!pendingBelaCard}
-          pendingBelaCard={pendingBelaCard}
-          onConfirmBela={confirmBelaDecision}
-          onChooseTrump={chooseTrumpOnServer}
-          onPassTrump={passTrumpOnServer}
-          onSubmitDeclarations={submitDeclarations}
-          onStartNextDeal={startNextDeal}
-        />
-      </main>,
+      <GameScreen
+        gameState={gameState}
+        turnTimeout={turnTimeout}
+        setTurnTimeout={setTurnTimeout}
+        setCurrentRoom={setCurrentRoom}
+        setGameState={setGameState}
+        setGameStarted={setGameStarted}
+        clearChat={clearChat}
+        router={router}
+        gameNotice={gameNotice}
+        showGameNotice={showGameNotice}
+        setGameNotice={setGameNotice}
+        setProfileTarget={setProfileTarget}
+        trickCollectWinner={trickCollectWinner}
+        socketRef={socketRef}
+        user={user}
+        chatMessages={chatMessages}
+        chatInput={chatInput}
+        setChatInput={setChatInput}
+        sendChatMessage={sendChatMessage}
+        currentRoom={currentRoom}
+        loading={loading}
+        sendCardToServer={sendCardToServer}
+        pendingBelaCard={pendingBelaCard}
+        confirmBelaDecision={confirmBelaDecision}
+        chooseTrumpOnServer={chooseTrumpOnServer}
+        passTrumpOnServer={passTrumpOnServer}
+        submitDeclarations={submitDeclarations}
+        startNextDeal={startNextDeal}
+      />,
     );
   }
 
   return withProfile(
-    <main className="page-shell">
-      {roomInvite && <RoomInviteNotice roomInvite={roomInvite} onDecline={() => respondToInvite(false)} onAccept={() => respondToInvite(true)} />}
-
-      {GOOGLE_CLIENT_ID && !user && (
-        <Script
-          src="https://accounts.google.com/gsi/client"
-          strategy="afterInteractive"
-          onReady={initializeGoogleButton}
-        />
-      )}
-      <header className="topbar">
-        <Link className="brand" href={user ? "/lobby" : "/login"}>
-          <span className="brand-mark">♠</span>
-          <span>BELOT</span>
-        </Link>
-        <span className="topbar-label">HRVATSKI KLASIČNI BELOT</span>
-      </header>
-
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="eyebrow">
-            <span className="status-dot" />
-            IGRAJ S PRIJATELJIMA
-          </div>
-
-          <h1>
-            Karte na stol.
-            <br />
-            <span>Ekipa na okupu.</span>
-          </h1>
-
-          <p className="hero-description">
-            Okupi četiri igrača, odaberi svoju sobu i pokaži tko najbolje
-            poznaje Belot.
-          </p>
-
-          <div className="suit-decoration" aria-hidden="true">
-            <span className="suit-icon suit-spades" />
-            <span className="suit-icon suit-hearts" />
-            <span className="suit-icon suit-diamonds" />
-            <span className="suit-icon suit-clubs" />
-          </div>
-
-          <div className="hero-note">
-            <span className="note-line" />
-            KLASIČNI BELOT · 4 IGRAČA · DVA PARA
-          </div>
-        </div>
-
-        <div className="auth-panel">
-          {user ? (
-            <div className="logged-in">
-              <div className="panel-symbol">♠</div>
-              <div className="panel-kicker">IGRAĆI LOBBY</div>
-
-              <h2>Bok, {user.username}!</h2>
-
-              <div className="user-card">
-                <div className="avatar">
-                  {user.username.slice(0, 1).toUpperCase()}
-                </div>
-                <div>
-                  <strong>{user.username}</strong>
-                  <span>{user.email}</span>
-                </div>
-                <span
-                  className={socketConnected ? "online-dot" : "offline-dot"}
-                />
-              </div>
-
-              <p className="connection-status">
-                {socketConnected
-                  ? "Povezan s poslužiteljem"
-                  : "Povezivanje s poslužiteljem..."}
-              </p>
-
-              {error && <div className="message error">{error}</div>}
-              {message && <div className="message success">{message}</div>}
-
-              {currentRoom ? (
-                <WaitingRoom
-                  room={currentRoom}
-                  onUpdateSettings={updateRoomSettings}
-                  onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
-                  onCloseProfile={() => setProfileTarget(null)}
-                  userId={user.id}
-                  availablePlayers={availablePlayers}
-                  pendingInviteIds={pendingInviteIds}
-                  onInvitePlayer={invitePlayer}
-                  loading={loading}
-                  socketConnected={socketConnected}
-                  error={error}
-                  notice={message}
-                  messages={chatMessages}
-                  chatInput={chatInput}
-                  onChatInputChange={setChatInput}
-                  onSendChat={sendChatMessage}
-                  onSetReady={setPlayerReady}
-                  onStart={startGame}
-                  onLeave={leaveRoom}
-                  onKickPlayer={kickRoomPlayer}
-                  onSwapPlayers={swapRoomPlayers}
-                />
-              ) : pathname.startsWith("/room/") ? (
-                <div className="lobby-section">
-                  <h3>
-                    {loading ? "Soba se učitava..." : "Povezivanje sa sobom..."}
-                  </h3>
-                </div>
-              ) : (
-                <Lobby
-                  publicRooms={publicRooms}
-                  onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
-                  onCloseProfile={() => setProfileTarget(null)}
-                  loading={loading}
-                  socketConnected={socketConnected}
-                  currentRoomExists={!!currentRoom}
-                  isPublic={isPublic}
-                  minRating={minRating}
-                  roomCode={roomCode}
-                  onPublicChange={setIsPublic}
-                  onMinRatingChange={setMinRating}
-                  onRoomCodeChange={setRoomCode}
-                  onCreateRoom={createRoom}
-                  onJoinRoom={joinRoom}
-                />
-              )}
-
-              <button
-                className="secondary-button"
-                onClick={handleLogout}
-                disabled={loading}
-              >
-                Odjavi se
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="panel-symbol">♠</div>
-              <div className="panel-kicker">TVOJA IGRA POČINJE OVDJE</div>
-
-              <h2>
-                {mode === "login" ? "Dobro nam došao." : "Pridruži se igri."}
-              </h2>
-
-              <p className="panel-description">
-                {mode === "login"
-                  ? "Prijavi se i vrati se za stol."
-                  : "Izradi račun i zaigraj s prijateljima."}
-              </p>
-
-              <div className="auth-tabs">
-                <button
-                  className={mode === "login" ? "active" : ""}
-                  onClick={() => changeMode("login")}
-                  type="button"
-                >
-                  Prijava
-                </button>
-                <button
-                  className={mode === "register" ? "active" : ""}
-                  onClick={() => changeMode("register")}
-                  type="button"
-                >
-                  Registracija
-                </button>
-              </div>
-
-              <form onSubmit={handleSubmit} className="auth-form">
-                {mode === "register" && (
-                  <label>
-                    KORISNIČKO IME
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={(event) => setUsername(event.target.value)}
-                      placeholder="Npr. BelotIgrac"
-                      minLength={3}
-                      maxLength={30}
-                      autoComplete="username"
-                      required
-                    />
-                  </label>
-                )}
-
-                <label>
-                  E-MAIL ADRESA
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="ime@email.com"
-                    autoComplete="email"
-                    required
-                  />
-                </label>
-
-                <label>
-                  LOZINKA
-                  <span className="password-input-wrap">
-                    <input
-                      className="password-input"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      placeholder="Unesi lozinku"
-                      minLength={8}
-                      maxLength={128}
-                      autoComplete={
-                        mode === "login" ? "current-password" : "new-password"
-                      }
-                      required
-                    />
-                    <button
-                      className="password-visibility-button"
-                      type="button"
-                      onClick={() => setShowPassword((visible) => !visible)}
-                      aria-label={
-                        showPassword ? "Sakrij lozinku" : "Prikaži lozinku"
-                      }
-                      aria-pressed={showPassword}
-                      title={
-                        showPassword ? "Sakrij lozinku" : "Prikaži lozinku"
-                      }
-                    >
-                      {showPassword ? (
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" />
-                          <path d="M9.9 5.2A10.7 10.7 0 0112 5c6.5 0 10 7 10 7a15.7 15.7 0 01-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.8-.8" />
-                        </svg>
-                      ) : (
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                      )}
-                    </button>
-                  </span>
-                </label>
-
-                {error && (
-                  <div className="message error" role="alert">
-                    {error}
-                  </div>
-                )}
-
-                {message && (
-                  <div className="message success" role="status">
-                    {message}
-                  </div>
-                )}
-
-                <button
-                  className="primary-button"
-                  type="submit"
-                  disabled={loading}
-                >
-                  {loading
-                    ? "Molimo pričekaj..."
-                    : mode === "login"
-                      ? "Prijavi se"
-                      : "Izradi račun"}
-                  {!loading && <span>→</span>}
-                </button>
-              </form>
-
-              {GOOGLE_CLIENT_ID && (
-                <>
-                  <div className="google-auth-divider">
-                    <span />
-                    <span>ILI NASTAVI S</span>
-                    <span />
-                  </div>
-                  <div className="google-signin-button" ref={googleButtonRef} />
-                </>
-              )}
-
-              <p className="terms-note">
-                {mode === "login"
-                  ? "Nemaš račun? Odaberi registraciju iznad."
-                  : "Registracijom potvrđuješ da želiš igrati po pravilima Belota."}
-              </p>
-            </>
-          )}
-        </div>
-      </section>
-
-      <footer className="footer">
-        <span>BELOT ONLINE</span>
-        <span>ČETIRI IGRAČA. DVA PARA. JEDNA POBJEDA.</span>
-      </footer>
-    </main>,
+      <LegacyScreen
+        roomInvite={roomInvite}
+        respondToInvite={respondToInvite}
+        GOOGLE_CLIENT_ID={GOOGLE_CLIENT_ID}
+        user={user}
+        initializeGoogleButton={initializeGoogleButton}
+        socketConnected={socketConnected}
+        error={error}
+        message={message}
+        currentRoom={currentRoom}
+        updateRoomSettings={updateRoomSettings}
+        setProfileTarget={setProfileTarget}
+        availablePlayers={availablePlayers}
+        pendingInviteIds={pendingInviteIds}
+        invitePlayer={invitePlayer}
+        loading={loading}
+        chatMessages={chatMessages}
+        chatInput={chatInput}
+        setChatInput={setChatInput}
+        sendChatMessage={sendChatMessage}
+        setPlayerReady={setPlayerReady}
+        startGame={startGame}
+        leaveRoom={leaveRoom}
+        kickRoomPlayer={kickRoomPlayer}
+        swapRoomPlayers={swapRoomPlayers}
+        pathname={pathname}
+        publicRooms={publicRooms}
+        isPublic={isPublic}
+        minRating={minRating}
+        roomCode={roomCode}
+        setIsPublic={setIsPublic}
+        setMinRating={setMinRating}
+        setRoomCode={setRoomCode}
+        createRoom={createRoom}
+        joinRoom={joinRoom}
+        handleLogout={handleLogout}
+        mode={mode}
+        changeMode={changeMode}
+        handleSubmit={handleSubmit}
+        username={username}
+        setUsername={setUsername}
+        email={email}
+        setEmail={setEmail}
+        password={password}
+        setPassword={setPassword}
+        showPassword={showPassword}
+        setShowPassword={setShowPassword}
+        googleButtonRef={googleButtonRef}
+      />,
   );
 }
 
