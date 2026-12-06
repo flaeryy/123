@@ -26,12 +26,14 @@ type Props = {
   anchor?: DOMRect;
   canEditUsername?: boolean;
   onUsernameChanged?: (username: string) => void;
+  onAvatarChanged?: (avatarId: number) => void;
 };
 
-export default function PlayerProfileModal({ userId, username, myUserId, apiUrl, onClose, anchor, canEditUsername, onUsernameChanged }: Props) {
+export default function PlayerProfileModal({ userId, username, myUserId, apiUrl, onClose, anchor, canEditUsername, onUsernameChanged, onAvatarChanged }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
+  const [draftAvatarId, setDraftAvatarId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -41,6 +43,7 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
     setProfile(null);
     setError("");
     setEditing(false);
+    setDraftAvatarId(null);
     setEditingName(false);
     fetch(userId !== undefined ? `${apiUrl}/profiles/${userId}` : `${apiUrl}/profiles/by-name/${encodeURIComponent(username ?? "")}`)
       .then(async (response) => {
@@ -86,7 +89,7 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
 
   async function chooseAvatar(avatarId: number) {
     const token = sessionStorage.getItem("belot_session");
-    if (!token || saving) return;
+    if (!token || saving || profile?.id !== myUserId) return;
     setSaving(true);
     setError("");
     try {
@@ -96,7 +99,11 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
         body: JSON.stringify({ avatarId }),
       });
       if (!response.ok) throw new Error("Spremanje avatara nije uspjelo.");
-      setProfile((current) => current ? { ...current, avatarId } : current);
+      const data = await response.json();
+      if (!data.success) throw new Error("Spremanje avatara nije uspjelo.");
+      setProfile((current) => current ? { ...current, avatarId: data.avatarId } : current);
+      onAvatarChanged?.(data.avatarId);
+      setDraftAvatarId(null);
       setEditing(false);
     } catch {
       setError("Nije moguće spremiti avatar.");
@@ -131,7 +138,7 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
                 <small>Član od {new Date(profile.createdAt).toLocaleDateString("hr-HR")}</small>
               </div>
               {!anchor && profile.id === myUserId && (
-                <button className="profile-edit" type="button" disabled={saving} onClick={() => { setEditingName(false); setEditing(!editing); }}>
+                <button className="profile-edit" type="button" disabled={saving} onClick={() => { setEditingName(false); setError(""); setDraftAvatarId(editing ? null : profile.avatarId); setEditing(!editing); }}>
                   {editing ? "Odustani" : "Promijeni avatar"}
                 </button>
               )}
@@ -144,16 +151,22 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
                 <div><button type="button" className="profile-edit" disabled={saving} onClick={() => { setEditingName(false); setError(""); }}>Odustani</button><button type="submit" className="profile-name-save" disabled={saving || draftName.trim().replace(/ +/g, " ") === profile.username || draftName.trim().length < 3}>{saving ? "Spremanje..." : "Spremi"}</button></div>
               </form>
             )}
-            {editing && userId === myUserId && (
+            {editing && profile.id === myUserId && (
+              <>
               <div className="profile-avatar-grid" aria-label="Odabir avatara">
                 {Array.from({ length: 12 }, (_, index) => index + 1).map((id) => (
                   <button key={id} type="button" disabled={saving}
-                    className={profile.avatarId === id ? "selected" : ""}
-                    onClick={() => void chooseAvatar(id)} aria-label={`Odaberi avatar ${id}`}>
+                    className={draftAvatarId === id ? "selected" : ""}
+                    aria-pressed={draftAvatarId === id}
+                    onClick={() => setDraftAvatarId(id)} aria-label={`Odaberi avatar ${id}`}>
                     <img src={`/avatars/avatar-${String(id).padStart(2, "0")}.png`} alt="" />
                   </button>
                 ))}
               </div>
+              <div className="profile-avatar-actions">
+                <button type="button" className="profile-name-save" disabled={saving || draftAvatarId === null || draftAvatarId === profile.avatarId} onClick={() => { if (draftAvatarId !== null) void chooseAvatar(draftAvatarId); }}>{saving ? "Spremanje..." : "Spremi avatar"}</button>
+              </div>
+              </>
             )}
             <div className="profile-stats">
               <div><strong>{profile.gamesPlayed}</strong><span>Partija</span></div>
