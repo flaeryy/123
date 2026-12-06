@@ -279,6 +279,29 @@ export default function GameTable({
   }, [ownTurnSoundKey]);
 
   const [showRoundHistory, setShowRoundHistory] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<"score" | "chat" | null>(null);
+  const latestIncomingId = messages.reduce((latest, message) =>
+    message.userId !== currentUserId ? Math.max(latest, message.id) : latest, 0);
+  const [lastReadMessageId, setLastReadMessageId] = useState(latestIncomingId);
+  const hasUnreadChat = mobilePanel !== "chat" && latestIncomingId > lastReadMessageId;
+
+  function changeMobilePanel(panel: "score" | "chat" | null) {
+    if (mobilePanel === "chat" || panel === "chat") setLastReadMessageId(latestIncomingId);
+    setMobilePanel(panel === mobilePanel ? null : panel);
+  }
+
+  useEffect(() => {
+    if (!mobilePanel) return;
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        if (mobilePanel === "chat") setLastReadMessageId(latestIncomingId);
+        setMobilePanel(null);
+      }
+    }
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [mobilePanel, latestIncomingId]);
+
   const [turnNow, setTurnNow] = useState(() => Date.now());
   useEffect(() => {
     if (turnDeadline == null) return;
@@ -389,9 +412,25 @@ export default function GameTable({
 
   return (
     <main className="belot-game">
-      <div className="belot-game-sound-bar"><SoundToggle dark /></div>
+      <div className="belot-game-sound-bar">
+        <div className="game-mobile-tools">
+          <button type="button" className="game-mobile-tool" aria-label="Rezultat" aria-controls="game-side-panel" aria-expanded={mobilePanel === "score"} onClick={() => changeMobilePanel("score")}>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 20h16M6 16v-5M12 16V4M18 16V8"/></svg>
+          </button>
+          <button type="button" className="game-mobile-tool" aria-label={hasUnreadChat ? "Chat — nova poruka" : "Chat"} aria-controls="game-side-panel" aria-expanded={mobilePanel === "chat"} onClick={() => changeMobilePanel("chat")}>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16v13H10l-6 4z"/></svg>
+            {hasUnreadChat && <span className="game-mobile-unread" aria-hidden="true" />}
+          </button>
+        </div>
+        <SoundToggle dark />
+      </div>
+      {mobilePanel && <button type="button" className="game-mobile-backdrop" aria-label="Zatvori bočni panel" onClick={() => changeMobilePanel(null)} />}
       <div className="belot-layout">
-        <aside className="belot-sidebar">
+        <aside id="game-side-panel" className={`belot-sidebar${mobilePanel ? ` mobile-panel-open mobile-panel-${mobilePanel}` : ""}`}>
+          <div className="game-mobile-panel-header">
+            <strong>{mobilePanel === "score" ? "Rezultat" : "Chat"}</strong>
+            <button type="button" className="game-mobile-tool" aria-label="Zatvori panel" onClick={() => changeMobilePanel(null)}>×</button>
+          </div>
           <div className="belot-sidebar-card">
             <div className="belot-sidebar-title">BELO T</div>
 
