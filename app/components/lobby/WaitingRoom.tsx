@@ -34,6 +34,7 @@ type WaitingRoomProps = {
   onChatInputChange: (value: string) => void;
   onSendChat: () => void;
   onStart: () => void;
+  onSetReady: (ready: boolean) => void;
   onLeave: () => void;
   onKickPlayer: (playerSocketId: string) => void;
   onSwapPlayers: (firstSeat: number, secondSeat: number) => void;
@@ -57,6 +58,7 @@ export default function WaitingRoom({
   onChatInputChange,
   onSendChat,
   onStart,
+  onSetReady,
   onLeave,
   onKickPlayer,
   onSwapPlayers,
@@ -101,6 +103,10 @@ export default function WaitingRoom({
   const isHost = room.players.some(
     (player) => player.userId === userId && player.isHost,
   );
+
+  const myReady = room.players.find(player => player.userId === userId)?.isReady === true;
+  const readyCount = room.players.filter(player => player.isReady).length;
+  const allReady = room.players.length === room.maxPlayers && readyCount === room.maxPlayers;
 
   const [settingsDraft, setSettingsDraft] = useState<RoomSettings | null>(null);
   const [selectedSeat, setSelectedSeat] = useState<number | null>(null);
@@ -285,6 +291,9 @@ export default function WaitingRoom({
                                   {player.isHost ? "Domaćin" : "Igrač"}
                                   {" · "}Rejting {player.rating}
                                 </span>
+                                <span className={`waiting-ready-status ${player.isReady ? "is-ready" : ""}`}>
+                                  {player.isReady ? "✓ Spreman" : "○ Nije spreman"}
+                                </span>
                               </div>
 
                               {isHost && !player.isHost && (
@@ -318,27 +327,28 @@ export default function WaitingRoom({
             </div>
 
             <div className="waiting-room-start-row">
-              {isHost ? (
+              <p className="waiting-room-wait-message" aria-live="polite">
+                Spremni igrači: {readyCount}/{room.maxPlayers}
+                {allReady && !isHost ? " · Čeka se domaćin." : ""}
+              </p>
+              <button
+                type="button"
+                className={`waiting-ready-button ${myReady ? "is-ready" : ""}`}
+                onClick={() => onSetReady(!myReady)}
+                disabled={loading || !socketConnected || settingsDraft !== null}
+                aria-pressed={myReady}
+              >
+                {myReady ? "✓ Spreman sam — poništi" : "Spreman sam"}
+              </button>
+              {isHost && allReady && (
                 <button
+                  type="button"
                   className="primary-button waiting-room-start"
                   onClick={onStart}
-                  disabled={
-                    loading ||
-                    !socketConnected ||
-                    settingsDraft !== null ||
-                    room.players.length !== room.maxPlayers
-                  }
+                  disabled={loading || !socketConnected || settingsDraft !== null}
                 >
-                  {loading
-                    ? "Pokretanje..."
-                    : room.players.length === room.maxPlayers
-                      ? "Pokreni partiju"
-                      : `Čekaju se igrači (${room.players.length}/${room.maxPlayers})`}
+                  {loading ? "Pričekaj..." : "Pokreni partiju"}
                 </button>
-              ) : (
-                <p className="waiting-room-wait-message">
-                  Čeka se da domaćin pokrene partiju.
-                </p>
               )}
             </div>
           </section>
