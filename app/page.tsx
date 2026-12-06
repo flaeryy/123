@@ -15,8 +15,6 @@ import Script from "next/script";
 import { AppShellContext } from "./AppShellContext";
 import GameTable, {
   type BelotCard,
-  type BelotSuit,
-  type PlayedCard,
 } from "./components/game/GameTable";
 import Lobby from "./components/lobby/Lobby";
 import WaitingRoom, {
@@ -25,7 +23,6 @@ import WaitingRoom, {
 import { useRoomChat } from "./hooks/useRoomChat";
 import { useSocket } from "./hooks/useSocket";
 import { useAuth } from "./hooks/useAuth";
-import { playSound } from "./hooks/useSound";
 import SoundToggle from "./components/common/SoundToggle";
 import AuthModal from "./components/auth/AuthModal";
 import RoomCard from "./components/lobby/RoomCard";
@@ -35,148 +32,13 @@ import PlayerProfileModal from "./components/profile/PlayerProfileModal";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-type GoogleCredentialResponse = {
-  credential: string;
-};
-
-type GoogleIdentityClient = {
-  initialize: (options: {
-    client_id: string;
-    callback: (response: GoogleCredentialResponse) => void;
-  }) => void;
-  renderButton: (
-    parent: HTMLElement,
-    options: {
-      theme: "outline";
-      size: "large";
-      text: "continue_with";
-      shape: "rectangular";
-      width: number;
-      locale: "hr";
-    },
-  ) => void;
-};
-
-declare global {
-  interface Window {
-    google?: {
-      accounts: {
-        id: GoogleIdentityClient;
-      };
-    };
-  }
-}
-
-type ClientGamePlayer = {
-  playerNumber: 1 | 2 | 3 | 4;
-  socketId: string;
-  username: string;
-  team: 1 | 2;
-  hand: BelotCard[];
-  isDealer: boolean;
-  sameIpWarning?: boolean;
-};
-
-type ClientGameState = {
-  turnDeadline?: number | null;
-  turnDuration?: number | null;
-  serverTime?: number;
-  roomCode: string;
-  players: ClientGamePlayer[];
-  phase:
-    | "dealing"
-    | "trump_call"
-    | "dealing_remaining"
-    | "declarations"
-    | "playing"
-    | "round_finished"
-    | "finished";
-  trumpSuit: BelotSuit | null;
-  trumpCallerPlayerNumber?: number | null;
-  trumpTurnPlayerNumber: 1 | 2 | 3 | 4;
-  declarationTurnPlayerNumber: 1 | 2 | 3 | 4 | null;
-  completedDeclarationPlayers: number[];
-  declarationAnnouncements?: { playerNumber: number; points: number[] }[];
-  roundNumber: number;
-  dealerPlayerNumber: 1 | 2 | 3 | 4;
-  team1MatchScore: number;
-  team2MatchScore: number;
-  roundHistory: {
-    roundNumber: number;
-    team1: number;
-    team2: number;
-  }[];
-  matchWinnerTeam: 1 | 2 | null;
-  team1DeclaredPoints: number;
-  team2DeclaredPoints: number;
-  team1Bela: number;
-  team2Bela: number;
-  belaAnnouncedBy?: 1 | 2 | 3 | 4 | null;
-  activeDeclarations: {
-    playerNumber: 1 | 2 | 3 | 4;
-    cards: BelotCard[];
-    points: number;
-  }[];
-  finalScore: {
-    team1: number;
-    team2: number;
-    winningTeam: 1 | 2 | null;
-    contractMade?: boolean;
-    declarationPoints: number;
-  } | null;
-  currentPlayerNumber: number;
-  currentTrick: PlayedCard[];
-  team1TrickPoints: number;
-  team2TrickPoints: number;
-  myHand: BelotCard[];
-};
-
-type User = {
-  id: number;
-  username: string;
-  email: string;
-};
-
-type AuthResponse = {
-  success?: boolean;
-  message?: string;
-  sessionToken?: string;
-  needsProfile?: boolean;
-  user?: User;
-};
-
-type Mode = "login" | "register";
-
-type Player = {
-  id: string;
-  userId: number;
-  username: string;
-  isHost: boolean;
-  isReady: boolean;
-  rating: number;
-  seat: 1 | 2 | 3 | 4;
-  sameIpWarning?: boolean;
-};
-
-type Room = {
-  code: string;
-  players: Player[];
-  maxPlayers: 4;
-  status: "waiting" | "playing";
-  createdAt: string;
-  isPublic: boolean;
-  minRating: number;
-  turnDuration: 15 | 30 | 45;
-  gameType: "prolaz" | "dosta";
-  targetScore: 501 | 701 | 1001;
-};
-
-type RoomResponse = {
-  success: boolean;
-  message?: string;
-  room?: Room;
-  rooms?: Room[];
-};
+import type { ClientGameState, User, AuthResponse, Mode, Room, RoomResponse } from "./types/home";
+import { useRoomActions } from "./hooks/useRoomActions";
+import { useGameActions } from "./hooks/useGameActions";
+import { useGoogleAuth } from "./hooks/useGoogleAuth";
+import { useGameNotice } from "./hooks/useGameNotice";
+import { useShuffleSound } from "./hooks/useShuffleSound";
+import RoomInviteNotice from "./components/lobby/RoomInviteNotice";
 
 function HomeContent() {
   const pathname = usePathname();
@@ -214,25 +76,7 @@ function HomeContent() {
     message: string;
     own: boolean;
   } | null>(null);
-  const [gameNotice, setGameNotice] = useState<{ message: string } | null>(
-    null,
-  );
-  useEffect(() => {
-    if (!gameNotice) return;
-    const timeout = window.setTimeout(() => setGameNotice(null), 1500);
-    return () => window.clearTimeout(timeout);
-  }, [gameNotice]);
-  useEffect(() => {
-    if (!gameStarted) setGameNotice(null);
-  }, [gameStarted]);
-  function showGameNotice(message: string) {
-    setGameNotice({
-      message:
-        message === "Ta karta nije dozvoljena."
-          ? "Tu kartu trenutačno ne možeš odigrati."
-          : message,
-    });
-  }
+  const { gameNotice, setGameNotice, showGameNotice } = useGameNotice(gameStarted);
   // Upravljanje Socket.IO vezom izdvojeno je u zaseban hook.
   const [profileTarget, setProfileTarget] = useState<{
     userId?: number;
@@ -253,14 +97,10 @@ function HomeContent() {
   const [pendingBelaCard, setPendingBelaCard] = useState<BelotCard | null>(
     null,
   );
-  const [belaDecisionMade, setBelaDecisionMade] = useState(false);
-  // Pamtimo zadnju rundu za koju smo pustili zvuk, da Socket.IO update
-  // ne pokrene mijesanje vise puta.
-  const lastShuffleRoundRef = useRef<number | null>(null);
-  const shuffleAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [, setBelaDecisionMade] = useState(false);
+
   const autoJoinRoomCodeRef = useRef<string | null>(null);
-  const googleButtonRef = useRef<HTMLDivElement | null>(null);
-  const googleInitializedRef = useRef(false);
+
   const [gameState, setGameState] = useState<ClientGameState | null>(null);
   const [trickCollectWinner, setTrickCollectWinner] = useState<number | null>(
     null,
@@ -297,64 +137,7 @@ function HomeContent() {
     return () => window.clearInterval(interval);
   }, [pathname]);
 
-  async function loginWithGoogle(credential: string) {
-    setLoading(true);
-    setError("");
-    setMessage("");
-
-    try {
-      const response = await fetch(`${API_URL}/auth/google`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential }),
-      });
-      const data = (await response.json()) as AuthResponse;
-
-      if (!response.ok || !data.sessionToken || !data.user) {
-        throw new Error(data.message ?? "Prijava putem Googlea nije uspjela.");
-      }
-
-      acceptAuth(data.user, data.sessionToken, data.needsProfile);
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Prijava putem Googlea nije uspjela.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function initializeGoogleButton() {
-    const googleIdentity = window.google?.accounts.id;
-
-    if (!GOOGLE_CLIENT_ID || !googleIdentity || !googleButtonRef.current) {
-      return;
-    }
-
-    if (!googleInitializedRef.current) {
-      googleIdentity.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: (response) => {
-          if (response.credential) {
-            void loginWithGoogle(response.credential);
-          }
-        },
-      });
-      googleInitializedRef.current = true;
-    }
-
-    googleButtonRef.current.replaceChildren();
-    googleIdentity.renderButton(googleButtonRef.current, {
-      theme: "outline",
-      size: "large",
-      text: "continue_with",
-      shape: "rectangular",
-      width: 320,
-      locale: "hr",
-    });
-  }
+  const { googleButtonRef, initializeGoogleButton } = useGoogleAuth({ API_URL, GOOGLE_CLIENT_ID, setLoading, setError, setMessage, acceptAuth });
 
   useEffect(() => {
     const restoredUser = restoreSession();
@@ -670,210 +453,9 @@ function HomeContent() {
     };
   }, [user, router, registerChatListeners, clearChat]);
 
-  // Na zavrsetku dijeljenja pustamo oko 2 sekunde mijesanja karata.
-  // Server vec ima pauzu od 3 sekunde prije sljedeceg dijeljenja.
-  useEffect(() => {
-    if (!gameStarted || gameState?.phase !== "round_finished") return;
-    if (lastShuffleRoundRef.current === gameState.roundNumber) return;
-    lastShuffleRoundRef.current = gameState.roundNumber;
+  useShuffleSound(gameStarted, gameState);
 
-    shuffleAudioRef.current?.pause();
-    const audio = playSound("/sound/mjesanje_sound.mp3", 0.65);
-    shuffleAudioRef.current = audio;
-    if (!audio) return;
-    const stopSound = window.setTimeout(() => {
-      audio.pause();
-      audio.currentTime = 0;
-    }, 2000);
-    return () => {
-      window.clearTimeout(stopSound);
-      audio.pause();
-    };
-  }, [gameStarted, gameState?.phase, gameState?.roundNumber]);
-
-  function sendCardToServer(card: BelotCard) {
-    const socket = socketRef.current;
-    const currentGame = gameState;
-
-    if (!socket) {
-      showGameNotice("Nema veze s poslužiteljem.");
-      return;
-    }
-
-    const currentPlayer = currentGame?.players.find(
-      (player) => player.socketId === socket.id,
-    );
-
-    if (!currentGame || !currentPlayer) {
-      return;
-    }
-
-    if (
-      turnTimeout ||
-      currentGame.phase !== "playing" ||
-      currentGame.activeDeclarations.length > 0 ||
-      currentGame.currentPlayerNumber !== currentPlayer.playerNumber
-    ) {
-      showGameNotice("Niste na redu");
-      return;
-    }
-
-    const hasTrumpKing = currentPlayer.hand.some(
-      (handCard) =>
-        handCard.suit === currentGame.trumpSuit && handCard.rank === "K",
-    );
-
-    const hasTrumpQueen = currentPlayer.hand.some(
-      (handCard) =>
-        handCard.suit === currentGame.trumpSuit && handCard.rank === "Q",
-    );
-
-    const mustConfirmBela =
-      currentGame.trumpSuit !== null &&
-      card.suit === currentGame.trumpSuit &&
-      (card.rank === "K" || card.rank === "Q") &&
-      hasTrumpKing &&
-      hasTrumpQueen;
-
-    if (mustConfirmBela) {
-      // Ne prikazuj pitanje za belu dok server ne potvrdi legalnost karte.
-      socket.emit(
-        "validate_card",
-        { card },
-        (response: { success: boolean; message?: string }) => {
-          if (!response?.success) {
-            showGameNotice(response?.message ?? "Ta karta nije dozvoljena.");
-            return;
-          }
-          setPendingBelaCard(card);
-        },
-      );
-      return;
-    }
-
-    socket.emit(
-      "play_card",
-      { card, announceBela: false },
-      (response: { success: boolean; message?: string }) => {
-        if (!response?.success) {
-          showGameNotice(response?.message ?? "Kartu nije moguće odigrati.");
-        }
-      },
-    );
-  }
-
-  function confirmBelaDecision(announceBela: boolean) {
-    const socket = socketRef.current;
-    const card = pendingBelaCard;
-
-    if (!socket || !card) {
-      return;
-    }
-
-    setBelaDecisionMade(true);
-
-    setPendingBelaCard(null);
-
-    socket.emit(
-      "play_card",
-      { card, announceBela },
-      (response: { success: boolean; message?: string }) => {
-        if (!response?.success) {
-          showGameNotice(response?.message ?? "Kartu nije moguće odigrati.");
-        }
-      },
-    );
-  }
-
-  function chooseTrumpOnServer(trumpSuit: BelotSuit) {
-    const socket = socketRef.current;
-
-    if (!socket) return;
-
-    socket.emit(
-      "choose_trump",
-      { trumpSuit },
-      (response: { success: boolean; message?: string }) => {
-        if (!response?.success) {
-          showGameNotice(response?.message ?? "Odabir aduta nije uspio.");
-        }
-      },
-    );
-  }
-
-  function passTrumpOnServer() {
-    const socket = socketRef.current;
-
-    if (!socket) return;
-
-    socket.emit(
-      "pass_trump",
-      (response: { success: boolean; message?: string }) => {
-        if (!response?.success) {
-          showGameNotice(response?.message ?? "Prolaz nije uspio.");
-        }
-      },
-    );
-  }
-
-  function submitDeclarations(cards: BelotCard[]) {
-    const socket = socketRef.current;
-
-    if (!socket?.connected) {
-      setError("Nisi povezan s poslužiteljem.");
-      return;
-    }
-
-    setError("");
-    socket.emit(
-      "submit_declarations",
-      { cards },
-      (response: {
-        success: boolean;
-        accepted?: boolean;
-        complete?: boolean;
-        message?: string;
-      }) => {
-        if (!response.success) {
-          setError(response.message ?? "Zvanje nije prihvaćeno.");
-          return;
-        }
-
-        setMessage(
-          response.complete
-            ? "Sva zvanja su završena. Počinje igra."
-            : response.accepted
-              ? "Zvanje je prihvaćeno."
-              : "Zvanje preskočeno.",
-        );
-      },
-    );
-  }
-
-  function startNextDeal() {
-    const socket = socketRef.current;
-
-    if (!socket?.connected) {
-      setError("Nisi povezan s poslužiteljem.");
-      return;
-    }
-
-    setBelaDecisionMade(false);
-    setPendingBelaCard(null);
-
-    setLoading(true);
-    setError("");
-    socket.emit(
-      "start_next_deal",
-      (response: { success: boolean; message?: string }) => {
-        setLoading(false);
-
-        if (!response.success) {
-          setError(response.message ?? "Sljedeće dijeljenje nije pokrenuto.");
-        }
-      },
-    );
-  }
+  const { sendCardToServer, confirmBelaDecision, chooseTrumpOnServer, passTrumpOnServer, submitDeclarations, startNextDeal } = useGameActions({ socketRef, gameState, turnTimeout, pendingBelaCard, setPendingBelaCard, setBelaDecisionMade, showGameNotice, setError, setMessage, setLoading });
 
   async function verifyEmail(token: string) {
     setLoading(true);
@@ -1027,267 +609,14 @@ function HomeContent() {
     setPassword("");
   }
 
-  function createRoom(settings: {
-    turnDuration: 15 | 30 | 45;
-    gameType: "prolaz" | "dosta";
-    targetScore: 501 | 701 | 1001;
-  }) {
-    const socket = socketRef.current;
+  const { createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame } = useRoomActions({ socketRef, router, currentRoom, roomCode, isPublic, minRating, autoJoinRoomCodeRef, setLoading, setError, setMessage, setCurrentRoom, setGameState, setGameStarted, setRoomCode, setPendingInviteIds, clearChat });
 
-    if (!socket?.connected) {
-      setError("Nisi povezan s poslužiteljem.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-    setMessage("");
-
-    socket.emit(
-      "create_room",
-      {
-        isPublic,
-        minRating: Number(minRating),
-        ...settings,
-      },
-      (response: RoomResponse) => {
-        setLoading(false);
-
-        if (!response.success || !response.room) {
-          setError(response.message ?? "Stvaranje sobe nije uspjelo.");
-          return;
-        }
-
-        setCurrentRoom(response.room);
-        setGameState(null);
-        setGameStarted(false);
-        setMessage("Soba je uspješno stvorena.");
-        router.push(`/room/${response.room.code}`);
-      },
-    );
-  }
-
-  function invitePlayer(targetUserId: number) {
-    const socket = socketRef.current;
-    if (!socket?.connected) return;
-    setPendingInviteIds((ids) =>
-      ids.includes(targetUserId) ? ids : [...ids, targetUserId],
-    );
-    socket.emit(
-      "invite_room_player",
-      { targetUserId },
-      (response: { success: boolean; message?: string }) => {
-        if (response.success) setMessage("Pozivnica je poslana.");
-        else {
-          setPendingInviteIds((ids) => ids.filter((id) => id !== targetUserId));
-          setError(response.message ?? "Slanje pozivnice nije uspjelo.");
-        }
-      },
-    );
-  }
-
-  function joinRoom(code?: string) {
-    const socket = socketRef.current;
-    const cleanCode = (code ?? roomCode).trim().toUpperCase();
-
-    if (!socket?.connected) {
-      setError("Nisi povezan s poslužiteljem.");
-      return;
-    }
-
-    if (!cleanCode) {
-      setError("Unesi šifru sobe.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-    setMessage("");
-
-    socket.emit(
-      "join_room",
-      { roomCode: cleanCode },
-      (response: RoomResponse) => {
-        setLoading(false);
-
-        if (!response.success || !response.room) {
-          setError(response.message ?? "Ulazak u sobu nije uspio.");
-          return;
-        }
-
-        setCurrentRoom(response.room);
-        setGameState(null);
-        setGameStarted(false);
-        setRoomCode("");
-        router.push(`/room/${response.room.code}`);
-      },
-    );
-  }
-
-  function leaveRoom() {
-    const socket = socketRef.current;
-
-    if (!socket?.connected) {
-      setError("Nisi povezan s poslužiteljem.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    socket.emit("leave_room", (response: RoomResponse) => {
-      setLoading(false);
-
-      if (!response.success) {
-        setError(response.message ?? "Napuštanje sobe nije uspjelo.");
-        return;
-      }
-
-      if (currentRoom) {
-        autoJoinRoomCodeRef.current = currentRoom.code;
-      }
-
-      setCurrentRoom(null);
-      setGameState(null);
-      setGameStarted(false);
-      clearChat();
-      setMessage("Napustio si sobu.");
-      router.push("/lobby");
-    });
-  }
-
-  function kickRoomPlayer(playerSocketId: string) {
-    const socket = socketRef.current;
-    const target = currentRoom?.players.find(
-      (player) => player.id === playerSocketId,
-    );
-
-    if (!socket?.connected || !currentRoom || !target) {
-      setError("Igrača nije moguće ukloniti.");
-      return;
-    }
-
-    if (
-      !window.confirm(`Želiš li ukloniti igrača ${target.username} iz sobe?`)
-    ) {
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    socket
-      .timeout(5000)
-      .emit(
-        "kick_player",
-        { playerSocketId },
-        (
-          timeoutError: Error | null,
-          response?: { success: boolean; message?: string },
-        ) => {
-          setLoading(false);
-
-          if (timeoutError) {
-            setError("Poslužitelj ne odgovara. Ponovno pokreni backend.");
-            return;
-          }
-
-          if (!response?.success) {
-            setError(response?.message ?? "Uklanjanje igrača nije uspjelo.");
-            return;
-          }
-
-          setMessage(`${target.username} je uklonjen iz sobe.`);
-        },
-      );
-  }
-
-  function swapRoomPlayers(firstSeat: number, secondSeat: number) {
-    const socket = socketRef.current;
-
-    if (!socket?.connected || !currentRoom) {
-      setError("Nisi povezan sa sobom.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    socket
-      .timeout(5000)
-      .emit(
-        "swap_players",
-        { firstSeat, secondSeat },
-        (
-          timeoutError: Error | null,
-          response?: { success: boolean; message?: string },
-        ) => {
-          setLoading(false);
-
-          if (timeoutError) {
-            setError("Poslužitelj ne odgovara.");
-            return;
-          }
-
-          if (!response?.success) {
-            setError(response?.message ?? "Promjena mjesta nije uspjela.");
-            return;
-          }
-
-          setMessage("Mjesta igrača uspješno su zamijenjena.");
-        },
-      );
-  }
-
-  function updateRoomSettings(settings: Pick<Room, "isPublic" | "minRating" | "turnDuration" | "gameType" | "targetScore">, done: (success: boolean) => void) {
-    const socket = socketRef.current;
-    if (!socket?.connected) { setError("Nisi povezan s poslužiteljem."); done(false); return; }
-    setLoading(true);
-    setError("");
-    socket.emit("update_room_settings", settings, (response: RoomResponse) => {
-      setLoading(false);
-      if (!response.success) setError(response.message ?? "Spremanje postavki nije uspjelo.");
-      else if (response.room) setCurrentRoom(response.room);
-      done(response.success);
-    });
-  }
-
-  function setPlayerReady(ready: boolean) {
-    const socket = socketRef.current;
-    if (!socket?.connected) { setError("Nisi povezan s poslužiteljem."); return; }
-    setLoading(true);
-    setError("");
-    socket.timeout(5000).emit("set_player_ready", { ready }, (timeoutError: Error | null, response?: RoomResponse) => {
-      setLoading(false);
-      if (timeoutError || !response?.success) setError(response?.message ?? "Poslužitelj ne odgovara.");
-    });
-  }
-
-  function startGame() {
-    const socket = socketRef.current;
-
-    if (!socket?.connected) {
-      setError("Nisi povezan s poslužiteljem.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    socket.emit("start_game", (response: RoomResponse) => {
-      setLoading(false);
-
-      if (!response.success) {
-        setError(response.message ?? "Pokretanje partije nije uspjelo.");
-        return;
-      }
-
-      if (response.room) {
-        setCurrentRoom(response.room);
-      }
-
-      // Prikaz partije pokreće događaj game_started s početnim stanjem.
-    });
+  function respondToInvite(accepted: boolean) {
+    if (!roomInvite) return;
+    const code = roomInvite.roomCode;
+    socketRef.current?.emit("respond_room_invite", { roomCode: code, accepted });
+    setRoomInvite(null);
+    if (accepted) joinRoom(code);
   }
 
   function updateLocalUsername(nextUsername: string) {
@@ -1470,69 +799,7 @@ function HomeContent() {
   if (user && !currentRoom && !gameStarted) {
     return withProfile(
       <main className="lobby-dashboard">
-        {roomInvite && (
-          <div
-            className="room-invite-notice"
-            role="dialog"
-            aria-label="Pozivnica u sobu"
-            aria-live="polite"
-          >
-            <div className="room-invite-banner">
-              <span className="room-invite-cards" aria-hidden="true">
-                ♣
-              </span>
-              <span className="room-invite-label">POZIVNICA ZA PARTIJU</span>
-              <button
-                className="room-invite-close"
-                type="button"
-                aria-label="Zatvori pozivnicu"
-                onClick={() => {
-                  socketRef.current?.emit("respond_room_invite", {
-                    roomCode: roomInvite.roomCode,
-                    accepted: false,
-                  });
-                  setRoomInvite(null);
-                }}
-              >
-                ×
-              </button>
-            </div>
-            <div className="room-invite-body">
-              <strong>{roomInvite.hostName} te poziva u sobu</strong>
-              <p>Želiš li se pridružiti i zaigrati Belot?</p>
-              <div className="room-invite-actions">
-                <button
-                  className="room-invite-decline"
-                  type="button"
-                  onClick={() => {
-                    socketRef.current?.emit("respond_room_invite", {
-                      roomCode: roomInvite.roomCode,
-                      accepted: false,
-                    });
-                    setRoomInvite(null);
-                  }}
-                >
-                  Odbij
-                </button>
-                <button
-                  className="room-invite-accept"
-                  type="button"
-                  onClick={() => {
-                    const code = roomInvite.roomCode;
-                    socketRef.current?.emit("respond_room_invite", {
-                      roomCode: code,
-                      accepted: true,
-                    });
-                    setRoomInvite(null);
-                    joinRoom(code);
-                  }}
-                >
-                  Prihvati <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {roomInvite && <RoomInviteNotice roomInvite={roomInvite} onDecline={() => respondToInvite(false)} onAccept={() => respondToInvite(true)} />}
 
         <LobbyHeader
           avatarRevision={avatarRevision}
@@ -1773,69 +1040,7 @@ function HomeContent() {
 
   return withProfile(
     <main className="page-shell">
-      {roomInvite && (
-        <div
-          className="room-invite-notice"
-          role="dialog"
-          aria-label="Pozivnica u sobu"
-          aria-live="polite"
-        >
-          <div className="room-invite-banner">
-            <span className="room-invite-cards" aria-hidden="true">
-              ♣
-            </span>
-            <span className="room-invite-label">POZIVNICA ZA PARTIJU</span>
-            <button
-              className="room-invite-close"
-              type="button"
-              aria-label="Zatvori pozivnicu"
-              onClick={() => {
-                socketRef.current?.emit("respond_room_invite", {
-                  roomCode: roomInvite.roomCode,
-                  accepted: false,
-                });
-                setRoomInvite(null);
-              }}
-            >
-              ×
-            </button>
-          </div>
-          <div className="room-invite-body">
-            <strong>{roomInvite.hostName} te poziva u sobu</strong>
-            <p>Želiš li se pridružiti i zaigrati Belot?</p>
-            <div className="room-invite-actions">
-              <button
-                className="room-invite-decline"
-                type="button"
-                onClick={() => {
-                  socketRef.current?.emit("respond_room_invite", {
-                    roomCode: roomInvite.roomCode,
-                    accepted: false,
-                  });
-                  setRoomInvite(null);
-                }}
-              >
-                Odbij
-              </button>
-              <button
-                className="room-invite-accept"
-                type="button"
-                onClick={() => {
-                  const code = roomInvite.roomCode;
-                  socketRef.current?.emit("respond_room_invite", {
-                    roomCode: code,
-                    accepted: true,
-                  });
-                  setRoomInvite(null);
-                  joinRoom(code);
-                }}
-              >
-                Prihvati <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {roomInvite && <RoomInviteNotice roomInvite={roomInvite} onDecline={() => respondToInvite(false)} onAccept={() => respondToInvite(true)} />}
 
       {GOOGLE_CLIENT_ID && !user && (
         <Script
