@@ -2,6 +2,7 @@
 @import "./styles/layout.css";
 @import "./styles/auth.css";
 @import "./components/lobby/Lobby.css";
+@import "./components/game/GameScore.css";
 @import "./components/game/GameTable.css";
 
 :root {
