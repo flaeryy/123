@@ -39,8 +39,10 @@ export default function LobbyHeader({
       <div className="belot-lobby-header-inner">
         <Link href="/lobby" className="belot-header-brand">
           <div className="belot-header-logo" aria-hidden="true">
-            <span className="belot-logo-card card-back">♥</span>
-            <span className="belot-logo-card card-front">♣</span>
+            <img className="belot-logo-ace ace-heart" src="/cards/hearts/heart-ace.png" alt="" />
+            <img className="belot-logo-ace ace-bell" src="/cards/bell/bell-ace.png" alt="" />
+            <img className="belot-logo-ace ace-acorn" src="/cards/acorn/acorn-ace.png" alt="" />
+            <img className="belot-logo-ace ace-leaf" src="/cards/leaf/leaf-ace.png" alt="" />
           </div>
 
           <div className="belot-header-brand-text">
