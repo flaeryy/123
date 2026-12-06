@@ -34,7 +34,6 @@ import { useShuffleSound } from "./hooks/useShuffleSound";
 import HomeScreen from "./components/screens/HomeScreen";
 import LobbyScreen from "./components/screens/LobbyScreen";
 import GameScreen from "./components/screens/GameScreen";
-import LegacyScreen from "./components/screens/LegacyScreen";
 
 function HomeContent() {
   const pathname = usePathname();
@@ -48,7 +47,7 @@ function HomeContent() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [, setShowPassword] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
@@ -133,7 +132,7 @@ function HomeContent() {
     return () => window.clearInterval(interval);
   }, [pathname]);
 
-  const { verifyEmail, acceptAuth, submitAuthModal, closeAuthModal, handleSubmit, handleLogout, changeMode, updateLocalUsername } = useAuthActions({
+  const { verifyEmail, acceptAuth, submitAuthModal, closeAuthModal, handleLogout, changeMode, updateLocalUsername } = useAuthActions({
     API_URL,
     router,
     pendingProfile,
@@ -443,57 +442,8 @@ function HomeContent() {
     );
   }
 
-  return withProfile(
-      <LegacyScreen
-        roomInvite={roomInvite}
-        respondToInvite={respondToInvite}
-        GOOGLE_CLIENT_ID={GOOGLE_CLIENT_ID}
-        user={user}
-        initializeGoogleButton={initializeGoogleButton}
-        socketConnected={socketConnected}
-        error={error}
-        message={message}
-        currentRoom={currentRoom}
-        updateRoomSettings={updateRoomSettings}
-        setProfileTarget={setProfileTarget}
-        availablePlayers={availablePlayers}
-        pendingInviteIds={pendingInviteIds}
-        invitePlayer={invitePlayer}
-        loading={loading}
-        chatMessages={chatMessages}
-        chatInput={chatInput}
-        setChatInput={setChatInput}
-        sendChatMessage={sendChatMessage}
-        setPlayerReady={setPlayerReady}
-        startGame={startGame}
-        leaveRoom={leaveRoom}
-        kickRoomPlayer={kickRoomPlayer}
-        swapRoomPlayers={swapRoomPlayers}
-        pathname={pathname}
-        publicRooms={publicRooms}
-        isPublic={isPublic}
-        minRating={minRating}
-        roomCode={roomCode}
-        setIsPublic={setIsPublic}
-        setMinRating={setMinRating}
-        setRoomCode={setRoomCode}
-        createRoom={createRoom}
-        joinRoom={joinRoom}
-        handleLogout={handleLogout}
-        mode={mode}
-        changeMode={changeMode}
-        handleSubmit={handleSubmit}
-        username={username}
-        setUsername={setUsername}
-        email={email}
-        setEmail={setEmail}
-        password={password}
-        setPassword={setPassword}
-        showPassword={showPassword}
-        setShowPassword={setShowPassword}
-        googleButtonRef={googleButtonRef}
-      />,
-  );
+  // Zaštićena ruta bez korisnika: pričekaj preusmjeravanje na /login.
+  return null;
 }
 
 export default function Home() {
