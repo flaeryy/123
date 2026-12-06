@@ -221,3 +221,30 @@
     width: min(88%, 300px);
   }
 }
+
+/* Četiri znaka aduta uvijek u jednom redu na mobitelu. */
+@media (max-width: 700px) {
+  .belot-table .trump-controls.in-table-trump-controls {
+    width: min(78%, 280px);
+  }
+  .belot-table .trump-controls.in-table-trump-controls .trump-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    justify-items: center;
+  }
+  .belot-table .trump-controls.in-table-trump-controls .trump-buttons .suit-button {
+    min-width: 0;
+    width: 100%;
+    max-width: 48px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .belot-table .trump-controls.in-table-trump-controls .trump-prompt {
+    min-height: 0;
+    padding: 8px;
+  }
+  .belot-table .trump-controls.in-table-trump-controls .trump-prompt .pass-trump-button {
+    min-height: 36px;
+  }
+}
