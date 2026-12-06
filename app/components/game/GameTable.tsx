@@ -94,6 +94,7 @@ type GameTableProps = {
   canDeclare?: boolean;
   declarationTurnPlayerNumber?: number | null;
   completedDeclarationPlayers?: number[];
+  declarationAnnouncements?: { playerNumber: number; points: number[] }[];
   trumpTurnPlayerNumber?: number;
   viewerPlayerNumber?: number;
   belaDecisionOpen?: boolean;
@@ -246,6 +247,7 @@ export default function GameTable({
   canDeclare = false,
   declarationTurnPlayerNumber,
   completedDeclarationPlayers = [],
+  declarationAnnouncements = [],
   trumpTurnPlayerNumber,
   viewerPlayerNumber,
   belaDecisionOpen = false,
@@ -597,6 +599,7 @@ export default function GameTable({
             {sortedPlayers.map((player, index) => {
               const position = positions[index];
               const isCurrent = player.id === currentPlayerId;
+              const announcement = phase === "declarations" ? declarationAnnouncements.find(item => item.playerNumber === player.seat + 1) : undefined;
 
               return (
                 <div
@@ -620,6 +623,11 @@ export default function GameTable({
                       }}
                     />
                   </div>
+                  {announcement && (
+                    <div className="player-declaration-announcement" role="status">
+                      {announcement.points.length ? announcement.points.join(" + ") : "Nema zvanja"}
+                    </div>
+                  )}
                   <SharedIpWarning visible={player.sameIpWarning} />
                   {player.isDealer && position !== "bottom" && (
                     <div className="dealer-deck" role="img" aria-label="Djelitelj karata" title="Djelitelj">
