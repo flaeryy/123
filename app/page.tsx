@@ -111,6 +111,7 @@ type ClientGameState = {
   team2DeclaredPoints: number;
   team1Bela: number;
   team2Bela: number;
+  belaAnnouncedBy?: 1 | 2 | 3 | 4 | null;
   activeDeclarations: {
     playerNumber: 1 | 2 | 3 | 4;
     cards: BelotCard[];
@@ -1703,6 +1704,7 @@ function HomeContent() {
           team2DeclarationPoints={gameState.team2DeclaredPoints}
           team1Bela={gameState.team1Bela}
           team2Bela={gameState.team2Bela}
+          belaAnnouncedBy={gameState.belaAnnouncedBy}
           activeDeclarations={gameState.activeDeclarations}
           canStartNextDeal={
             !turnTimeout &&
