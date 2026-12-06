@@ -39,7 +39,16 @@ await app.register(cors, {
 
 // Registracija ruta za korisničke račune
 registerAuthRoutes(app);
-registerProfileRoutes(app);
+registerProfileRoutes(app, (userId, username) => {
+  for (const socket of io.sockets.sockets.values()) {
+    const user = socket.data.user as AuthenticatedUser | undefined;
+    if (user?.userId === userId) {
+      user.username = username;
+      socket.emit("username_updated", { username });
+    }
+  }
+  broadcastAvailablePlayers();
+});
 
 const io = new Server(app.server, {
   cors: {
@@ -449,7 +458,7 @@ io.on("connection", (socket) => {
   broadcastAvailablePlayers();
 
   const userId = authenticatedUser.userId;
-  const username = authenticatedUser.username;
+
 
   // Ponovna provjera sesije prije obrade svakog događaja
   socket.use((packet, next) => {
@@ -618,7 +627,7 @@ io.on("connection", (socket) => {
 
         // Identitet i nadimak dolaze isključivo iz prijavljene sesije.
         const userId = authenticatedUser.userId;
-        const username = authenticatedUser.username;
+
 
         await cleanupDisconnectedRoomMembership(userId);
 
@@ -639,7 +648,7 @@ io.on("connection", (socket) => {
         const createdRoom = roomManager.createRoom(
           socket.id,
           userId,
-          username,
+          authenticatedUser.username,
           isPublic,
           minRating,
           user.rating,
@@ -805,7 +814,7 @@ io.on("connection", (socket) => {
         const joinedRoom = roomManager.joinRoom(
           socket.id,
           userId,
-          username,
+          authenticatedUser.username,
           cleanRoomCode,
           user.rating,
         );
