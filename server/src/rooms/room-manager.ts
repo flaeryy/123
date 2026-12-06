@@ -165,7 +165,8 @@ class RoomManager {
 
     const occupiedSeats = new Set(room.players.map((player) => player.seat));
 
-    const freeSeat = ([1, 2, 3, 4] as const).find(
+    // Prvo popuni ekipu MI (1 i 3), zatim VI (2 i 4).
+    const freeSeat = ([1, 3, 2, 4] as const).find(
       (seat) => !occupiedSeats.has(seat),
     );
 
