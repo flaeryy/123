@@ -189,12 +189,14 @@ function PlayingCard({
   disabled = false,
   small = false,
   selected = false,
+  originalImage = false,
 }: {
   card: BelotCard;
   onClick?: () => void;
   disabled?: boolean;
   small?: boolean;
   selected?: boolean;
+  originalImage?: boolean;
 }) {
   return (
     <div className={small ? "played-hungarian-card" : "hand-hungarian-card"}>
@@ -203,6 +205,7 @@ function PlayingCard({
         onClick={onClick}
         disabled={disabled}
         selected={selected}
+        originalImage={originalImage}
       />
     </div>
   );
@@ -590,7 +593,7 @@ export default function GameTable({
                 const position = positions[(announcement.playerNumber - 1 - viewerSeat + 4) % 4];
                 return (
                   <div key={announcement.playerNumber} className={`player-declaration-announcement declaration-announcement-${position}`} role="status">
-                    {announcement.points.length ? announcement.points.join(" + ") : "Nema zvanja"}
+                    {announcement.points.length ? String(Math.max(...announcement.points)) : "Nema zvanja"}
                   </div>
                 );
               })}
@@ -607,7 +610,7 @@ export default function GameTable({
                   key={`local-declaration-${declaration.playerNumber}`}
                   aria-label={`Zvanje: ${declaration.points} bodova`}>
                   {sortDeclarationCards(declaration.cards).map((card, index) => (
-                    <PlayingCard key={`${card.suit}-${card.rank}-${index}`} card={card} small disabled />
+                    <PlayingCard key={`${card.suit}-${card.rank}-${index}`} card={card} small disabled originalImage />
                   ))}
                 </div>
               ))}
@@ -671,6 +674,7 @@ export default function GameTable({
                             card={card}
                             small
                             disabled
+                            originalImage
                           />
                         ))}
                       </div>
