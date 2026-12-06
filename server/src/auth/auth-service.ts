@@ -75,10 +75,10 @@ export async function registerUser(
   avatarId = 1,
 ) {
   if (!Number.isInteger(avatarId) || avatarId < 1 || avatarId > 12) throw new AuthError(400, "Neispravan avatar.");
-  username = username.trim();
+  username = username.trim().replace(/ +/g, " ");
   email = email.trim().toLowerCase();
 
-  if (!/^[\p{L}\p{N}_-]{3,30}$/u.test(username)) {
+  if (!/^[\p{L}\p{N}_ -]{3,30}$/u.test(username)) {
     throw new AuthError(400, "Korisničko ime mora imati 3–30 znakova.");
   }
 
