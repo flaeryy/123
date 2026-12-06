@@ -1190,7 +1190,10 @@
   border-color: transparent;
   box-shadow: none;
 }
-.belot-game .profile-name-button {
+.belot-game .profile-name-button,
+.belot-game .profile-name-button:hover,
+.belot-game .profile-name-button:focus-visible {
   color: #fff;
   text-shadow: 0 1px 3px #15191d;
+  text-decoration: none;
 }
