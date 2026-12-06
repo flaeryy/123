@@ -107,6 +107,7 @@ type GameTableProps = {
   onStartNextDeal?: () => void;
   team1Bela?: number;
   team2Bela?: number;
+  belaAnnouncedBy?: 1 | 2 | 3 | 4 | null;
 };
 
 const SUITS: Record<
@@ -254,6 +255,7 @@ export default function GameTable({
   pendingBelaCard = null,
   team1Bela = 0,
   team2Bela = 0,
+  belaAnnouncedBy = null,
   onConfirmBela,
   onPlayCard,
   onChooseTrump,
@@ -279,6 +281,17 @@ export default function GameTable({
     lastTurnSoundKey.current = ownTurnSoundKey;
     playSound("/sound/na_potezu.mp3", 0.6);
   }, [ownTurnSoundKey]);
+
+  const [belaNotice, setBelaNotice] = useState<{ round: number; playerNumber: number } | null>(null);
+  useEffect(() => {
+    if (belaAnnouncedBy === null) {
+      setBelaNotice(null);
+      return;
+    }
+    setBelaNotice({ round: roundNumber, playerNumber: belaAnnouncedBy });
+    const timer = window.setTimeout(() => setBelaNotice(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [roundNumber, belaAnnouncedBy]);
 
   const [showRoundHistory, setShowRoundHistory] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<"score" | "chat" | null>(null);
@@ -581,6 +594,11 @@ export default function GameTable({
                   </div>
                 );
               })}
+              {belaNotice && belaNotice.round === roundNumber && belaAnnouncedBy === belaNotice.playerNumber && (
+                <div className={`player-declaration-announcement declaration-announcement-${positions[(belaNotice.playerNumber - 1 - viewerSeat + 4) % 4]}`} role="status">
+                  Bela
+                </div>
+              )}
             </section>
             {activeDeclarations
               .filter((declaration) => declaration.playerNumber === viewerSeat + 1)
