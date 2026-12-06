@@ -268,60 +268,32 @@
   display: none;
 }
 
-/* 
-   CETIRI KARTE U NEPRAVILNOJ HRPI
-   REDOSLIJED BACANJA ODREDUJE POLOZAJ
-*/
-
-.belot-table .played-card-order-1 {
-  --offset-x: -58px;
-  --offset-y: -48px;
-  --rotation: -13deg;
-  z-index: 1;
-}
-
-.belot-table .played-card-order-2 {
-  --offset-x: 10px;
-  --offset-y: -42px;
-  --rotation: 10deg;
-  z-index: 2;
-}
-
-.belot-table .played-card-order-3 {
-  --offset-x: -48px;
-  --offset-y: 12px;
-  --rotation: -6deg;
-  z-index: 3;
-}
-
-.belot-table .played-card-order-4 {
-  --offset-x: 20px;
-  --offset-y: 18px;
-  --rotation: 8deg;
-  z-index: 4;
-}
-
-/* 
-   POCETAK ANIMACIJE OVISI O IGRACU
-   KONACNI POLOZAJ OVISI O REDOSLIJEDU
-*/
-
+/* Svaka karta ima stalno mjesto prema sjedalu, ne redoslijedu bacanja. */
 .belot-table .played-card-bottom {
+  --offset-x: 0px;
+  --offset-y: var(--played-distance-y);
+  --rotation: 0deg;
   --slide-x: 0px;
   --slide-y: 170px;
 }
-
 .belot-table .played-card-top {
+  --offset-x: 0px;
+  --offset-y: calc(-1 * var(--played-distance-y));
+  --rotation: 0deg;
   --slide-x: 0px;
   --slide-y: -170px;
 }
-
 .belot-table .played-card-left {
+  --offset-x: calc(-1 * var(--played-distance-x));
+  --offset-y: 0px;
+  --rotation: 0deg;
   --slide-x: -200px;
   --slide-y: 0px;
 }
-
 .belot-table .played-card-right {
+  --offset-x: var(--played-distance-x);
+  --offset-y: 0px;
+  --rotation: 0deg;
   --slide-x: 200px;
   --slide-y: 0px;
 }
@@ -535,22 +507,6 @@
   }
   .belot-table .played-card .hungarian-card {
     height: 97px;
-  }
-  .belot-table .played-card-order-1 {
-    --offset-x: -37px;
-    --offset-y: -30px;
-  }
-  .belot-table .played-card-order-2 {
-    --offset-x: 7px;
-    --offset-y: -27px;
-  }
-  .belot-table .played-card-order-3 {
-    --offset-x: -31px;
-    --offset-y: 8px;
-  }
-  .belot-table .played-card-order-4 {
-    --offset-x: 13px;
-    --offset-y: 12px;
   }
   .belot-table .played-card-bottom {
     --slide-y: 100px;
@@ -1553,4 +1509,30 @@
   .belot-table .declaration-announcement-bottom { bottom: 26px; }
   .belot-table .declaration-announcement-left { left: 26px; top: 36%; }
   .belot-table .declaration-announcement-right { right: 26px; top: 64%; }
+}
+
+
+/* Križni raspored proporcionalan stvarnoj veličini stola. */
+.belot-game .belot-table-wrapper > .belot-table {
+  container-type: inline-size;
+}
+.belot-game .belot-table .played-cards {
+  --played-width: min(96px, 17cqw);
+  --played-height: calc(var(--played-width) * 293 / 181);
+  --played-distance-x: calc(var(--played-width) + 8px);
+  --played-distance-y: calc(var(--played-height) / 2 + 5px);
+}
+.belot-game .belot-table .played-card,
+.belot-game .belot-table .played-card .hungarian-card {
+  width: var(--played-width);
+}
+.belot-game .belot-table .played-card .hungarian-card {
+  height: var(--played-height);
+}
+@media (width < 768px) {
+  .belot-game .belot-table .played-cards {
+    --played-width: min(60px, 19cqw);
+    --played-distance-x: calc(var(--played-width) + 5px);
+    --played-distance-y: calc(var(--played-height) / 2 + 4px);
+  }
 }
