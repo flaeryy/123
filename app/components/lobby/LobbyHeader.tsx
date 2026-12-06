@@ -7,6 +7,7 @@ import "./LobbyHeader.css";
 
 type LobbyHeaderProps = {
   username: string;
+  avatarRevision?: number;
   socketConnected: boolean;
   loading: boolean;
   onLogout: () => void;
@@ -15,6 +16,7 @@ type LobbyHeaderProps = {
 
 export default function LobbyHeader({
   username,
+  avatarRevision = 0,
   socketConnected,
   loading,
   onLogout,
@@ -25,14 +27,14 @@ export default function LobbyHeader({
   useEffect(() => {
     let active = true;
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
-    fetch(`${apiUrl}/profiles/by-name/${encodeURIComponent(username)}`)
+    fetch(`${apiUrl}/profiles/by-name/${encodeURIComponent(username)}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((data) => {
         if (active && Number.isInteger(data?.profile?.avatarId)) setAvatarId(data.profile.avatarId);
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [username]);
+  }, [username, avatarRevision]);
 
   return (
     <header className="belot-lobby-header">
