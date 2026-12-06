@@ -78,6 +78,7 @@ export type Player = {
   userId: number;
   username: string;
   isHost: boolean;
+  isReady: boolean;
   rating: number;
   seat: 1 | 2 | 3 | 4;
   sameIpWarning?: boolean;
