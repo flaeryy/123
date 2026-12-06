@@ -1,7 +1,8 @@
 import type { FastifyInstance } from "fastify";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { users } from "../db/schema.js";
+import { roomManager, pendingUsernameChanges } from "../rooms/room-manager.js";
 import { getSessionUser } from "../auth/auth-service.js";
 
 // Javni profil nikad ne vraca email, token ni druge podatke za prijavu.
@@ -22,7 +23,7 @@ function getBearerToken(header: string | undefined): string {
   return header?.startsWith("Bearer ") ? header.slice(7) : "";
 }
 
-export function registerProfileRoutes(app: FastifyInstance) {
+export function registerProfileRoutes(app: FastifyInstance, onUsernameChanged?: (userId: number, username: string) => void) {
   // Pregled vlastitog ili tudeg profila. Nema povijesti partija.
   app.get<{ Params: { userId: string } }>("/profiles/:userId", async (request, reply) => {
     const userId = Number(request.params.userId);
@@ -70,6 +71,31 @@ export function registerProfileRoutes(app: FastifyInstance) {
       request.log.error(error);
       return reply.code(409).send({ success: false, message: "Nadimak nije dostupan." });
     }
+  });
+
+  app.patch<{ Body: { username?: string } }>("/profiles/me/username", async (request, reply) => {
+    const session = await getSessionUser(getBearerToken(request.headers.authorization));
+    if (!session?.profileComplete) return reply.code(401).send({ success: false, message: "Potrebna je prijava." });
+    const username = typeof request.body?.username === "string" ? request.body.username.trim() : "";
+    if (!/^[\p{L}\p{N}_-]{3,30}$/u.test(username)) return reply.code(400).send({ success: false, message: "Nadimak mora imati 3–30 slova, brojeva, crtica ili podvlaka." });
+    const id = session.userId;
+    if (roomManager.getUserRoom(id) || pendingUsernameChanges.has(id)) return reply.code(409).send({ success: false, message: "Nadimak možeš promijeniti samo izvan sobe." });
+    if (username === session.username) return { success: true, username };
+    pendingUsernameChanges.add(id);
+    try {
+      const now = new Date();
+      const cutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const [updated] = await db.update(users).set({ username, usernameChangedAt: now })
+        .where(and(eq(users.id, id), or(isNull(users.usernameChangedAt), lte(users.usernameChangedAt, cutoff))))
+        .returning({ username: users.username });
+      if (!updated) return reply.code(409).send({ success: false, message: "Nadimak možeš promijeniti jednom svakih 30 dana." });
+      onUsernameChanged?.(id, updated.username);
+      return { success: true, username: updated.username };
+    } catch (error) {
+      request.log.error(error);
+      if ((error as { code?: string; cause?: { code?: string } })?.code === "23505" || (error as { cause?: { code?: string } })?.cause?.code === "23505") return reply.code(409).send({ success: false, message: "Nadimak je već zauzet." });
+      return reply.code(500).send({ success: false, message: "Promjena nadimka nije uspjela." });
+    } finally { pendingUsernameChanges.delete(id); }
   });
 
   // Avatar smije mijenjati samo vlasnik valjane sesije.
