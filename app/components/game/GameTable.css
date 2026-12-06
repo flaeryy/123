@@ -71,42 +71,33 @@
   pointer-events: none;
 }
 
-/* ADUT U GORNJEM DESNOM KUTU */
-
-.belot-trump-corner {
+/* Adut i igrač koji je zvao, izvan gornjeg lijevog ruba stola. */
+.belot-table-wrapper > .belot-trump-indicator {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 3%;
+  left: -12px;
   z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 5px;
-  min-width: 90px;
-  max-width: 145px;
-  padding: 10px 12px 8px;
-  border-left: 1px solid rgba(214, 189, 120, .5);
-  border-bottom: 1px solid rgba(214, 189, 120, .5);
-  border-radius: 0 0 0 18px;
-  background: linear-gradient(145deg, #25513e, #102d23);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(0,0,0,.18);
+  width: max-content;
+  max-width: 22%;
+  color: #f3dfaa;
 }
-.belot-trump-corner img {
+.belot-trump-indicator img {
+  display: block;
   width: 44px;
   height: 44px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,.3));
 }
-.belot-trump-corner strong {
+.belot-trump-indicator strong {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
   font-weight: 700;
-  color: #f3dfaa;
 }
 /* IGRACI - AVATARI CENTRIRANI NA RUBU STOLA */
 .belot-table-wrapper .table-player {
@@ -573,19 +564,17 @@
   .belot-table .played-card-right {
     --slide-x: 110px;
   }
-  .belot-trump-corner {
-    top: 0;
-    right: 0;
-    min-width: 62px;
-    max-width: 100px;
-    gap: 3px;
-    padding: 5px 8px;
+  .belot-table-wrapper > .belot-trump-indicator {
+    top: -40px;
+    left: 0;
+    max-width: 36%;
+    gap: 2px;
   }
-  .belot-trump-corner img {
-    width: 30px;
-    height: 30px;
+  .belot-trump-indicator img {
+    width: 28px;
+    height: 28px;
   }
-  .belot-trump-corner strong {
+  .belot-trump-indicator strong {
     font-size: 11px;
   }
   .belot-hand-area {
@@ -1195,9 +1184,6 @@
 .belot-game .game-chat-input-row input {
   background: #15191d;
   border-color: #454b52;
-}
-.belot-game .belot-trump-corner {
-  background: linear-gradient(145deg, #383e45, #20252a);
 }
 .belot-game .belot-main-panel > .belot-hand-area {
   background: transparent;
