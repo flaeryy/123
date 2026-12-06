@@ -60,9 +60,9 @@ export function registerProfileRoutes(app: FastifyInstance, onUsernameChanged?: 
     const session = await getSessionUser(getBearerToken(request.headers.authorization));
     if (!session) return reply.code(401).send({ success: false, message: "Potrebna je prijava." });
     if (session.profileComplete) return reply.code(409).send({ success: false, message: "Profil je već dovršen." });
-    const username = typeof request.body?.username === "string" ? request.body.username.trim() : undefined;
+    const username = typeof request.body?.username === "string" ? request.body.username.trim().replace(/ +/g, " ") : undefined;
     const avatarId = request.body?.avatarId;
-    if (typeof username !== "string" || !/^[\p{L}\p{N}_-]{3,30}$/u.test(username) || typeof avatarId !== "number" || !Number.isInteger(avatarId) || avatarId < 1 || avatarId > 12)
+    if (typeof username !== "string" || !/^[\p{L}\p{N}_ -]{3,30}$/u.test(username) || typeof avatarId !== "number" || !Number.isInteger(avatarId) || avatarId < 1 || avatarId > 12)
       return reply.code(400).send({ success: false, message: "Neispravan nadimak ili avatar." });
     try {
       const [updated] = await db.update(users).set({ username, avatarId, profileComplete: true }).where(eq(users.id, session.userId)).returning({ id: users.id, username: users.username });
@@ -76,8 +76,8 @@ export function registerProfileRoutes(app: FastifyInstance, onUsernameChanged?: 
   app.patch<{ Body: { username?: string } }>("/profiles/me/username", async (request, reply) => {
     const session = await getSessionUser(getBearerToken(request.headers.authorization));
     if (!session?.profileComplete) return reply.code(401).send({ success: false, message: "Potrebna je prijava." });
-    const username = typeof request.body?.username === "string" ? request.body.username.trim() : "";
-    if (!/^[\p{L}\p{N}_-]{3,30}$/u.test(username)) return reply.code(400).send({ success: false, message: "Nadimak mora imati 3–30 slova, brojeva, crtica ili podvlaka." });
+    const username = typeof request.body?.username === "string" ? request.body.username.trim().replace(/ +/g, " ") : "";
+    if (!/^[\p{L}\p{N}_ -]{3,30}$/u.test(username)) return reply.code(400).send({ success: false, message: "Nadimak mora imati 3–30 znakova: slova, brojeve, razmake, crtice ili podvlake." });
     const id = session.userId;
     if (roomManager.getUserRoom(id) || pendingUsernameChanges.has(id)) return reply.code(409).send({ success: false, message: "Nadimak možeš promijeniti samo izvan sobe." });
     if (username === session.username) return { success: true, username };
