@@ -150,6 +150,7 @@ type Player = {
   userId: number;
   username: string;
   isHost: boolean;
+  isReady: boolean;
   rating: number;
   seat: 1 | 2 | 3 | 4;
   sameIpWarning?: boolean;
@@ -1242,6 +1243,17 @@ function HomeContent() {
     });
   }
 
+  function setPlayerReady(ready: boolean) {
+    const socket = socketRef.current;
+    if (!socket?.connected) { setError("Nisi povezan s poslužiteljem."); return; }
+    setLoading(true);
+    setError("");
+    socket.timeout(5000).emit("set_player_ready", { ready }, (timeoutError: Error | null, response?: RoomResponse) => {
+      setLoading(false);
+      if (timeoutError || !response?.success) setError(response?.message ?? "Poslužitelj ne odgovara.");
+    });
+  }
+
   function startGame() {
     const socket = socketRef.current;
 
@@ -1419,6 +1431,7 @@ function HomeContent() {
         chatInput={chatInput}
         onChatInputChange={setChatInput}
         onSendChat={sendChatMessage}
+        onSetReady={setPlayerReady}
         onStart={startGame}
         onLeave={leaveRoom}
         onKickPlayer={kickRoomPlayer}
@@ -1888,6 +1901,7 @@ function HomeContent() {
                   chatInput={chatInput}
                   onChatInputChange={setChatInput}
                   onSendChat={sendChatMessage}
+                  onSetReady={setPlayerReady}
                   onStart={startGame}
                   onLeave={leaveRoom}
                   onKickPlayer={kickRoomPlayer}
