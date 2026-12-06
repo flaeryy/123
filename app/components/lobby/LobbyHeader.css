@@ -25,36 +25,27 @@
 
 .belot-header-logo {
   position: relative;
-  width: 62px;
-  height: 52px;
+  flex: 0 0 auto;
+  width: 96px;
+  height: 58px;
 }
 
-.belot-logo-card {
+.belot-header-logo .belot-logo-ace {
   position: absolute;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 48px;
-  border: 2px solid #e2e9e3;
-  border-radius: 6px;
-  background: #ffffff;
-  font-size: 27px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  top: 4px;
+  width: 31px;
+  height: auto;
+  aspect-ratio: 181 / 293;
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .20);
+  transform-origin: center 85%;
 }
 
-.belot-logo-card.card-back {
-  left: 4px;
-  top: 2px;
-  color: #d34d4d;
-  transform: rotate(-17deg);
-}
-
-.belot-logo-card.card-front {
-  left: 23px;
-  top: 2px;
-  color: #16824a;
-  transform: rotate(12deg);
-}
+.belot-header-logo .ace-heart { left: 7%; transform: rotate(-21deg); }
+.belot-header-logo .ace-bell { left: 25%; transform: rotate(-7deg); }
+.belot-header-logo .ace-acorn { left: 43%; transform: rotate(7deg); }
+.belot-header-logo .ace-leaf { left: 61%; transform: rotate(21deg); }
 
 .belot-header-brand-text {
   display: flex;
@@ -186,9 +177,13 @@
   }
 
   .belot-header-logo {
-    transform: scale(0.8);
-    transform-origin: left center;
-    width: 50px;
+    width: 64px;
+    height: 44px;
+  }
+
+  .belot-header-logo .belot-logo-ace {
+    width: 21px;
+    top: 4px;
   }
 
   .belot-header-user {
@@ -257,7 +252,8 @@
   .belot-lobby-header-inner { padding-inline: 8px; gap: 6px; }
   .belot-header-brand { gap: 3px; }
   .belot-header-brand-text strong { font-size: 18px; letter-spacing: 1px; }
-  .belot-header-logo { width: 42px; transform: scale(.68); }
+  .belot-header-logo { width: 52px; height: 38px; }
+  .belot-header-logo .belot-logo-ace { width: 17px; }
   .belot-header-right { gap: 6px; }
   .belot-header-user { max-width: 76px; }
 }
