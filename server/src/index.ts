@@ -731,6 +731,7 @@ io.on("connection", (socket) => {
         .where(and(eq(games.roomCode, room.code), eq(games.status, "waiting"))).returning({ id: games.id });
       if (!saved) throw new Error("Soba više nije dostupna.");
       Object.assign(room, settings);
+      roomManager.resetReady(room);
       const updated = roomWithIpWarnings(room);
       io.to(room.code).emit("room_updated", updated);
       io.emit("public_rooms_updated", roomManager.listPublicRooms());
@@ -955,6 +956,7 @@ io.on("connection", (socket) => {
             throw error;
           }
 
+          roomManager.resetReady(updatedRoom);
           io.to(room.code).emit(
             "room_updated",
             roomWithIpWarnings(updatedRoom),
@@ -1754,6 +1756,21 @@ io.on("connection", (socket) => {
     });
   });
 
+  socket.on("set_player_ready", (data: { ready?: unknown }, callback) => {
+    try {
+      if (typeof data?.ready !== "boolean") throw new Error("Neispravan status spremnosti.");
+      const room = roomManager.getPlayerRoom(socket.id);
+      if (!room || pendingRoomOperations.has(room.code)) {
+        throw new Error("Soba nije dostupna. Pokušaj ponovno.");
+      }
+      const updated = roomManager.setReady(socket.id, data.ready);
+      io.to(updated.code).emit("room_updated", roomWithIpWarnings(updated));
+      callback?.({ success: true });
+    } catch (error) {
+      callback?.({ success: false, message: error instanceof Error ? error.message : "Promjena spremnosti nije uspjela." });
+    }
+  });
+
   // POKRETANJE PARTIJE
   socket.on("start_game", async (callback) => {
     let lockedRoomCode: string | null = null;
@@ -1774,7 +1791,10 @@ io.on("connection", (socket) => {
 
       pendingRoomOperations.add(existingRoom.code);
       lockedRoomCode = existingRoom.code;
-      // Provjera domaćina i četiri igrača.
+      if (existingRoom.players.some(p => !io.sockets.sockets.get(p.id)?.connected)) {
+        throw new Error("Svi igrači moraju biti povezani.");
+      }
+      // Provjera domaćina, četiri igrača i njihove spremnosti.
       const room = roomManager.startGame(socket.id);
 
       // Stvaranje partije i dijeljenje početnih 6 karata.
