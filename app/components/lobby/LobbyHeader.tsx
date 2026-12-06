@@ -52,13 +52,13 @@ export default function LobbyHeader({
         <div className="belot-header-right">
           <SoundToggle />
           <div className="belot-header-user">
-            <div className="belot-header-avatar">
+            <button type="button" className="belot-header-avatar belot-header-avatar-button" onClick={onOpenProfile} aria-label={`Otvori profil ${username}`} title="Moj profil">
               <img
                 src={`/avatars/avatar-${String(avatarId).padStart(2, "0")}.png`}
                 alt={`Avatar ${username}`}
                 style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }}
               />
-            </div>
+            </button>
 
             <div className="belot-header-user-info">
               <button type="button" className="profile-name-button" onClick={onOpenProfile}><strong>{username}</strong></button>
