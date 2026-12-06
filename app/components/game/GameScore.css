@@ -88,7 +88,7 @@
   background: #597260;
 }
 
-@media (max-width: 650px) {
+@media (width <= 650px) {
   .belot-score {
     padding: 8px;
     gap: 10px;
@@ -141,7 +141,7 @@
   color: #162c22;
 }
 
-@media (max-width: 560px) {
+@media (width <= 560px) {
   .belot-score {
     gap: 7px;
     padding: 5px 7px;

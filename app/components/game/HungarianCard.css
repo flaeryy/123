@@ -67,7 +67,7 @@
   font-size: 12px;
 }
 
-@media (max-width: 650px) {
+@media (width <= 650px) {
   .belot-card {
     width: 58px;
     height: 88px;
@@ -172,7 +172,7 @@
   opacity: 0.75;
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .belot-card {
     width: 58px;
     height: 88px;
@@ -193,7 +193,7 @@
   box-shadow: 0 3px 8px #0006;
 }
 
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .belot-card {
     width: clamp(43px, 12vw, 62px);
     height: clamp(65px, 18vw, 92px);
@@ -262,7 +262,7 @@
   color: #287044;
 }
 
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .hungarian-card {
     padding: 6px 4px;
   }
@@ -311,7 +311,7 @@
   cursor: default;
 }
 
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .hungarian-card {
     width: 58px;
     height: 94px;
