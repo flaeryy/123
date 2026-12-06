@@ -96,6 +96,7 @@ type ClientGameState = {
   trumpTurnPlayerNumber: 1 | 2 | 3 | 4;
   declarationTurnPlayerNumber: 1 | 2 | 3 | 4 | null;
   completedDeclarationPlayers: number[];
+  declarationAnnouncements?: { playerNumber: number; points: number[] }[];
   roundNumber: number;
   dealerPlayerNumber: 1 | 2 | 3 | 4;
   team1MatchScore: number;
@@ -1713,6 +1714,7 @@ function HomeContent() {
           nextDealLoading={loading}
           declarationTurnPlayerNumber={gameState.declarationTurnPlayerNumber}
           completedDeclarationPlayers={gameState.completedDeclarationPlayers}
+          declarationAnnouncements={gameState.declarationAnnouncements}
           canDeclare={
             !turnTimeout &&
             gameState.phase === "declarations" &&
