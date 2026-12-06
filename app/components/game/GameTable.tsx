@@ -5,7 +5,6 @@ import { playSound } from "../../hooks/useSound";
 import SoundToggle from "../common/SoundToggle";
 import HungarianCard from "./HungarianCard";
 import GameToast from "./GameToast";
-import "./GameTable.css";
 import { GameDialogs } from "./GameDialogs/GameDialogs";
 import ChatPanel from "../chat/ChatPanel";
 import SharedIpWarning from "../common/SharedIpWarning";
