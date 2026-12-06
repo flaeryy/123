@@ -76,7 +76,7 @@ export default function AuthModal(p: Props) {
         </>}
         {p.error && <p className="belot-auth-error" role="alert">{p.error}</p>}
         {p.message && <p className="belot-auth-message" role="status">{p.message}</p>}
-        <div className="belot-auth-actions">{p.step===2 && !p.pending && <button type="button" onClick={p.onBack} disabled={p.loading}>Natrag</button>}<button type="submit" disabled={p.loading}>{p.loading?"Pričekaj...":p.step===2?"Spremi i nastavi":p.mode==="login"?"Prijavi se":"Nastavi"}</button></div>
+        <div className="belot-auth-actions">{p.step===2 && !p.pending && <button type="button" onClick={p.onBack} disabled={p.loading}>Natrag</button>}<button type="submit" disabled={p.loading}>{p.loading?"Pričekaj...":p.step===2?"Spremi i nastavi":p.mode==="login"?"Prijavi se":"Registriraj se"}</button></div>
       </form>
       {p.step===1 && <div className="belot-auth-switch">{p.mode==="login"?"Nemaš račun?":"Već imaš račun?"} <button type="button" disabled={p.loading} onClick={()=>p.onMode(p.mode==="login"?"register":"login")}>{p.mode==="login"?"Registriraj se":"Prijavi se"}</button></div>}
     </section>
