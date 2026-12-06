@@ -1507,12 +1507,9 @@
   }
 }
 
-/* Najava bodova tijekom zvanja; karte pobjednika otkrivaju se kao prije. */
-.belot-table-wrapper .player-declaration-announcement {
+/* Najave zvanja unutar stola, ispred svakog igrača. */
+.belot-table .player-declaration-announcement {
   position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
   z-index: 18;
   width: max-content;
   max-width: 150px;
@@ -1526,14 +1523,34 @@
   text-align: center;
   pointer-events: none;
 }
-.belot-table-wrapper .player-top .player-declaration-announcement {
-  bottom: auto;
-  top: calc(100% + 8px);
+.belot-table .declaration-announcement-top {
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
 }
-@media (width < 768px) {
-  .belot-table-wrapper .player-declaration-announcement {
+.belot-table .declaration-announcement-left {
+  left: 42px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.belot-table .declaration-announcement-right {
+  right: 42px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.belot-table .declaration-announcement-bottom {
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+@media (max-width: 1100px) {
+  .belot-table .player-declaration-announcement {
     font-size: 11px;
     max-width: 100px;
     padding: 4px 6px;
   }
+  .belot-table .declaration-announcement-top { top: 26px; }
+  .belot-table .declaration-announcement-bottom { bottom: 26px; }
+  .belot-table .declaration-announcement-left { left: 26px; top: 36%; }
+  .belot-table .declaration-announcement-right { right: 26px; top: 64%; }
 }
