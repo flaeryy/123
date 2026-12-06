@@ -285,6 +285,13 @@ function getPlayerGameView(state: GameState, socketId: string) {
 
   return {
     ...publicState,
+    declarationAnnouncements: state.completedDeclarationPlayers.map(playerNumber => ({
+      playerNumber,
+      points: [
+        ...state.declaredSequences.filter(item => item.playerNumber === playerNumber).map(item => item.points),
+        ...state.declaredFourOfAKind.filter(item => item.playerNumber === playerNumber).map(item => item.points),
+      ],
+    })),
     turnDeadline: turnTimers.getDeadline(state.roomCode),
     turnDuration: turnTimers.getDuration(state.roomCode),
     serverTime: Date.now(),
