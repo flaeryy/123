@@ -32,7 +32,6 @@
   min-width: 0;
   width: 100%;
   padding: 78px 0 75px;
-  overflow: visible;
 }
 
 /* STOL */
@@ -170,9 +169,7 @@
 }
 
 .belot-table-wrapper .player-bottom {
-  bottom: 0;
   top: auto;
-  left: 50%;
   right: auto;
   transform: translate(-50%, 50%);
 }
@@ -227,8 +224,6 @@
 }
 
 /* DJELITELJ */
-
-
 
 /* ==========================================
    KARTE - ZAJEDNICKA SREDINA STOLA
@@ -454,18 +449,13 @@
 }
 
 @media (width < 768px) {
-  .belot-game {
-    padding: 10px;
-  }
-  .belot-layout {
+    .belot-layout {
     gap: 12px;
   }
   .belot-main-panel {
     padding: 60px 0 65px;
   }
   .belot-main-panel .belot-table-wrapper {
-    width: calc(100% - 54px);
-    max-width: 100%;
     aspect-ratio: 1 / 1;
     border: 0;
   }
@@ -588,7 +578,6 @@
 .belot-table-wrapper > .table-players {
   position: absolute;
   inset: 0;
-  z-index: 10;
   pointer-events: none;
 }
 
@@ -623,18 +612,15 @@
   .belot-main-panel > .belot-hand-area {
     width: min(850px, calc(100% - 280px));
     max-width: none;
-    margin: 12px auto 0;
     transform: translateX(140px);
     box-sizing: border-box;
   }
 
   .belot-main-panel > .belot-hand-area .belot-hand {
     display: flex;
-    justify-content: center;
     flex-wrap: nowrap;
     gap: 6px;
     overflow-x: auto;
-    padding: 12px 4px;
   }
 
   .belot-main-panel > .belot-hand-area .hand-hungarian-card .hungarian-card {
@@ -756,12 +742,9 @@
 /* Okvir prati stvarnu sirinu karata; bez zaglavlja i praznog prostora. */
 .belot-main-panel > .belot-hand-area {
   display: table;
-  width: max-content;
   max-width: calc(100% - 16px);
-  margin: 12px auto 0;
   padding: 8px;
   box-sizing: border-box;
-  transform: none;
   border: 1px solid rgba(232, 229, 216, 0.58);
   border-radius: 12px;
 }
@@ -774,7 +757,6 @@
   justify-content: flex-start;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 6px;
   margin: 0;
   /* Prostor iznad karata za podignuto zvanje (translateY -20px). */
   padding: 26px 2px 2px;
@@ -852,7 +834,6 @@
 
 .belot-table-wrapper .player-bottom .player-declaration-cards {
   bottom: calc(100% + 16px);
-  left: 50%;
   transform: translateX(-50%);
 }
 
@@ -896,14 +877,11 @@
   margin: 0;
 }
 
-
 /* Vlastiti avatar lijevo od ruke; ruka neposredno uz rub stola. */
 .belot-game .belot-main-panel {
   padding-bottom: 16px;
 }
 .belot-table-wrapper .player-bottom {
-  left: 0;
-  bottom: -58px;
   transform: translateX(-50%);
 }
 .belot-table-wrapper .player-bottom .player-declaration-cards {
@@ -928,19 +906,13 @@
   flex-shrink: 0;
 }
 @media (width < 768px) {
-  .belot-table-wrapper .player-bottom {
-    left: 0;
-    bottom: -42px;
-  }
-  .belot-main-panel > .belot-hand-area {
-    max-width: calc(100% - 82px);
+    .belot-main-panel > .belot-hand-area {
     margin: -12px 4px 0 auto;
   }
   .belot-main-panel > .belot-hand-area .belot-hand {
     gap: 3px;
   }
 }
-
 
 /* Lokalni avatar mora ostati vidljiv uz podignutu ruku. */
 .belot-main-panel > .belot-hand-area {
@@ -967,7 +939,6 @@
     bottom: -30px;
   }
 }
-
 
 /* Ruka je centrirana prema stolu; avatar prati lijevi rub ruke. */
 .belot-game .belot-main-panel {
@@ -1018,12 +989,7 @@
   .belot-game .belot-main-panel > .belot-hand-area {
     margin-top: -32px;
   }
-  .belot-game .belot-table-wrapper .player-bottom {
-    left: 16px;
-    bottom: -30px;
   }
-}
-
 
 /* Veci avatari svih igraca, uz zadrzavanje njihovih sidrista. */
 .belot-game .belot-table-wrapper .table-player,
@@ -1034,17 +1000,6 @@
 .belot-game .belot-table-wrapper .table-player .player-info strong {
   font-size: 14px;
 }
-@media (width < 768px) {
-  .belot-game .belot-table-wrapper .table-player,
-  .belot-game .belot-table-wrapper .table-player .player-avatar {
-    width: 50px;
-    height: 50px;
-  }
-  .belot-game .belot-table-wrapper .table-player .player-info strong {
-    font-size: 11px;
-  }
-}
-
 
 /* Vlastita zvanja sidrena su na stol, ne na pomaknuti avatar. */
 .belot-table-wrapper > .local-declaration-cards {
@@ -1084,7 +1039,6 @@
   .game-hand-notice > .game-toast { animation: none; }
 }
 
-
 /* Bunt vlastitog djelitelja nalazi se na zelenom stolu. */
 .belot-table-wrapper > .dealer-deck.local-dealer-deck {
   left: 50%;
@@ -1097,7 +1051,6 @@
     bottom: 42px;
   }
 }
-
 
 /* Antracitna tema — samo ekran aktivne partije. */
 .game-only-page,
@@ -1248,7 +1201,6 @@
   }
 }
 
-
 /* Mobilni rezultat i chat: jedan postojeći sidebar, otvoren po potrebi. */
 .game-mobile-tools,
 .game-mobile-panel-header,
@@ -1364,7 +1316,6 @@
     font-size: 16px;
   }
 }
-
 
 /* Tablet: stalni sidebar kao na desktopu, uz kompaktniji stol. */
 @media (min-width: 768px) and (max-width: 1100px) {
@@ -1510,7 +1461,6 @@
   .belot-table .declaration-announcement-left { left: 26px; top: 36%; }
   .belot-table .declaration-announcement-right { right: 26px; top: 64%; }
 }
-
 
 /* Križni raspored proporcionalan stvarnoj veličini stola. */
 .belot-game .belot-table-wrapper > .belot-table {
