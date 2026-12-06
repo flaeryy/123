@@ -183,6 +183,7 @@ function HomeContent() {
   const router = useRouter();
   const [authStep, setAuthStep] = useState<1 | 2>(1);
   const [avatarId, setAvatarId] = useState(1);
+  const [avatarRevision, setAvatarRevision] = useState(0);
   const [pendingProfile, setPendingProfile] = useState<User | null>(null);
   const [mode, setMode] = useState<Mode>("login");
   const [authReady, setAuthReady] = useState(false);
@@ -1309,6 +1310,7 @@ function HomeContent() {
             myUserId={user.id}
             canEditUsername={!currentRoom && !gameStarted}
             onUsernameChanged={updateLocalUsername}
+            onAvatarChanged={() => setAvatarRevision(current => current + 1)}
             apiUrl={API_URL}
             onClose={() => setProfileTarget(null)}
           />
@@ -1533,6 +1535,7 @@ function HomeContent() {
         )}
 
         <LobbyHeader
+          avatarRevision={avatarRevision}
           username={user.username}
           socketConnected={socketConnected}
           loading={loading}
