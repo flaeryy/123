@@ -61,9 +61,9 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
   async function saveUsername() {
     const token = sessionStorage.getItem("belot_session");
     if (!token || saving || !canEditUsername || profile?.id !== myUserId) return;
-    const username = draftName.trim();
-    if (!/^[\p{L}\p{N}_-]{3,30}$/u.test(username)) {
-      setError("Nadimak mora imati 3–30 slova, brojeva, crtica ili podvlaka.");
+    const username = draftName.trim().replace(/ +/g, " ");
+    if (!/^[\p{L}\p{N}_ -]{3,30}$/u.test(username)) {
+      setError("Nadimak mora imati 3–30 znakova: slova, brojeve, razmake, crtice ili podvlake.");
       return;
     }
     setSaving(true);
@@ -141,7 +141,7 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
                 <label htmlFor="profile-new-name">Novi nadimak</label>
                 <input id="profile-new-name" value={draftName} onChange={event => setDraftName(event.target.value)} minLength={3} maxLength={30} required disabled={saving} autoFocus />
                 <small>Nadimak možeš promijeniti jednom svakih 30 dana.</small>
-                <div><button type="button" className="profile-edit" disabled={saving} onClick={() => { setEditingName(false); setError(""); }}>Odustani</button><button type="submit" className="profile-name-save" disabled={saving || draftName.trim() === profile.username || draftName.trim().length < 3}>{saving ? "Spremanje..." : "Spremi"}</button></div>
+                <div><button type="button" className="profile-edit" disabled={saving} onClick={() => { setEditingName(false); setError(""); }}>Odustani</button><button type="submit" className="profile-name-save" disabled={saving || draftName.trim().replace(/ +/g, " ") === profile.username || draftName.trim().length < 3}>{saving ? "Spremanje..." : "Spremi"}</button></div>
               </form>
             )}
             {editing && userId === myUserId && (
