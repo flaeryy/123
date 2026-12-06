@@ -1,4 +1,4 @@
-import type { User, Room } from "../../types/home";
+import type { User, Room } from "../../types/belot";
 import Lobby from "../lobby/Lobby";
 import LobbyHeader from "../lobby/LobbyHeader";
 import RoomInviteNotice from "../lobby/RoomInviteNotice";

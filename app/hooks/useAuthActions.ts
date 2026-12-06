@@ -1,6 +1,6 @@
 import type { FormEvent, Dispatch, SetStateAction } from "react";
 import type { useRouter } from "next/navigation";
-import type { User, Mode, AuthResponse, Room, ClientGameState } from "../types/home";
+import type { User, Mode, AuthResponse, Room, ClientGameState } from "../types/belot";
 
 type Options = {
   API_URL: string;

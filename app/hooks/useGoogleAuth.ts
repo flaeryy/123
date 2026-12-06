@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { AuthResponse, User } from "../types/home";
+import type { AuthResponse, User } from "../types/belot";
 import type {} from "../types/google";
 
 type Options = { API_URL: string; GOOGLE_CLIENT_ID: string | undefined; setLoading: (value: boolean) => void; setError: (value: string) => void; setMessage: (value: string) => void; acceptAuth: (user: User, token: string, needsProfile?: boolean) => void };

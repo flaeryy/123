@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import type { useRouter } from "next/navigation";
 import type { Socket } from "socket.io-client";
-import type { User, Room, ClientGameState } from "../../types/home";
+import type { User, Room, ClientGameState } from "../../types/belot";
 import type { BelotCard, BelotSuit } from "../game/GameTable";
 import type { RoomChatMessage } from "../../hooks/useRoomChat";
 import GameTable from "../game/GameTable";

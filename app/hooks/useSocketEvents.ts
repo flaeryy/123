@@ -1,7 +1,7 @@
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import type { Socket } from "socket.io-client";
 import type { useRouter } from "next/navigation";
-import type { User, Room, RoomResponse, ClientGameState } from "../types/home";
+import type { User, Room, RoomResponse, ClientGameState } from "../types/belot";
 import type { AvailablePlayer } from "../components/lobby/WaitingRoom";
 import type { BelotCard } from "../components/game/GameTable";
 

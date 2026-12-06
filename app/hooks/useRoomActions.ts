@@ -1,6 +1,6 @@
 import type { RefObject, Dispatch, SetStateAction } from "react";
 import type { Socket } from "socket.io-client";
-import type { ClientGameState, Room, RoomResponse } from "../types/home";
+import type { ClientGameState, Room, RoomResponse } from "../types/belot";
 
 import type { useRouter } from "next/navigation";
 

@@ -25,7 +25,7 @@ import PlayerProfileModal from "./components/profile/PlayerProfileModal";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-import type { ClientGameState, User, Mode, Room, RoomResponse } from "./types/home";
+import type { ClientGameState, User, Mode, Room, RoomResponse } from "./types/belot";
 import { useRoomActions } from "./hooks/useRoomActions";
 import { useGameActions } from "./hooks/useGameActions";
 import { useGoogleAuth } from "./hooks/useGoogleAuth";

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { useRouter } from "next/navigation";
-import type { User } from "../types/home";
+import type { User } from "../types/belot";
 
 type Options = {
   restoreSession: () => User | null;

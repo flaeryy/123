@@ -10,26 +10,8 @@ import ChatPanel from "../chat/ChatPanel";
 import SharedIpWarning from "../common/SharedIpWarning";
 import type { ChatMessage } from "../chat/chat.types";
 
-export type BelotSuit = "hearts" | "diamonds" | "clubs" | "spades";
-export type BelotRank = "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A";
-
-export type BelotCard = {
-  suit: BelotSuit;
-  rank: BelotRank;
-};
-
-export type TablePlayer = {
-  id: string;
-  username: string;
-  seat: 0 | 1 | 2 | 3;
-  isDealer?: boolean;
-  sameIpWarning?: boolean;
-};
-
-export type PlayedCard = {
-  playerNumber: number;
-  card: BelotCard;
-};
+import type { BelotSuit, BelotRank, BelotCard, TablePlayer, PlayedCard } from "../../types/belot";
+export type { BelotSuit, BelotRank, BelotCard, TablePlayer, PlayedCard } from "../../types/belot";
 
 type GameTableProps = {
   gameNotice?: string;

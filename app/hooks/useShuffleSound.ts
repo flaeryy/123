@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { playSound } from "./useSound";
-import type { ClientGameState } from "../types/home";
+import type { ClientGameState } from "../types/belot";
 
 export function useShuffleSound(gameStarted: boolean, gameState: ClientGameState | null) {
   // Pamtimo zadnju rundu za koju smo pustili zvuk, da Socket.IO update

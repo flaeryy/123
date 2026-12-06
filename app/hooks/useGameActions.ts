@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import type { Socket } from "socket.io-client";
 import type { BelotCard, BelotSuit } from "../components/game/GameTable";
-import type { ClientGameState } from "../types/home";
+import type { ClientGameState } from "../types/belot";
 
 type Options = {
   socketRef: RefObject<Socket | null>;

@@ -1,6 +1,6 @@
 import type { RefObject, FormEvent } from "react";
 import type { useRouter } from "next/navigation";
-import type { User, Room, Mode } from "../../types/home";
+import type { User, Room, Mode } from "../../types/belot";
 import Link from "next/link";
 import Script from "next/script";
 import SoundToggle from "../common/SoundToggle";

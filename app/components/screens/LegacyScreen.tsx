@@ -1,5 +1,5 @@
 import type { RefObject, Dispatch, SetStateAction, FormEvent } from "react";
-import type { User, Room, Mode } from "../../types/home";
+import type { User, Room, Mode } from "../../types/belot";
 import type { RoomChatMessage } from "../../hooks/useRoomChat";
 import type { AvailablePlayer } from "../lobby/WaitingRoom";
 import Link from "next/link";
