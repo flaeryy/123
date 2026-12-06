@@ -1506,3 +1506,34 @@
     aspect-ratio: 181 / 293;
   }
 }
+
+/* Najava bodova tijekom zvanja; karte pobjednika otkrivaju se kao prije. */
+.belot-table-wrapper .player-declaration-announcement {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  width: max-content;
+  max-width: 150px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #1d2125;
+  color: #f3dfaa;
+  border: 1px solid #62676c;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+.belot-table-wrapper .player-top .player-declaration-announcement {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+@media (width < 768px) {
+  .belot-table-wrapper .player-declaration-announcement {
+    font-size: 11px;
+    max-width: 100px;
+    padding: 4px 6px;
+  }
+}
