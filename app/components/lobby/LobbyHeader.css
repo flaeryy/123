@@ -169,7 +169,8 @@
 @media (max-width: 620px) {
   .belot-lobby-header-inner {
     min-height: 72px;
-    padding: 10px 15px;
+    padding: 8px 12px;
+    gap: 8px;
   }
 
   .belot-header-brand {
@@ -190,12 +191,43 @@
     width: 50px;
   }
 
+  .belot-header-user {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    max-width: 100px;
+    flex-shrink: 1;
+  }
+
   .belot-header-user-info {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+    gap: 0;
+  }
+
+  .belot-header-user-info .profile-name-button {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .belot-header-user-info strong {
+    display: block;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .belot-header-user-info > span {
     display: none;
   }
 
   .belot-header-right {
-    gap: 10px;
+    gap: 8px;
+    min-width: 0;
   }
 
   .belot-header-divider {
@@ -206,4 +238,26 @@
     width: 37px;
     height: 37px;
   }
+}
+
+
+.belot-header-avatar-button {
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.belot-header-avatar-button:focus-visible {
+  outline: 2px solid #16824a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 360px) {
+  .belot-lobby-header-inner { padding-inline: 8px; gap: 6px; }
+  .belot-header-brand { gap: 3px; }
+  .belot-header-brand-text strong { font-size: 18px; letter-spacing: 1px; }
+  .belot-header-logo { width: 42px; transform: scale(.68); }
+  .belot-header-right { gap: 6px; }
+  .belot-header-user { max-width: 76px; }
 }
