@@ -113,7 +113,27 @@ export function useAuthActions({
       return;
     }
     if (mode === "register" && authStep === 1) {
-      setError(""); setMessage(""); setAuthStep(2); return;
+      if (loading) return;
+      setLoading(true);
+      setError("");
+      setMessage("");
+      try {
+        const response = await fetch(`${API_URL}/auth/check-email`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = (await response.json()) as AuthResponse;
+        if (!response.ok || !data.success) {
+          throw new Error(data.message ?? "Provjera e-maila nije uspjela.");
+        }
+        setAuthStep(2);
+      } catch (error) {
+        setError(error instanceof Error ? error.message : "Provjera e-maila nije uspjela.");
+      } finally {
+        setLoading(false);
+      }
+      return;
     }
     await handleSubmit(event);
   }

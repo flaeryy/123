@@ -36,7 +36,7 @@ export default function AuthModal(p: Props) {
       {p.step === 1 && p.googleEnabled && <><div className="belot-auth-google" ref={p.googleRef}/><div className="belot-auth-divider">ILI PUTEM E-MAILA</div></>}
       <form onSubmit={p.onSubmit}>
         {p.step === 1 ? <>
-          <label>E-mail adresa<input autoFocus type="email" autoComplete="email" required value={p.email} onChange={e => p.onEmail(e.target.value)}/></label>
+          <label>E-mail adresa<input autoFocus type="email" autoComplete="email" disabled={p.loading} required value={p.email} onChange={e => p.onEmail(e.target.value)}/></label>
           <label>
             Lozinka
             <span className="belot-auth-password">
