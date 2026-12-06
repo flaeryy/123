@@ -16,7 +16,6 @@
   width: 100%;
 }
 
-
 .small-sidebar-button {
   width: 100%;
   font-size: 0.7rem;
@@ -37,7 +36,6 @@
   flex-direction: column;
 }
 
-
 .red-suit,
 .red-card {
   color: #c62828;
@@ -46,73 +44,6 @@
 .black-suit,
 .black-card {
   color: #171717;
-}
-
-.belot-card {
-  width: 76px;
-  height: 112px;
-  border: 1px solid #d9d6cd;
-  background: linear-gradient(145deg, #fff 0%, #f4f0e7 100%);
-  box-shadow: 0 5px 12px #0005;
-  transition:
-    transform 150ms ease,
-    box-shadow 150ms ease;
-  padding: 5px;
-}
-
-.belot-card:hover:not(:disabled) {
-  transform: translateY(-13px);
-  box-shadow: 0 12px 20px #0007;
-}
-
-.card-corner {
-  position: absolute;
-  top: 5px;
-  left: 7px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 15px;
-  line-height: 15px;
-}
-
-.card-corner strong {
-  font-size: 15px;
-}
-
-.card-center {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 38px;
-}
-
-.card-corner-bottom {
-  top: auto;
-  left: auto;
-  right: 7px;
-  bottom: 5px;
-  transform: rotate(180deg);
-}
-
-.small-card {
-  width: 57px;
-  height: 83px;
-  cursor: default;
-}
-
-.small-card .card-center {
-  font-size: 27px;
-}
-
-.small-card .card-corner {
-  font-size: 11px;
-  line-height: 11px;
-}
-
-.small-card .card-corner strong {
-  font-size: 12px;
 }
 
 .belot-hand-area {
@@ -158,15 +89,6 @@
   .belot-game {
     padding: 12px;
     gap: 15px;
-  }
-
-  .belot-card {
-    width: 58px;
-    height: 88px;
-  }
-
-  .card-center {
-    font-size: 29px;
   }
 
   .belot-hand {
@@ -354,109 +276,7 @@
   outline-offset: 2px;
 }
 
-.belot-card {
-  position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  width: 76px;
-  height: 112px;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 1px solid #d7d1c5;
-  background: #fffdf7;
-  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.belot-card:not(:disabled):hover {
-  transform: translateY(-10px);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
-}
-
-.belot-card:disabled {
-  cursor: default;
-}
-
-.belot-card .card-corner {
-  position: absolute;
-  top: 5px;
-  left: 7px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  font-size: 13px;
-  line-height: 1;
-}
-
-.belot-card .card-corner strong {
-  font-size: 17px;
-}
-
-.belot-card .card-corner-bottom {
-  top: auto;
-  right: 7px;
-  bottom: 5px;
-  left: auto;
-  transform: rotate(180deg);
-}
-
-.belot-card .card-center {
-  font-size: 39px;
-}
-
-.belot-card.red-card {
-  color: #c51e36;
-}
-
-.belot-card.black-card {
-  color: #202020;
-}
-
-.belot-card.small-card {
-  width: 54px;
-  height: 78px;
-  border-radius: 7px;
-}
-
-.belot-card.small-card .card-corner {
-  top: 4px;
-  left: 5px;
-  font-size: 10px;
-}
-
-.belot-card.small-card .card-corner strong {
-  font-size: 12px;
-}
-
-.belot-card.small-card .card-corner-bottom {
-  top: auto;
-  right: 5px;
-  bottom: 4px;
-  left: auto;
-}
-
-.belot-card.small-card .card-center {
-  font-size: 27px;
-}
-
-.disabled-card {
-  opacity: 0.75;
-}
-
 @media (max-width: 600px) {
-  .belot-card {
-    width: 58px;
-    height: 88px;
-  }
-
-  .belot-card .card-center {
-    font-size: 30px;
-  }
 
   .belot-hand {
     gap: 2px;
@@ -535,16 +355,6 @@
   overflow-y: visible;
 }
 
-/* Karte prilagođene veličini ekrana */
-.belot-card {
-  width: clamp(48px, 7vw, 82px);
-  height: clamp(72px, 10vw, 120px);
-  border: 2px solid #e8e2d4;
-  border-radius: 7px;
-  background: #fffdf5;
-  box-shadow: 0 3px 8px #0006;
-}
-
 /* Kontrole aduta */
 .trump-controls {
   flex: 0 0 auto;
@@ -561,73 +371,6 @@
     gap: 5px;
   }
 
-  .belot-card {
-    width: clamp(43px, 12vw, 62px);
-    height: clamp(65px, 18vw, 92px);
-  }
-
-}
-
-/* Mađarske karte */
-
-.hungarian-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  border: 2px solid #e8dfc9;
-  background: linear-gradient(145deg, #fffef8, #e9e1ce);
-  color: #222;
-  box-shadow: 0 5px 12px #0005;
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.hungarian-card:hover:not(:disabled) {
-  box-shadow: 0 10px 18px #0006;
-}
-
-.hungarian-card.selected {
-  border-color: #f2c14e;
-  box-shadow:
-    0 0 0 2px #f2c14e,
-    0 10px 18px #0007;
-}
-
-.hungarian-card:disabled {
-  opacity: 0.65;
-}
-
-.hungarian-card-rank {
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.hungarian-card-symbol {
-  font-size: 38px;
-  line-height: 1;
-}
-
-.hungarian-card-suit {
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.hungarian-card.red {
-  color: #b5232d;
-}
-
-.hungarian-card.gold {
-  color: #a87513;
-}
-
-.hungarian-card.brown {
-  color: #70401f;
-}
-
-.hungarian-card.green {
-  color: #287044;
 }
 
 /* Raspored karata u ruci */
@@ -643,62 +386,9 @@
 }
 
 @media (max-width: 700px) {
-  .hungarian-card {
-    padding: 6px 4px;
-  }
-
-  .hungarian-card-symbol {
-    font-size: 28px;
-  }
-
-  .hungarian-card-rank {
-    font-size: 12px;
-  }
 
   .player-hand {
     gap: 3px;
-  }
-}
-
-/* Prikaz originalnih mađarskih karata */
-
-.hungarian-card {
-  position: relative;
-  flex: 0 0 auto;
-  width: 88px;
-  height: 142px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-  transition: transform 160ms ease;
-}
-
-.hungarian-card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  user-select: none;
-}
-
-.hungarian-card:hover:not(:disabled) {
-  transform: translateY(-12px);
-}
-
-.hungarian-card.selected {
-  transform: translateY(-20px);
-}
-
-.hungarian-card:disabled {
-  cursor: default;
-}
-
-@media (max-width: 700px) {
-  .hungarian-card {
-    width: 58px;
-    height: 94px;
   }
 }
 
@@ -750,13 +440,11 @@
   gap: 10px;
 }
 
-
 .belot-main-panel {
   min-width: 0;
   min-height: 0;
   gap: 9px;
 }
-
 
 .player-info strong,
 
@@ -783,7 +471,6 @@
   width: clamp(56px, 6vw, 82px);
   height: clamp(90px, 10vw, 128px);
 }
-
 
 @media (max-width: 900px) {
   .belot-game {
@@ -814,7 +501,6 @@
     padding: 6px;
     gap: 7px;
   }
-
 
   .hand-heading > .hand-hint {
     display: none;
@@ -876,7 +562,6 @@
 /* Malo veće odigrane karte na stolu */
 
 /* Prilagodba za mobitele */
-
 
 /* Game table and current layout overrides. Keep this section after base styles. */
 /* ========================================
@@ -1215,25 +900,6 @@
   margin: 20px auto 0;
   border-radius: 16px;
 }
-
-.hand-hungarian-card.hidden-hand-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 154px;
-  flex: 0 0 auto;
-}
-
-.hidden-hand-card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  border-radius: 8px;
-}
-
 
 /* RESPONSIVE */
 @media (max-width: 900px) {
