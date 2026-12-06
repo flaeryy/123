@@ -16,33 +16,16 @@
   width: 100%;
 }
 
-.small-sidebar-button {
-  width: 100%;
-  font-size: 0.7rem;
-  padding: 10px 12px;
-  background: #eae7dd;
-  border: 1px solid rgba(22, 39, 35, 0.18);
-  color: #1d2d28;
-}
-
-.sidebar-send-button {
-  width: 100%;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-}
-
 .belot-main-panel {
   display: flex;
   flex-direction: column;
 }
 
-.red-suit,
-.red-card {
+.red-suit {
   color: #c62828;
 }
 
-.black-suit,
-.black-card {
+.black-suit {
   color: #171717;
 }
 
@@ -50,32 +33,6 @@
   width: 100%;
   background: #1a382b;
   border: 1px solid #496750;
-}
-
-.hand-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.hand-heading div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.hand-heading strong {
-  color: #f1d17e;
-}
-
-.hand-heading span {
-  color: #b8c9b9;
-  font-size: 12px;
-}
-
-.hand-hint {
-  text-align: right;
 }
 
 @media (width <= 900px) {
@@ -172,37 +129,6 @@
 
 .black-suit {
   color: #171717;
-}
-
-.game-finished-message {
-  display: flex;
-  width: min(100%, 900px);
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 8px auto;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: #f5e8bd;
-  color: #382b12;
-  font-size: 12px;
-}
-
-.game-finished-message strong {
-  font-size: 13px;
-}
-
-.game-finished-message span {
-  color: #54482d;
-  font-size: 11px;
-}
-
-.next-deal-button {
-  min-height: 36px;
-  margin: 0;
-  padding: 0 15px;
-  font-size: 10px;
 }
 
 .bela-confirmation-overlay {
@@ -373,25 +299,6 @@
 
 }
 
-/* Raspored karata u ruci */
-
-.player-hand {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 7px;
-  width: 100%;
-  padding: 24px 12px 12px;
-  overflow-x: auto;
-}
-
-@media (width <= 700px) {
-
-  .player-hand {
-    gap: 3px;
-  }
-}
-
 /* Originalne mađarice na stolu */
 
 .hand-hungarian-card {
@@ -455,14 +362,6 @@
   border-radius: 10px;
 }
 
-.hand-heading {
-  margin-bottom: 4px;
-}
-
-.hand-heading strong {
-  font-size: 12px;
-}
-
 .belot-hand {
   min-height: 100px;
 }
@@ -500,10 +399,6 @@
   .belot-game {
     padding: 6px;
     gap: 7px;
-  }
-
-  .hand-heading > .hand-hint {
-    display: none;
   }
 
   .hand-hungarian-card .hungarian-card {
@@ -997,11 +892,6 @@
     width: clamp(48px, 13vw, 62px);
     height: clamp(76px, 20vw, 98px);
   }
-  .belot-table-wrapper .belot-table-wrapper .table-player .dealer-badge {
-    width: 17px;
-    height: 17px;
-    font-size: 9px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1253,7 +1143,6 @@
     padding: 6px;
     margin: 12px auto 0;
   }
-
 
   .belot-main-panel > .belot-hand-area {
     left: 0;
