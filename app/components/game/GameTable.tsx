@@ -462,19 +462,13 @@ export default function GameTable({
           />
         </aside>
         <section className="belot-main-panel">
-          {trump && (
-            <div className="belot-trump-corner" title={`Adut: ${SUITS[trump].name}${trumpCallerName ? ` · Pozvao: ${trumpCallerName}` : ""}`}>
-
-              <img
-                src={SUITS[trump].icon}
-                alt={SUITS[trump].name}
-                className="trump-icon"
-              />
-              <strong>{trumpCallerName ?? SUITS[trump].name}</strong>
-            </div>
-          )}
-
           <div className="belot-table-wrapper">
+            {trump && (
+              <div className="belot-trump-indicator" title={`Adut: ${SUITS[trump].name}${trumpCallerName ? ` · Pozvao: ${trumpCallerName}` : ""}`}>
+                <img src={SUITS[trump].icon} alt={`Adut: ${SUITS[trump].name}`} />
+                {trumpCallerName && <strong>{trumpCallerName}</strong>}
+              </div>
+            )}
             <section className="belot-table">
               <div className="table-decoration" />
 
