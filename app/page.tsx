@@ -1325,8 +1325,16 @@ function HomeContent() {
       <main className="belot-home">
         <header className="belot-home-header">
           <Link href="/" className="belot-home-logo">
-            <span className="belot-home-logo-icon">♣</span>
-            <strong>BELOT</strong>
+            <div className="belot-header-logo" aria-hidden="true">
+              <img className="belot-logo-ace ace-heart" src="/cards/hearts/heart-ace.png" alt="" />
+              <img className="belot-logo-ace ace-bell" src="/cards/bell/bell-ace.png" alt="" />
+              <img className="belot-logo-ace ace-acorn" src="/cards/acorn/acorn-ace.png" alt="" />
+              <img className="belot-logo-ace ace-leaf" src="/cards/leaf/leaf-ace.png" alt="" />
+            </div>
+            <div className="belot-header-brand-text">
+              <strong>BELOT</strong>
+              <small>Online kartaška igra</small>
+            </div>
           </Link>
 
           <div className="belot-home-header-actions">
