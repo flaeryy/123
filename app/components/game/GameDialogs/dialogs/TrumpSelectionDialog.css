@@ -223,7 +223,7 @@
 }
 
 /* Četiri znaka aduta uvijek u jednom redu na mobitelu. */
-@media (max-width: 700px) {
+@media (width < 768px) {
   .belot-table .trump-controls.in-table-trump-controls {
     width: min(78%, 280px);
   }
