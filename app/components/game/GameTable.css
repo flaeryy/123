@@ -1291,3 +1291,120 @@
     min-width: 0;
   }
 }
+
+
+/* Mobilni rezultat i chat: jedan postojeći sidebar, otvoren po potrebi. */
+.game-mobile-tools,
+.game-mobile-panel-header,
+.game-mobile-backdrop {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .belot-game .belot-game-sound-bar {
+    justify-content: space-between;
+  }
+  .game-mobile-tools {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .game-mobile-tool {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #50575e;
+    border-radius: 10px;
+    background: #353b41;
+    color: #f0e5c7;
+    cursor: pointer;
+    font-size: 24px;
+  }
+  .game-mobile-tool[aria-expanded="true"] {
+    border-color: #e7c66b;
+    color: #e7c66b;
+  }
+  .game-mobile-tool:focus-visible {
+    outline: 2px solid #e7c66b;
+    outline-offset: 2px;
+  }
+  .game-mobile-unread {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 9px;
+    height: 9px;
+    border: 1px solid #353b41;
+    border-radius: 50%;
+    background: #f2c85b;
+  }
+  .belot-game .belot-sidebar {
+    display: none;
+  }
+  .game-mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, .38);
+  }
+  .belot-game .belot-sidebar.mobile-panel-open {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(88vw, 340px);
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    gap: 12px;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #24292e;
+    border-right: 1px solid #50575e;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, .3);
+  }
+  .game-mobile-panel-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    color: #f0e5c7;
+    font-size: 16px;
+  }
+  .belot-game .mobile-panel-score > .game-chat-panel,
+  .belot-game .mobile-panel-chat > .belot-sidebar-card {
+    display: none;
+  }
+  .belot-game .mobile-panel-score > .belot-sidebar-card {
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .belot-game .mobile-panel-chat > .game-chat-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    box-sizing: border-box;
+  }
+  .belot-game .mobile-panel-chat .game-chat-messages {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .belot-game .mobile-panel-chat .game-chat-input-row input {
+    font-size: 16px;
+  }
+}
