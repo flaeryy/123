@@ -5,6 +5,7 @@ export type Player = {
   userId: number;
   username: string;
   isHost: boolean;
+  isReady: boolean;
   rating: number;
   seat: 1 | 2 | 3 | 4;
 };
@@ -92,6 +93,7 @@ class RoomManager {
           userId,
           username: cleanUsername,
           isHost: true,
+          isReady: false,
           rating,
           seat: 1,
         },
@@ -172,11 +174,13 @@ class RoomManager {
       userId,
       username: cleanUsername,
       isHost: false,
+      isReady: false,
       rating,
       seat: freeSeat,
     };
 
     room.players.push(player);
+    this.resetReady(room);
     this.playerRooms.set(socketId, code);
 
     return room;
@@ -199,6 +203,7 @@ class RoomManager {
     }
 
     room.players = room.players.filter((player) => player.id !== socketId);
+    this.resetReady(room);
 
     if (room.players.length === 0) {
       this.rooms.delete(roomCode);
@@ -240,6 +245,7 @@ class RoomManager {
 
     if (room) {
       room.status = "waiting";
+      this.resetReady(room);
     }
 
     return room;
@@ -309,6 +315,21 @@ class RoomManager {
     return room;
   }
 
+  resetReady(room: Room): void {
+    for (const player of room.players) player.isReady = false;
+  }
+
+  setReady(socketId: string, ready: boolean): Room {
+    const room = this.getPlayerRoom(socketId);
+    if (!room || room.status !== "waiting") {
+      throw new Error("Spremnost možeš mijenjati samo u čekaonici.");
+    }
+    const player = room.players.find(p => p.id === socketId);
+    if (!player) throw new Error("Nisi u sobi.");
+    player.isReady = ready;
+    return room;
+  }
+
   // Pokretanje partije
   startGame(socketId: string): Room {
     const room = this.getPlayerRoom(socketId);
@@ -332,6 +353,9 @@ class RoomManager {
     }
 
     room.players.sort((a, b) => a.seat - b.seat);
+    if (!room.players.every(player => player.isReady)) {
+      throw new Error("Sva četiri igrača moraju biti spremna.");
+    }
     room.status = "playing";
 
     return room;
