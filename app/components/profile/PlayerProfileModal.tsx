@@ -24,19 +24,24 @@ type Props = {
   apiUrl: string;
   onClose: () => void;
   anchor?: DOMRect;
+  canEditUsername?: boolean;
+  onUsernameChanged?: (username: string) => void;
 };
 
-export default function PlayerProfileModal({ userId, username, myUserId, apiUrl, onClose, anchor }: Props) {
+export default function PlayerProfileModal({ userId, username, myUserId, apiUrl, onClose, anchor, canEditUsername, onUsernameChanged }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState("");
 
   useEffect(() => {
     let active = true;
     setProfile(null);
     setError("");
     setEditing(false);
+    setEditingName(false);
     fetch(userId !== undefined ? `${apiUrl}/profiles/${userId}` : `${apiUrl}/profiles/by-name/${encodeURIComponent(username ?? "")}`)
       .then(async (response) => {
         if (!response.ok) throw new Error("Profil nije dostupan.");
@@ -52,6 +57,32 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  async function saveUsername() {
+    const token = sessionStorage.getItem("belot_session");
+    if (!token || saving || !canEditUsername || profile?.id !== myUserId) return;
+    const username = draftName.trim();
+    if (!/^[\p{L}\p{N}_-]{3,30}$/u.test(username)) {
+      setError("Nadimak mora imati 3–30 slova, brojeva, crtica ili podvlaka.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`${apiUrl}/profiles/me/username`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ username }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message ?? "Promjena nadimka nije uspjela.");
+      setProfile(current => current ? { ...current, username: data.username } : current);
+      setEditingName(false);
+      onUsernameChanged?.(data.username);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Promjena nadimka nije uspjela.");
+    } finally { setSaving(false); }
+  }
 
   async function chooseAvatar(avatarId: number) {
     const token = sessionStorage.getItem("belot_session");
@@ -88,16 +119,31 @@ export default function PlayerProfileModal({ userId, username, myUserId, apiUrl,
             <div className="profile-identity">
               <img src={`/avatars/avatar-${String(profile.avatarId).padStart(2, "0")}.png`} alt="Avatar igrača" />
               <div>
-                <h3>{profile.username}</h3>
+                <div className="profile-username-row">
+                  <h3>{profile.username}</h3>
+                  {!anchor && profile.id === myUserId && canEditUsername && !editingName && (
+                    <button className="profile-name-edit" type="button" title="Promijeni nadimak" aria-label="Promijeni nadimak" disabled={saving} onClick={() => { setDraftName(profile.username); setEditing(false); setError(""); setEditingName(true); }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z"/></svg>
+                    </button>
+                  )}
+                </div>
                 <p>★ Rejting {profile.rating} / 10</p>
                 <small>Član od {new Date(profile.createdAt).toLocaleDateString("hr-HR")}</small>
               </div>
               {!anchor && profile.id === myUserId && (
-                <button className="profile-edit" type="button" onClick={() => setEditing(!editing)}>
+                <button className="profile-edit" type="button" disabled={saving} onClick={() => { setEditingName(false); setEditing(!editing); }}>
                   {editing ? "Odustani" : "Promijeni avatar"}
                 </button>
               )}
             </div>
+            {editingName && canEditUsername && profile.id === myUserId && (
+              <form className="profile-name-form" onSubmit={event => { event.preventDefault(); void saveUsername(); }}>
+                <label htmlFor="profile-new-name">Novi nadimak</label>
+                <input id="profile-new-name" value={draftName} onChange={event => setDraftName(event.target.value)} minLength={3} maxLength={30} required disabled={saving} autoFocus />
+                <small>Nadimak možeš promijeniti jednom svakih 30 dana.</small>
+                <div><button type="button" className="profile-edit" disabled={saving} onClick={() => { setEditingName(false); setError(""); }}>Odustani</button><button type="submit" className="profile-name-save" disabled={saving || draftName.trim() === profile.username || draftName.trim().length < 3}>{saving ? "Spremanje..." : "Spremi"}</button></div>
+              </form>
+            )}
             {editing && userId === myUserId && (
               <div className="profile-avatar-grid" aria-label="Odabir avatara">
                 {Array.from({ length: 12 }, (_, index) => index + 1).map((id) => (
