@@ -1266,13 +1266,38 @@ io.on("connection", (socket) => {
           selectedCards,
         );
 
+        // Nakon četvrte najave svi vide bodove još dvije sekunde,
+        // bez otkrivanja karata zvanja ili mogućnosti odigravanja karte.
+        if (updatedState.phase === "playing") {
+          revealRoomCode = room.code;
+          pendingDeclarationReveals.add(room.code);
+          const announcementState: GameState = {
+            ...updatedState,
+            phase: "declarations",
+            declarationTurnPlayerNumber: null,
+            activeDeclarations: [],
+            declarationResult: null,
+            team1DeclaredPoints: gameState.team1DeclaredPoints,
+            team2DeclaredPoints: gameState.team2DeclaredPoints,
+          };
+          activeGames.set(room.code, announcementState);
+          broadcastGameState(announcementState);
+
+          await new Promise<void>(resolve => setTimeout(resolve, 2000));
+          if (activeGames.get(room.code) !== announcementState) {
+            throw new Error("Partija je prekinuta tijekom najave zvanja.");
+          }
+
+          if (updatedState.activeDeclarations.length === 0) {
+            pendingDeclarationReveals.delete(room.code);
+            revealRoomCode = null;
+          }
+        }
+
         activeGames.set(room.code, updatedState);
         broadcastGameState(updatedState);
 
         if (updatedState.activeDeclarations.length > 0) {
-          revealRoomCode = room.code;
-          pendingDeclarationReveals.add(room.code);
-
           await new Promise((resolve) => setTimeout(resolve, 3000));
 
           if (activeGames.get(room.code) !== updatedState) {
