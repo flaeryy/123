@@ -25,6 +25,8 @@ export type Room = {
 
 const ROOM_CHARACTERS = "0123456789";
 
+export const pendingUsernameChanges = new Set<number>();
+
 class RoomManager {
   private rooms = new Map<string, Room>();
   private playerRooms = new Map<string, string>();
@@ -61,6 +63,7 @@ class RoomManager {
     gameType: "prolaz" | "dosta" = "prolaz",
     targetScore: 501 | 701 | 1001 = 1001,
   ): Room {
+    if (pendingUsernameChanges.has(userId)) throw new Error("Pričekaj završetak promjene nadimka.");
     if (this.playerRooms.has(socketId)) {
       throw new Error("Već si u sobi.");
     }
@@ -122,6 +125,7 @@ class RoomManager {
     roomCode: string,
     rating: number,
   ): Room {
+    if (pendingUsernameChanges.has(userId)) throw new Error("Pričekaj završetak promjene nadimka.");
     if (this.playerRooms.has(socketId)) {
       throw new Error("Već si u jednoj sobi.");
     }
