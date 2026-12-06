@@ -453,28 +453,28 @@
 }
 
 .belot-game .belot-sidebar-card {
-  background: #1d2125;
-  color: #f7f5ef;
-  border-color: #62676c;
+  background: var(--game-panel);
+  color: var(--game-text);
+  border-color: var(--game-panel-border);
 }
 .belot-game .result-table,
 .belot-game .result-header,
 .belot-game .round-history-toggle,
 .belot-game .round-history {
   background: #191d21;
-  color: #f7f5ef;
-  border-color: #555b62;
+  color: var(--game-text);
+  border-color: var(--game-score-border);
 }
 .belot-game .result-row {
   background: #343a40;
   color: #fff;
-  border-color: #555b62;
+  border-color: var(--game-score-border);
 }
 .belot-game .result-row.total-row {
-  background: #292e34;
+  background: var(--game-score-total-bg);
 }
 .belot-game .round-history-header,
 .belot-game .round-history-row {
-  background: #292e34;
-  color: #f7f5ef;
+  background: var(--game-score-total-bg);
+  color: var(--game-text);
 }
