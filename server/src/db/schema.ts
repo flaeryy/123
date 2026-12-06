@@ -13,6 +13,7 @@ import {
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: varchar("username", { length: 30 }).notNull().unique(),
+  usernameChangedAt: timestamp("username_changed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   rating: integer("rating").notNull().default(0),
   gamesPlayed: integer("games_played").notNull().default(0),
