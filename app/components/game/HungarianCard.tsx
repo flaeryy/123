@@ -7,6 +7,7 @@ type HungarianCardProps = {
   onClick?: () => void;
   selected?: boolean;
   disabled?: boolean;
+  originalImage?: boolean;
 };
 
 const suitFolders: Record<Card["suit"], string> = {
@@ -32,6 +33,7 @@ export default function HungarianCard({
   onClick,
   selected = false,
   disabled = false,
+  originalImage = false,
 }: HungarianCardProps) {
   const imagePath = `/cards/${suitFolders[card.suit]}/${suitFolders[card.suit] === "hearts" ? "heart" : suitFolders[card.suit]}-${rankFiles[card.rank]}.png`;
 
@@ -48,6 +50,7 @@ export default function HungarianCard({
         alt={`${card.rank} ${card.suit}`}
         width={181}
         height={293}
+        unoptimized={originalImage}
         draggable={false}
         priority
       />
