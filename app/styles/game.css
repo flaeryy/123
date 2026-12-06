@@ -1,41 +1,29 @@
 .belot-game {
   min-height: 100vh;
-  padding: 20px 18px 28px;
   color: #f8f5e9;
   background: linear-gradient(180deg, #0f2a20 0%, #0c221b 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
 }
 
 .belot-layout {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
 }
 
 .belot-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 14px;
   width: 100%;
 }
 
 .belot-sidebar-card {
   background: rgba(217, 216, 210, 0.82);
   border: 1px solid rgba(12, 24, 20, 0.2);
-  border-radius: 10px;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-  padding: 14px 10px 12px;
-  color: #1f2f29;
 }
 
 .belot-sidebar-title {
-  font-size: 2.1rem;
   font-weight: 900;
   letter-spacing: 1px;
-  margin-bottom: 14px;
   color: #0f1e1a;
   line-height: 1;
 }
@@ -105,18 +93,13 @@
 .belot-main-panel {
   display: flex;
   flex-direction: column;
-  gap: 18px;
 }
-
 
 .belot-score {
   display: flex;
   align-items: center;
-  gap: 24px;
   background: rgba(19, 42, 33, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  padding: 12px 22px;
   color: #f3e9c7;
 }
 
@@ -128,21 +111,17 @@
 }
 
 .belot-score span {
-  font-size: 11px;
   color: #b6c7b8;
 }
 
 .belot-score strong {
-  font-size: 23px;
   color: #f2d58a;
 }
 
 .score-divider {
   width: 1px;
-  height: 35px;
   background: #597260;
 }
-
 
 .red-suit,
 .red-card {
@@ -154,17 +133,12 @@
   color: #171717;
 }
 
-
 .belot-card {
-  position: relative;
-  flex: 0 0 auto;
   width: 76px;
   height: 112px;
   border: 1px solid #d9d6cd;
-  border-radius: 9px;
   background: linear-gradient(145deg, #fff 0%, #f4f0e7 100%);
   box-shadow: 0 5px 12px #0005;
-  cursor: pointer;
   transition:
     transform 150ms ease,
     box-shadow 150ms ease;
@@ -174,10 +148,6 @@
 .belot-card:hover:not(:disabled) {
   transform: translateY(-13px);
   box-shadow: 0 12px 20px #0007;
-}
-
-.belot-card:disabled {
-  cursor: default;
 }
 
 .card-corner {
@@ -230,18 +200,10 @@
   font-size: 12px;
 }
 
-.disabled-card {
-  opacity: 0.75;
-}
-
 .belot-hand-area {
   width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 18px;
   background: #1a382b;
   border: 1px solid #496750;
-  border-radius: 16px;
 }
 
 .hand-heading {
@@ -249,7 +211,6 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-bottom: 16px;
 }
 
 .hand-heading div {
@@ -271,35 +232,18 @@
   text-align: right;
 }
 
-.belot-hand {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-height: 120px;
-}
-
 @media (max-width: 900px) {
   .belot-layout {
     grid-template-columns: 1fr;
   }
 
-  .belot-sidebar {
-    order: 2;
   }
-
-  .belot-main-panel {
-    order: 1;
-  }
-}
 
 @media (max-width: 650px) {
   .belot-game {
     padding: 12px;
     gap: 15px;
   }
-
 
   .belot-card {
     width: 58px;
@@ -325,10 +269,6 @@
 }
 
 .trump-controls {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
   background: rgba(20, 45, 34, 0.9);
@@ -517,7 +457,6 @@
   justify-content: center;
   overflow: hidden;
   border: 1px solid #d7d1c5;
-  border-radius: 9px;
   background: #fffdf7;
   box-shadow: 0 3px 7px rgba(0, 0, 0, 0.25);
   cursor: pointer;
@@ -663,12 +602,7 @@
 .belot-game {
   display: flex;
   width: 100%;
-  height: 100dvh;
-  min-height: 100dvh;
   flex-direction: column;
-  gap: 8px;
-  overflow: hidden;
-  padding: 10px;
   background: radial-gradient(
     ellipse at center,
     #079b69 0%,
@@ -679,30 +613,19 @@
 
 /* Zaglavlje igre */
 
-
 /* Stol zauzima sav raspoloživ prostor */
-
 
 /* Karte igrača pri dnu */
 .belot-hand-area {
   flex: 0 0 auto;
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 8px 10px;
   border: 2px solid #e8e5d8;
-  border-radius: 12px;
   background: #164c39;
 }
 
 .belot-hand {
   flex-wrap: nowrap;
-  justify-content: center;
-  gap: 5px;
-  min-height: 105px;
-  overflow-x: auto;
   overflow-y: visible;
-  padding: 8px 4px 12px;
 }
 
 /* Karte prilagođene veličini ekrana */
@@ -714,7 +637,6 @@
   background: #fffdf5;
   box-shadow: 0 3px 8px #0006;
 }
-
 
 /* Kontrole aduta */
 .trump-controls {
@@ -732,54 +654,34 @@
     gap: 5px;
   }
 
-
-  .belot-hand-area {
-    padding: 5px;
-  }
-
-  .belot-hand {
-    justify-content: flex-start;
-    gap: 3px;
-  }
-
   .belot-card {
     width: clamp(43px, 12vw, 62px);
     height: clamp(65px, 18vw, 92px);
   }
-
 
 }
 
 /* Mađarske karte */
 
 .hungarian-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  flex: 0 0 auto;
-  width: 88px;
-  height: 132px;
-  padding: 9px 6px;
   border: 2px solid #e8dfc9;
-  border-radius: 9px;
   background: linear-gradient(145deg, #fffef8, #e9e1ce);
   color: #222;
   box-shadow: 0 5px 12px #0005;
-  cursor: pointer;
   transition:
     transform 160ms ease,
     box-shadow 160ms ease;
 }
 
 .hungarian-card:hover:not(:disabled) {
-  transform: translateY(-12px);
   box-shadow: 0 10px 18px #0006;
 }
 
 .hungarian-card.selected {
-  transform: translateY(-20px);
   border-color: #f2c14e;
   box-shadow:
     0 0 0 2px #f2c14e,
@@ -787,7 +689,6 @@
 }
 
 .hungarian-card:disabled {
-  cursor: default;
   opacity: 0.65;
 }
 
@@ -836,8 +737,6 @@
 
 @media (max-width: 700px) {
   .hungarian-card {
-    width: 62px;
-    height: 98px;
     padding: 6px 4px;
   }
 
@@ -898,24 +797,14 @@
 
 /* Originalne mađarice na stolu */
 
-
-.hand-hungarian-card .hungarian-card {
-  width: 88px;
-  height: 142px;
-}
-
-
 .hand-hungarian-card {
   flex: 0 0 auto;
 }
 
 .belot-hand {
   display: flex;
-  justify-content: center;
   align-items: flex-end;
-  gap: 8px;
   overflow-x: auto;
-  padding: 25px 12px 12px;
 }
 
 @media (max-width: 700px) {
@@ -924,11 +813,7 @@
     height: 86px;
   }
 
-
-  .belot-hand {
-    gap: 3px;
   }
-}
 
 /* Okrugli stol za prikaz štiha i zvanja aduta */
 .belot-game {
@@ -960,7 +845,6 @@
 
 .belot-sidebar-card {
   flex: 0 0 auto;
-  padding: 13px;
 }
 
 .belot-sidebar-title {
@@ -973,7 +857,6 @@
   min-height: 0;
   gap: 9px;
 }
-
 
 .belot-score {
   gap: 14px;
@@ -993,9 +876,7 @@
   height: 27px;
 }
 
-
 .player-info strong,
-
 
 .belot-hand-area {
   max-width: none;
@@ -1014,14 +895,12 @@
 
 .belot-hand {
   min-height: 100px;
-  padding: 3px 4px 8px;
 }
 
 .hand-hungarian-card .hungarian-card {
   width: clamp(56px, 6vw, 82px);
   height: clamp(90px, 10vw, 128px);
 }
-
 
 .belot-sidebar .result-header,
 .belot-sidebar .result-row {
@@ -1060,7 +939,6 @@
     min-height: 300px;
   }
 
-
 }
 
 @media (max-width: 560px) {
@@ -1068,7 +946,6 @@
     padding: 6px;
     gap: 7px;
   }
-
 
   .belot-score {
     gap: 7px;
@@ -1082,7 +959,6 @@
   .belot-score strong {
     font-size: 14px;
   }
-
 
   .hand-heading > .hand-hint {
     display: none;
@@ -1121,7 +997,6 @@
 
 /* Adut u gornjem lijevom kutu stola */
 
-
 /* Prilagodba mobitelima */
 @media (max-width: 700px) {
   .belot-hand-area {
@@ -1140,38 +1015,16 @@
     height: clamp(76px, 20vw, 98px);
   }
 
-
 }
 
 /* Malo veće odigrane karte na stolu */
 
-
 /* Prilagodba za mobitele */
-@media (max-width: 700px) {
-
-}
-
-
-@media (max-width: 560px) {
-
-
-}
-
-
-@media (max-width: 560px) {
-
-
-}
 
 /* REZULTAT - sidebar */
 .belot-sidebar-card {
-  width: 100%;
-  overflow: hidden;
-  padding: 0;
   border: 2px solid rgba(220, 235, 224, 0.85);
-  border-radius: 18px;
   background: rgba(76, 99, 83, 0.94);
-  color: #f3f5ef;
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.25),
     inset 0 0 8px rgba(255, 255, 255, 0.08);
