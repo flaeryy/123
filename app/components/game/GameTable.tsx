@@ -573,6 +573,14 @@ export default function GameTable({
               selectedDeclarationCards={selectedDeclarationCards}
               onSubmitDeclarations={onSubmitDeclarations}
             />
+              {phase === "declarations" && declarationAnnouncements.map(announcement => {
+                const position = positions[(announcement.playerNumber - 1 - viewerSeat + 4) % 4];
+                return (
+                  <div key={announcement.playerNumber} className={`player-declaration-announcement declaration-announcement-${position}`} role="status">
+                    {announcement.points.length ? announcement.points.join(" + ") : "Nema zvanja"}
+                  </div>
+                );
+              })}
             </section>
             {activeDeclarations
               .filter((declaration) => declaration.playerNumber === viewerSeat + 1)
@@ -599,7 +607,6 @@ export default function GameTable({
             {sortedPlayers.map((player, index) => {
               const position = positions[index];
               const isCurrent = player.id === currentPlayerId;
-              const announcement = phase === "declarations" ? declarationAnnouncements.find(item => item.playerNumber === player.seat + 1) : undefined;
 
               return (
                 <div
@@ -623,11 +630,6 @@ export default function GameTable({
                       }}
                     />
                   </div>
-                  {announcement && (
-                    <div className="player-declaration-announcement" role="status">
-                      {announcement.points.length ? announcement.points.join(" + ") : "Nema zvanja"}
-                    </div>
-                  )}
                   <SharedIpWarning visible={player.sameIpWarning} />
                   {player.isDealer && position !== "bottom" && (
                     <div className="dealer-deck" role="img" aria-label="Djelitelj karata" title="Djelitelj">
