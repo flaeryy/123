@@ -67,6 +67,8 @@ function HomeContent() {
   const [isPublic, setIsPublic] = useState(true);
   const [minRating, setMinRating] = useState("0");
   const [gameStarted, setGameStarted] = useState(false);
+  const [initialRoomUserId, setInitialRoomUserId] = useState<number | null>(null);
+  const initialRoomReady = !!user && initialRoomUserId === user.id;
   const [turnTimeout, setTurnTimeout] = useState<{
     message: string;
     own: boolean;
@@ -218,6 +220,7 @@ function HomeContent() {
       !roomCodeFromRoute ||
       !user ||
       !socketConnected ||
+      !initialRoomReady ||
       !socket ||
       currentRoom ||
       autoJoinRoomCodeRef.current === roomCodeFromRoute
@@ -243,7 +246,7 @@ function HomeContent() {
         setError("");
       },
     );
-  }, [pathname, user, socketConnected, currentRoom, router]);
+  }, [pathname, user, socketConnected, initialRoomReady, currentRoom, router]);
 
   useSocketEvents({
     user,
@@ -265,7 +268,12 @@ function HomeContent() {
     setRoomInvite,
     setPendingInviteIds,
     setPendingBelaCard,
+    setInitialRoomUserId,
   });
+
+  useEffect(() => {
+    if (!user) setInitialRoomUserId(null);
+  }, [user]);
 
   useShuffleSound(gameStarted, gameState);
 
@@ -307,7 +315,7 @@ function HomeContent() {
     );
   }
 
-  if (!authReady) {
+  if (!authReady || (user && !initialRoomReady)) {
     return null;
   }
   if (pathname === "/" || (pathname === "/login" && !user)) {
@@ -344,6 +352,9 @@ function HomeContent() {
       />,
     );
   }
+
+  // Playing room update can arrive just before the private game view.
+  if (user && currentRoom?.status === "playing" && !gameStarted) return null;
 
   if (user && currentRoom && !gameStarted) {
     return withProfile(

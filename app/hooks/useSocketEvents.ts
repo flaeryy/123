@@ -7,6 +7,7 @@ import type { BelotCard } from "../components/game/GameTable";
 
 type Options = {
   user: User | null;
+  setInitialRoomUserId: (value: number | null) => void;
   socketRef: RefObject<Socket | null>;
   router: ReturnType<typeof useRouter>;
   registerChatListeners: (socket: Socket) => () => void;
@@ -29,6 +30,7 @@ type Options = {
 
 export function useSocketEvents({
   user,
+  setInitialRoomUserId,
   socketRef,
   router,
   registerChatListeners,
@@ -61,6 +63,21 @@ export function useSocketEvents({
     // Uspješno povezivanje.
     function handleConnect() {
       setError("");
+      const connectedId = socket!.id;
+      socket!.emit("get_initial_room_state", (response: {
+        room: Room | null;
+        gameState: ClientGameState | null;
+      }) => {
+        if (!socket!.connected || socket!.id !== connectedId) return;
+        setCurrentRoom(response.room);
+        if (response.gameState) {
+          handleGameState(response.gameState);
+        } else {
+          setGameState(null);
+          setGameStarted(false);
+        }
+        setInitialRoomUserId(user!.id);
+      });
 
       socket!.emit(
         "get_available_players",

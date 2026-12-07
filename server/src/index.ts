@@ -511,6 +511,18 @@ io.on("connection", (socket) => {
 
   const userId = authenticatedUser.userId;
   const restorePromise = restoreActiveGame(socket, userId).catch(error => console.error("Ponovno povezivanje nije uspjelo:", error));
+  // Klijent smije prikazati lobby tek nakon dovršene provjere aktivne partije.
+  socket.on("get_initial_room_state", async (callback) => {
+    await restorePromise;
+    if (!socket.connected || typeof callback !== "function") return;
+    const room = roomManager.getPlayerRoom(socket.id);
+    const state = room && activeGames.get(room.code);
+    callback({
+      room: room ? roomWithIpWarnings(room) : null,
+      gameState: state ? getPlayerGameView(state, socket.id) : null,
+    });
+  });
+
 
 
   // Ponovna provjera sesije prije obrade svakog događaja
