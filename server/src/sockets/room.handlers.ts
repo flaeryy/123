@@ -68,9 +68,9 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
         }
         if (
           data.targetScore !== undefined &&
-          ![501, 701, 1001].includes(data.targetScore as number)
+          ![201, 501, 701, 1001].includes(data.targetScore as number)
         ) {
-          throw new Error("Igra se do 501, 701 ili 1001 bod.");
+          throw new Error("Igra se do 201, 501, 701 ili 1001 bod.");
         }
 
         // Identitet i nadimak dolaze isključivo iz prijavljene sesije.
@@ -103,7 +103,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
           user.rating,
           (data.turnDuration as 15 | 30 | 45 | undefined) ?? 30,
           (data.gameType as "prolaz" | "dosta" | undefined) ?? "prolaz",
-          (data.targetScore as 501 | 701 | 1001 | undefined) ?? 1001,
+          (data.targetScore as 201 | 501 | 701 | 1001 | undefined) ?? 1001,
         );
 
         room = createdRoom;
@@ -176,7 +176,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
           !Number.isInteger(data.minRating) || data.minRating < 0 || data.minRating > 10 ||
           (data.turnDuration !== 15 && data.turnDuration !== 30 && data.turnDuration !== 45) ||
           (data.gameType !== "prolaz" && data.gameType !== "dosta") ||
-          (data.targetScore !== 501 && data.targetScore !== 701 && data.targetScore !== 1001)) {
+          (data.targetScore !== 201 && data.targetScore !== 501 && data.targetScore !== 701 && data.targetScore !== 1001)) {
         throw new Error("Neispravne postavke partije.");
       }
       const settings = { isPublic: data.isPublic, minRating: data.minRating, turnDuration: data.turnDuration, gameType: data.gameType, targetScore: data.targetScore };

@@ -20,7 +20,7 @@ export type Room = {
   minRating: number;
   turnDuration: 15 | 30 | 45;
   gameType: "prolaz" | "dosta";
-  targetScore: 501 | 701 | 1001;
+  targetScore: 201 | 501 | 701 | 1001;
 };
 
 const ROOM_CHARACTERS = "0123456789";
@@ -61,7 +61,7 @@ class RoomManager {
     rating = 0,
     turnDuration: 15 | 30 | 45 = 30,
     gameType: "prolaz" | "dosta" = "prolaz",
-    targetScore: 501 | 701 | 1001 = 1001,
+    targetScore: 201 | 501 | 701 | 1001 = 1001,
   ): Room {
     if (pendingUsernameChanges.has(userId)) throw new Error("Pričekaj završetak promjene nadimka.");
     if (this.playerRooms.has(socketId)) {

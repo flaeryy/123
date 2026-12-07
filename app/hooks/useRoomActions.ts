@@ -27,7 +27,7 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
   function createRoom(settings: {
     turnDuration: 15 | 30 | 45;
     gameType: "prolaz" | "dosta";
-    targetScore: 501 | 701 | 1001;
+    targetScore: 201 | 501 | 701 | 1001;
   }) {
     const socket = socketRef.current;
 

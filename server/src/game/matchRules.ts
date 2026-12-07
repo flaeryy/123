@@ -1,7 +1,7 @@
 // Pravila zavrsetka meca. Ovdje nema Socket.IO logike ni rada s bazom.
 export type MatchSettings = {
   gameType: "dosta" | "prolaz";
-  targetScore: 501 | 701 | 1001;
+  targetScore: 201 | 501 | 701 | 1001;
   turnDuration: 15 | 30 | 45;
 };
 

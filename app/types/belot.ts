@@ -121,7 +121,7 @@ export type Room = {
   minRating: number;
   turnDuration: 15 | 30 | 45;
   gameType: "prolaz" | "dosta";
-  targetScore: 501 | 701 | 1001;
+  targetScore: 201 | 501 | 701 | 1001;
 };
 
 export type RoomResponse = {
