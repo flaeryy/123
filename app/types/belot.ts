@@ -59,6 +59,7 @@ export type ClientGameState = {
     team2: number;
   }[];
   matchWinnerTeam: 1 | 2 | null;
+  belotDeclaration?: { playerNumber: 1 | 2 | 3 | 4; suit: BelotSuit };
   team1DeclaredPoints: number;
   team2DeclaredPoints: number;
   team1Bela: number;

@@ -64,6 +64,7 @@ export type GameState = {
   team2MatchScore: number;
   roundHistory: RoundResult[];
   matchWinnerTeam: TeamNumber | null;
+  belotDeclaration?: { playerNumber: 1 | 2 | 3 | 4; suit: Suit };
   declarationHands: Card[][];
   phase: GamePhase;
   remainingCards: Card[];
@@ -318,6 +319,26 @@ export function submitDeclarations(
     )
   ) {
     throw new Error("Odabrane karte nisu u tvojoj ruci.");
+  }
+
+  // BELOT: svih osam različitih karata jedne boje, potvrđenih u ruci.
+  if (
+    player.hand.length === 8 &&
+    selectedCards.length === 8 &&
+    selectedCards.every(card => card.suit === selectedCards[0].suit) &&
+    declarationRankOrder.every(rank => selectedCards.some(card => card.rank === rank))
+  ) {
+    return {
+      ...state,
+      phase: "finished",
+      matchWinnerTeam: player.team,
+      belotDeclaration: { playerNumber, suit: selectedCards[0].suit },
+      declarationTurnPlayerNumber: null,
+      completedDeclarationPlayers: [...state.completedDeclarationPlayers, playerNumber],
+      pendingDeclarations: [],
+      activeDeclarations: [],
+      finalScore: null,
+    };
   }
 
   let newSequences: SequenceDeclaration[] = [];

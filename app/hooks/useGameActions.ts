@@ -158,12 +158,15 @@ export function useGameActions({ socketRef, gameState, turnTimeout, pendingBelaC
         success: boolean;
         accepted?: boolean;
         complete?: boolean;
+        belot?: boolean;
         message?: string;
       }) => {
         if (!response.success) {
           setError(response.message ?? "Zvanje nije prihvaćeno.");
           return;
         }
+
+        if (response.belot) return;
 
         setMessage(
           response.complete

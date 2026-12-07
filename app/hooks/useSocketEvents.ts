@@ -146,6 +146,8 @@ export function useSocketEvents({
       winnerTeam: 1 | 2;
       team1Score: number;
       team2Score: number;
+      belot?: boolean;
+      belotPlayerName?: string;
     }) {
       setGameStarted(false);
       setGameState(null);
@@ -154,7 +156,9 @@ export function useSocketEvents({
       clearChat();
       setError("");
       setMessage(
-        `Pobjednik je ekipa ${data.winnerTeam === 1 ? "1 (igraci 1 i 3)" : "2 (igraci 2 i 4)"}! Rezultat: ${data.team1Score} : ${data.team2Score}.`,
+        data.belot
+          ? `BELOT! ${data.belotPlayerName ?? "Igrač"} je pozvao belot. Pobjednik je ekipa ${data.winnerTeam}.`
+          : `Pobjednik je ekipa ${data.winnerTeam === 1 ? "1 (igraci 1 i 3)" : "2 (igraci 2 i 4)"}! Rezultat: ${data.team1Score} : ${data.team2Score}.`,
       );
       router.replace("/lobby");
     }

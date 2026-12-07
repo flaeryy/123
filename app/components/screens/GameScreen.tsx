@@ -174,6 +174,7 @@ export default function GameScreen({
           team2MatchScore={gameState.team2MatchScore}
           roundHistory={gameState.roundHistory}
           matchWinnerTeam={gameState.matchWinnerTeam}
+          belotDeclaration={gameState.belotDeclaration}
           finalScore={gameState.finalScore}
           team1DeclarationPoints={gameState.team1DeclaredPoints}
           team2DeclarationPoints={gameState.team2DeclaredPoints}

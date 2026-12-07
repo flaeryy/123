@@ -93,6 +93,7 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
     "submit_declarations",
     async (data: { cards?: unknown }, callback) => {
       let revealRoomCode: string | null = null;
+      let belotRoomCode: string | null = null;
 
       try {
         const room = roomManager.getPlayerRoom(socket.id);
@@ -143,6 +144,58 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
           player.playerNumber,
           selectedCards,
         );
+
+        // BELOT završava cijeli meč, bez čekanja ostalih zvanja ili štihova.
+        if (updatedState.phase === "finished" && updatedState.belotDeclaration) {
+          if (updatedState.matchWinnerTeam === null || updatedState.callingTeam === null) {
+            throw new Error("Nedostaju podaci za završetak BELOT-a.");
+          }
+          if (pendingRoomOperations.has(room.code)) {
+            throw new Error("Pričekaj završetak prethodne operacije.");
+          }
+          belotRoomCode = room.code;
+          revealRoomCode = room.code;
+          pendingRoomOperations.add(room.code);
+          pendingDeclarationReveals.add(room.code);
+          stopTurnTimer(room.code);
+
+          // Rezultat i statistika spremaju se atomarno prije objave pobjede.
+          await finishMatchWithStats({
+            roomCode: room.code,
+            winnerTeam: updatedState.matchWinnerTeam,
+            team1Score: updatedState.team1MatchScore,
+            team2Score: updatedState.team2MatchScore,
+            callingTeam: updatedState.callingTeam,
+            contractMade: null,
+            declarationPoints: 0,
+            team1Bela: 0,
+            team2Bela: 0,
+            finishReason: "belot",
+          });
+
+          activeGames.set(room.code, updatedState);
+          broadcastGameState(updatedState);
+          callback?.({ success: true, accepted: true, complete: true, belot: true });
+
+          await new Promise<void>(resolve => setTimeout(resolve, 5000));
+          io.to(room.code).emit("match_finished", {
+            winnerTeam: updatedState.matchWinnerTeam,
+            team1Score: updatedState.team1MatchScore,
+            team2Score: updatedState.team2MatchScore,
+            belot: true,
+            belotPlayerName: player.username,
+          });
+          activeGames.delete(room.code);
+          const closedRoom = roomManager.closeRoom(room.code);
+          if (closedRoom) {
+            for (const member of closedRoom.players) {
+              io.sockets.sockets.get(member.id)?.leave(room.code);
+            }
+          }
+          io.emit("public_rooms_updated", roomManager.listPublicRooms());
+          broadcastAvailablePlayers();
+          return;
+        }
 
         // Nakon četvrte najave svi vide bodove još dvije sekunde,
         // bez otkrivanja karata zvanja ili mogućnosti odigravanja karte.
@@ -206,6 +259,9 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
       } finally {
         if (revealRoomCode) {
           pendingDeclarationReveals.delete(revealRoomCode);
+        }
+        if (belotRoomCode) {
+          pendingRoomOperations.delete(belotRoomCode);
         }
       }
     },

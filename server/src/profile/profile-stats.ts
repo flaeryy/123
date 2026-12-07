@@ -5,6 +5,7 @@ import { gamePlayers, games, users } from "../db/schema.js";
 type FinishedMatch = {
   roomCode: string;
   winnerTeam: 1 | 2;
+  finishReason?: "completed" | "belot";
   team1Score: number;
   team2Score: number;
   callingTeam: number;
@@ -25,7 +26,7 @@ export async function finishMatchWithStats(result: FinishedMatch): Promise<void>
         status: "finished",
         finishedAt: new Date(),
         winnerTeam: result.winnerTeam,
-        finishReason: "completed",
+        finishReason: result.finishReason ?? "completed",
         team1Score: result.team1Score,
         team2Score: result.team2Score,
         callingTeam: result.callingTeam,

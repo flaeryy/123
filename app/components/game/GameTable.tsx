@@ -45,6 +45,7 @@ type GameTableProps = {
   }[];
   roundNumber?: number;
   matchWinnerTeam?: 1 | 2 | null;
+  belotDeclaration?: { playerNumber: 1 | 2 | 3 | 4; suit: BelotSuit };
   team1DeclarationPoints?: number;
   team2DeclarationPoints?: number;
   activeDeclarations?: {
@@ -220,6 +221,7 @@ export default function GameTable({
   roundHistory = [],
   roundNumber = 1,
   matchWinnerTeam = null,
+  belotDeclaration,
   team1DeclarationPoints = 0,
   team2DeclarationPoints = 0,
   activeDeclarations = [],
@@ -547,11 +549,16 @@ export default function GameTable({
 
             {phase === "finished" && matchWinnerTeam != null && (
               <div className="declaration-reveal" role="status" style={{ minHeight: 100, zIndex: 13, textAlign: "center" }}>
-                <strong style={{ color: "#e7c66b", fontSize: 14, letterSpacing: "0.12em" }}>KRAJ PARTIJE</strong>
+                <strong style={{ color: "#e7c66b", fontSize: belotDeclaration ? 28 : 14, letterSpacing: "0.12em" }}>{belotDeclaration ? "BELOT!" : "KRAJ PARTIJE"}</strong>
+                {belotDeclaration && (
+                  <span style={{ color: "#f8f5e9", fontWeight: 600 }}>
+                    {playerByNumber(belotDeclaration.playerNumber)?.username} ima svih 8 karata iste boje ({SUITS[belotDeclaration.suit].name}).
+                  </span>
+                )}
                 <span style={{ color: "#f8f5e9", fontSize: 18, fontWeight: 700 }}>
                   {players.filter(player => player.seat % 2 === (matchWinnerTeam === 1 ? 0 : 1)).map(player => player.username).join(" i ")} su pobijedili!
                 </span>
-                <span style={{ color: "#e7c66b" }}>{team1MatchScore} : {team2MatchScore}</span>
+                <span style={{ color: "#e7c66b" }}>{belotDeclaration ? "Automatska pobjeda" : `${team1MatchScore} : ${team2MatchScore}`}</span>
               </div>
             )}
 

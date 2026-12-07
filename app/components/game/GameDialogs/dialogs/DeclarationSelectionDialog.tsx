@@ -36,7 +36,7 @@ export function DeclarationSelectionDialog({
               disabled={selectedCards.length === 0}
               onClick={() => onSubmitDeclarations?.(selectedCards)}
             >
-              Pozovi
+              {selectedCards.length === 8 && selectedCards.every(card => card.suit === selectedCards[0].suit) ? "Pozovi BELOT" : "Pozovi"}
             </button>
             <button
               type="button"
