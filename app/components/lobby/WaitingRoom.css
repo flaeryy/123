@@ -649,13 +649,13 @@
 /* Spremnost igrača */
 .waiting-room-screen .waiting-player-info .waiting-ready-status {
   display: inline-flex; align-items: center; gap: 4px; font-size: 12px;
-  font-weight: 600; color: #64748b;
+  font-weight: 600; color: #b91c1c;
 }
 .waiting-room-screen .waiting-player-info .waiting-ready-status.is-ready { color: #16834c; }
 .waiting-room-screen .waiting-room-start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .waiting-room-screen .waiting-ready-button {
-  border: 1px solid #16834c; border-radius: 10px; padding: 11px 18px;
-  background: #eaf6ee; color: #17653c; font-weight: 700; cursor: pointer;
+  border: 1px solid #dc2626; border-radius: 10px; padding: 11px 18px;
+  background: #fef2f2; color: #b91c1c; font-weight: 700; cursor: pointer;
 }
-.waiting-room-screen .waiting-ready-button.is-ready { background: #16834c; color: white; }
+.waiting-room-screen .waiting-ready-button.is-ready { border-color: #16834c; background: #16834c; color: white; }
 .waiting-room-screen .waiting-ready-button:disabled { opacity: .55; cursor: not-allowed; }
