@@ -41,6 +41,24 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
     }
   }
 
+  // Završeni meč ostaje u povijesti, a igrači i socket članstvo u istoj sobi.
+  function returnFinishedMatchToRoom(room: Room, state: GameState, belotPlayerName?: string) {
+    if (state.matchWinnerTeam === null || activeGames.get(room.code) !== state) return;
+    stopTurnTimer(room.code);
+    activeGames.delete(room.code);
+    const waitingRoom = roomManager.returnToLobby(room.code);
+    if (!waitingRoom) return;
+    io.to(room.code).emit("match_finished", {
+      winnerTeam: state.matchWinnerTeam,
+      team1Score: state.team1MatchScore,
+      team2Score: state.team2MatchScore,
+      room: roomWithIpWarnings(waitingRoom),
+      ...(belotPlayerName ? { belot: true, belotPlayerName } : {}),
+    });
+    io.emit("public_rooms_updated", roomManager.listPublicRooms());
+    broadcastAvailablePlayers();
+  }
+
   // BIRANJE ADUTA
   socket.on("choose_trump", (data: { trumpSuit: Suit }, callback) => {
     try {
@@ -171,6 +189,7 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
             team1Bela: 0,
             team2Bela: 0,
             finishReason: "belot",
+            rematchRoom: { isPublic: room.isPublic, minRating: room.minRating },
           });
 
           activeGames.set(room.code, updatedState);
@@ -178,22 +197,7 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
           callback?.({ success: true, accepted: true, complete: true, belot: true });
 
           await new Promise<void>(resolve => setTimeout(resolve, 5000));
-          io.to(room.code).emit("match_finished", {
-            winnerTeam: updatedState.matchWinnerTeam,
-            team1Score: updatedState.team1MatchScore,
-            team2Score: updatedState.team2MatchScore,
-            belot: true,
-            belotPlayerName: player.username,
-          });
-          activeGames.delete(room.code);
-          const closedRoom = roomManager.closeRoom(room.code);
-          if (closedRoom) {
-            for (const member of closedRoom.players) {
-              io.sockets.sockets.get(member.id)?.leave(room.code);
-            }
-          }
-          io.emit("public_rooms_updated", roomManager.listPublicRooms());
-          broadcastAvailablePlayers();
+          returnFinishedMatchToRoom(room, updatedState, player.username);
           return;
         }
 
@@ -334,6 +338,9 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
         throw new Error("Partija nije pronađena.");
       }
 
+      if (gameState.phase === "finished" || pendingRoomOperations.has(room.code) || pendingDeclarationReveals.has(room.code) || pendingTrickResolutions.has(room.code)) {
+        throw new Error("Partija trenutno nije dostupna za testno dijeljenje.");
+      }
       const nextState = createNextDeal({
         ...gameState,
         phase: "round_finished",
@@ -403,6 +410,7 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
       let lockedRoomCode: string | null = null;
       let previousGameState: GameState | null = null;
       let visibleTrickState: GameState | null = null;
+      let finishingRoomCode: string | null = null;
 
       try {
         const room = roomManager.getPlayerRoom(socket.id);
@@ -528,7 +536,12 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
               throw new Error("Zavrseni mec nema pobjednika.");
             }
 
-            // Jedna transakcija sprema rezultat i azurira statistiku sva cetiri igraca.
+            if (pendingRoomOperations.has(room.code)) {
+              throw new Error("Soba je u postupku zatvaranja.");
+            }
+            pendingRoomOperations.add(room.code);
+            finishingRoomCode = room.code;
+            // Jedna transakcija sprema rezultat, statistiku i priprema revanš.
             await finishMatchWithStats({
               roomCode: room.code,
               winnerTeam: updatedState.matchWinnerTeam,
@@ -544,6 +557,7 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
                 updatedState.finalScore?.team1Bela ?? updatedState.team1Bela,
               team2Bela:
                 updatedState.finalScore?.team2Bela ?? updatedState.team2Bela,
+              rematchRoom: { isPublic: room.isPublic, minRating: room.minRating },
             });
           } else {
             const [savedGame] = await db
@@ -599,27 +613,9 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
           updatedState.phase === "finished" &&
           updatedState.matchWinnerTeam !== null
         ) {
-          // Mec je gotov: svim igracima saljemo pobjednika i vracamo ih u lobby.
-          const winner = updatedState.matchWinnerTeam;
-          stopTurnTimer(room.code);
-          pendingRoomOperations.add(room.code);
+          // Kratko prikaži pobjednika, zatim vrati sve u postojeću čekaonicu.
           await new Promise<void>(resolve => setTimeout(resolve, 3000));
-          pendingRoomOperations.delete(room.code);
-          io.to(room.code).emit("match_finished", {
-            winnerTeam: winner,
-            team1Score: updatedState.team1MatchScore,
-            team2Score: updatedState.team2MatchScore,
-          });
-          stopTurnTimer(room.code);
-          activeGames.delete(room.code);
-          const closedRoom = roomManager.closeRoom(room.code);
-          if (closedRoom) {
-            for (const member of closedRoom.players) {
-              io.sockets.sockets.get(member.id)?.leave(room.code);
-            }
-          }
-          io.emit("public_rooms_updated", roomManager.listPublicRooms());
-          broadcastAvailablePlayers();
+          returnFinishedMatchToRoom(room, updatedState);
         }
 
         if (updatedState.phase === "round_finished") {
@@ -655,6 +651,7 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
           message: error instanceof Error ? error.message : "Greška.",
         });
       } finally {
+        if (finishingRoomCode) pendingRoomOperations.delete(finishingRoomCode);
         if (lockedRoomCode) {
           pendingTrickResolutions.delete(lockedRoomCode);
           const current = activeGames.get(lockedRoomCode);

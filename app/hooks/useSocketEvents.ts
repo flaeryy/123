@@ -148,19 +148,22 @@ export function useSocketEvents({
       team2Score: number;
       belot?: boolean;
       belotPlayerName?: string;
+      room?: Room;
     }) {
       setGameStarted(false);
       setGameState(null);
-      setCurrentRoom(null);
+      setCurrentRoom(data.room ?? null);
       setTrickCollectWinner(null);
-      clearChat();
+      setPendingBelaCard(null);
+      setTurnTimeout(null);
+      if (!data.room) clearChat();
       setError("");
       setMessage(
         data.belot
           ? `BELOT! ${data.belotPlayerName ?? "Igrač"} je pozvao belot. Pobjednik je ekipa ${data.winnerTeam}.`
           : `Pobjednik je ekipa ${data.winnerTeam === 1 ? "1 (igraci 1 i 3)" : "2 (igraci 2 i 4)"}! Rezultat: ${data.team1Score} : ${data.team2Score}.`,
       );
-      router.replace("/lobby");
+      router.replace(data.room ? `/room/${data.room.code}` : "/lobby");
     }
 
     // Partija je prekinuta.

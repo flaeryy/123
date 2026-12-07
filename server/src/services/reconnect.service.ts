@@ -39,21 +39,24 @@ async function restoreActiveGame(socket: Socket, userId: number) {
   const state = activeGames.get(room.code);
   const timer = disconnectedPlayers.get(oldId);
   const player = state?.players.find(p => p.socketId === oldId);
-  if (!socket.connected || !timer || !state || !player || state.phase === "finished") return;
+  // Nakon završnog prikaza meča grace period može voditi u istu čekaonicu.
+  if (!socket.connected || !timer || (state ? !player : room.status !== "waiting")) return;
   if (!roomManager.reconnectPlayer(userId, oldId, socket.id)) return;
   clearTimeout(timer);
   disconnectedPlayers.delete(oldId);
   socketUsers.delete(oldId);
   socketUsers.set(socket.id, userId);
   // Zadržavamo isti objekt stanja zbog postojećih odgođenih prijelaza rundi.
-  player.socketId = socket.id;
+  if (player) player.socketId = socket.id;
   await socket.join(room.code);
   if (!socket.connected) return;
   const current = activeGames.get(room.code);
-  if (!current || !roomManager.getPlayerRoom(socket.id)) return;
+  if (!roomManager.getPlayerRoom(socket.id)) return;
   io.to(room.code).emit("room_updated", roomWithIpWarnings(room));
-  for (const member of current.players) {
-    io.to(member.socketId).emit("game_state", getPlayerGameView(current, member.socketId));
+  if (current) {
+    for (const member of current.players) {
+      io.to(member.socketId).emit("game_state", getPlayerGameView(current, member.socketId));
+    }
   }
   try {
     const history = await fetchRoomChatHistory(room.code);
@@ -108,7 +111,7 @@ async function cleanupDisconnectedRoomMembership(
     try {
       const room = roomManager.getPlayerRoom(socket.id);
       const state = room && activeGames.get(room.code);
-      if (state && state.phase !== "finished") {
+      if (state) {
         const oldTimer = disconnectedPlayers.get(socket.id);
         if (oldTimer) clearTimeout(oldTimer);
         disconnectedPlayers.set(socket.id, setTimeout(() => {

@@ -6,6 +6,7 @@ type FinishedMatch = {
   roomCode: string;
   winnerTeam: 1 | 2;
   finishReason?: "completed" | "belot";
+  rematchRoom?: { isPublic: boolean; minRating: number };
   team1Score: number;
   team2Score: number;
   callingTeam: number;
@@ -43,7 +44,7 @@ export async function finishMatchWithStats(result: FinishedMatch): Promise<void>
     }
 
     const participants = await tx
-      .select({ userId: gamePlayers.userId, seat: gamePlayers.seat })
+      .select({ userId: gamePlayers.userId, seat: gamePlayers.seat, isHost: gamePlayers.isHost })
       .from(gamePlayers)
       .where(eq(gamePlayers.gameId, finishedGame.id));
 
@@ -69,6 +70,27 @@ export async function finishMatchWithStats(result: FinishedMatch): Promise<void>
             : users.bestWinStreak,
         })
         .where(eq(users.id, player.userId));
+    }
+
+    if (result.rematchRoom) {
+      // Aktivne sobe imaju četveroznamenkasti kod; arhiva ima zaseban ključ.
+      // Stari ID partije i sudionici ostaju sačuvani. Nova partija dobiva novi ID.
+      const archiveCode = `M${finishedGame.id.toString(36).toUpperCase()}`;
+      await tx.update(games).set({ roomCode: archiveCode }).where(eq(games.id, finishedGame.id));
+      const [nextGame] = await tx.insert(games).values({
+        roomCode: result.roomCode,
+        status: "waiting",
+        maxPlayers: 4,
+        isPublic: result.rematchRoom.isPublic,
+        minRating: result.rematchRoom.minRating,
+      }).returning({ id: games.id });
+      if (!nextGame) throw new Error("Soba za revanš nije spremljena.");
+      await tx.insert(gamePlayers).values(participants.map(player => ({
+        gameId: nextGame.id,
+        userId: player.userId,
+        seat: player.seat,
+        isHost: player.isHost,
+      })));
     }
   });
 }
