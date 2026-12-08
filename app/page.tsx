@@ -21,10 +21,8 @@ import { useAuthActions } from "./hooks/useAuthActions";
 import { useRestoreSession } from "./hooks/useRestoreSession";
 import PlayerProfileModal from "./components/profile/PlayerProfileModal";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-
-import type { ClientGameState, User, Mode, Room, RoomResponse } from "./types/belot";
+import type { ClientGameState, User, Mode, Room } from "./types/belot";
+import { useRoomNavigation } from "./hooks/useRoomNavigation";
 import { useRoomDirectory } from "./hooks/useRoomDirectory";
 import { useRoomActions } from "./hooks/useRoomActions";
 import { useGameActions } from "./hooks/useGameActions";
@@ -34,6 +32,9 @@ import { useShuffleSound } from "./hooks/useShuffleSound";
 import HomeScreen from "./components/screens/HomeScreen";
 import LobbyScreen from "./components/screens/LobbyScreen";
 import GameScreen from "./components/screens/GameScreen";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
 function HomeContent() {
   const pathname = usePathname();
@@ -136,86 +137,19 @@ function HomeContent() {
 
   useRestoreSession({ restoreSession, setPendingProfile, setUsername, setAuthStep, setUser, setAuthReady, router, verifyEmail });
 
-  useEffect(() => {
-    if (
-      !user &&
-      sessionStorage.getItem("belot_session") &&
-      sessionStorage.getItem("belot_user")
-    ) {
-      return;
-    }
-
-    if (pathname === "/") {
-      return;
-    }
-    if (!user) {
-      if (pathname !== "/login" && pathname !== "/") {
-        router.replace("/login");
-      }
-      return;
-    }
-
-    if (pathname === "/login") {
-      router.replace(currentRoom ? `/room/${currentRoom.code}` : "/lobby");
-      return;
-    }
-
-    if (currentRoom && pathname === "/lobby") {
-      router.replace(`/room/${currentRoom.code}`);
-      return;
-    }
-
-    const roomRouteMatch = pathname.match(/^\/room\/([A-HJ-NP-Z2-9]{6})$/);
-
-    if (
-      roomRouteMatch &&
-      currentRoom &&
-      currentRoom.code !== roomRouteMatch[1]
-    ) {
-      router.replace(`/room/${currentRoom.code}`);
-    }
-  }, [pathname, user, currentRoom, router]);
-
-  useEffect(() => {
-    if (!pathname.startsWith("/room/")) {
-      autoJoinRoomCodeRef.current = null;
-    }
-
-    const roomRouteMatch = pathname.match(/^\/room\/([A-HJ-NP-Z2-9]{6})$/);
-    const roomCodeFromRoute = roomRouteMatch?.[1];
-    const socket = socketRef.current;
-
-    if (
-      !roomCodeFromRoute ||
-      !user ||
-      !socketConnected ||
-      !initialRoomReady ||
-      !socket ||
-      currentRoom ||
-      autoJoinRoomCodeRef.current === roomCodeFromRoute
-    ) {
-      return;
-    }
-
-    autoJoinRoomCodeRef.current = roomCodeFromRoute;
-    setLoading(true);
-    socket.emit(
-      "join_room",
-      { roomCode: roomCodeFromRoute },
-      (response: RoomResponse) => {
-        setLoading(false);
-
-        if (!response.success || !response.room) {
-          setError(response.message ?? "Ulazak u sobu nije uspio.");
-          router.replace("/lobby");
-          return;
-        }
-
-        setCurrentRoom(response.room);
-        setError("");
-      },
-    );
-  }, [pathname, user, socketConnected, initialRoomReady, currentRoom, router]);
+  useRoomNavigation({
+    pathname,
+    router,
+    user,
+    currentRoom,
+    socketRef,
+    socketConnected,
+    initialRoomReady,
+    autoJoinRoomCodeRef,
+    setLoading,
+    setError,
+    setCurrentRoom,
+  });
 
   useSocketEvents({
     user,
@@ -330,9 +264,9 @@ function HomeContent() {
     return withProfile(
       <WaitingRoom
         room={currentRoom}
-                  onUpdateSettings={updateRoomSettings}
+        onUpdateSettings={updateRoomSettings}
         onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
-                  onCloseProfile={() => setProfileTarget(null)}
+        onCloseProfile={() => setProfileTarget(null)}
         userId={user.id}
         availablePlayers={availablePlayers}
         pendingInviteIds={pendingInviteIds}
