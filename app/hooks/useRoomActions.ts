@@ -21,9 +21,11 @@ type Options = {
   setRoomCode: (value: string) => void;
   setPendingInviteIds: Dispatch<SetStateAction<number[]>>;
   clearChat: () => void;
+  roomInvite: { roomCode: string; hostName: string } | null;
+  setRoomInvite: (value: { roomCode: string; hostName: string } | null) => void;
 };
 
-export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPublic, minRating, autoJoinRoomCodeRef, setLoading, setError, setMessage, setCurrentRoom, setGameState, setGameStarted, setRoomCode, setPendingInviteIds, clearChat }: Options) {
+export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPublic, minRating, autoJoinRoomCodeRef, setLoading, setError, setMessage, setCurrentRoom, setGameState, setGameStarted, setRoomCode, setPendingInviteIds, clearChat, roomInvite, setRoomInvite }: Options) {
   function createRoom(settings: {
     turnDuration: 15 | 30 | 45;
     gameType: "prolaz" | "dosta";
@@ -286,5 +288,13 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
       // Prikaz partije pokreće događaj game_started s početnim stanjem.
     });
   }
-  return { createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame };
+  function respondToInvite(accepted: boolean) {
+    if (!roomInvite) return;
+    const code = roomInvite.roomCode;
+    socketRef.current?.emit("respond_room_invite", { roomCode: code, accepted });
+    setRoomInvite(null);
+    if (accepted) joinRoom(code);
+  }
+
+  return { respondToInvite, createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame };
 }

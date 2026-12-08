@@ -9,14 +9,13 @@ type Options = {
   turnTimeout: { message: string; own: boolean } | null;
   pendingBelaCard: BelotCard | null;
   setPendingBelaCard: (value: BelotCard | null) => void;
-  setBelaDecisionMade: (value: boolean) => void;
   showGameNotice: (message: string) => void;
   setError: (value: string) => void;
   setMessage: (value: string) => void;
   setLoading: (value: boolean) => void;
 };
 
-export function useGameActions({ socketRef, gameState, turnTimeout, pendingBelaCard, setPendingBelaCard, setBelaDecisionMade, showGameNotice, setError, setMessage, setLoading }: Options) {
+export function useGameActions({ socketRef, gameState, turnTimeout, pendingBelaCard, setPendingBelaCard, showGameNotice, setError, setMessage, setLoading }: Options) {
   function sendCardToServer(card: BelotCard) {
     const socket = socketRef.current;
     const currentGame = gameState;
@@ -96,7 +95,6 @@ export function useGameActions({ socketRef, gameState, turnTimeout, pendingBelaC
       return;
     }
 
-    setBelaDecisionMade(true);
 
     setPendingBelaCard(null);
 
@@ -187,7 +185,6 @@ export function useGameActions({ socketRef, gameState, turnTimeout, pendingBelaC
       return;
     }
 
-    setBelaDecisionMade(false);
     setPendingBelaCard(null);
 
     setLoading(true);

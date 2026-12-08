@@ -1,3 +1,4 @@
+import { getRoomCodeFromPath } from "../utils/roomRoute";
 import { useEffect, type Dispatch, type SetStateAction, type RefObject } from "react";
 import type { useRouter } from "next/navigation";
 import type { Socket } from "socket.io-client";
@@ -59,12 +60,12 @@ export function useRoomNavigation({
       return;
     }
 
-    const roomRouteMatch = pathname.match(/^\/room\/([A-HJ-NP-Z2-9]{6})$/);
+    const roomRouteMatch = getRoomCodeFromPath(pathname);
 
     if (
       roomRouteMatch &&
       currentRoom &&
-      currentRoom.code !== roomRouteMatch[1]
+      currentRoom.code !== roomRouteMatch
     ) {
       router.replace(`/room/${currentRoom.code}`);
     }
@@ -75,8 +76,8 @@ export function useRoomNavigation({
       autoJoinRoomCodeRef.current = null;
     }
 
-    const roomRouteMatch = pathname.match(/^\/room\/([A-HJ-NP-Z2-9]{6})$/);
-    const roomCodeFromRoute = roomRouteMatch?.[1];
+    const roomRouteMatch = getRoomCodeFromPath(pathname);
+    const roomCodeFromRoute = roomRouteMatch;
     const socket = socketRef.current;
 
     if (

@@ -6,7 +6,15 @@ import type { BelotCard, BelotSuit } from "../game/GameTable";
 import type { RoomChatMessage } from "../../hooks/useRoomChat";
 import GameTable from "../game/GameTable";
 
+type Chat = {
+  chatMessages: RoomChatMessage[];
+  chatInput: string;
+  setChatInput: (value: string) => void;
+  sendChatMessage: () => void;
+};
+
 type Props = {
+  chat: Chat;
   gameState: ClientGameState;
   turnTimeout: { message: string; own: boolean } | null;
   setTurnTimeout: (value: { message: string; own: boolean } | null) => void;
@@ -22,10 +30,6 @@ type Props = {
   trickCollectWinner: number | null;
   socketRef: RefObject<Socket | null>;
   user: User;
-  chatMessages: RoomChatMessage[];
-  chatInput: string;
-  setChatInput: (value: string) => void;
-  sendChatMessage: () => void;
   currentRoom: Room | null;
   loading: boolean;
   sendCardToServer: (card: BelotCard) => void;
@@ -38,6 +42,7 @@ type Props = {
 };
 
 export default function GameScreen({
+  chat,
   gameState,
   turnTimeout,
   setTurnTimeout,
@@ -53,10 +58,6 @@ export default function GameScreen({
   trickCollectWinner,
   socketRef,
   user,
-  chatMessages,
-  chatInput,
-  setChatInput,
-  sendChatMessage,
   currentRoom,
   loading,
   sendCardToServer,
@@ -67,6 +68,7 @@ export default function GameScreen({
   submitDeclarations,
   startNextDeal,
 }: Props) {
+  const { chatMessages, chatInput, setChatInput, sendChatMessage } = chat;
   return (
       <main className="game-only-page">
         {turnTimeout && (

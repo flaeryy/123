@@ -38,9 +38,9 @@ const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 function HomeContent() {
   const pathname = usePathname();
   const router = useRouter();
-  const { authStep, setAuthStep, avatarId, setAvatarId, pendingProfile, setPendingProfile, mode, setMode, authReady, setAuthReady, username, setUsername, email, setEmail, password, setPassword, setShowPassword, user, setUser } = useAuthState();
+  const { authStep, setAuthStep, avatarId, setAvatarId, pendingProfile, setPendingProfile, mode, setMode, authReady, setAuthReady, username, setUsername, email, setEmail, password, setPassword, user, setUser } = useAuthState();
   const { availablePlayers, setAvailablePlayers, roomInvite, setRoomInvite, pendingInviteIds, setPendingInviteIds, currentRoom, setCurrentRoom, roomCode, setRoomCode, isPublic, setIsPublic, minRating, setMinRating, initialRoomReady, setInitialRoomUserId, autoJoinRoomCodeRef } = useRoomState(user);
-  const { gameStarted, setGameStarted, turnTimeout, setTurnTimeout, pendingBelaCard, setPendingBelaCard, setBelaDecisionMade, gameState, setGameState, trickCollectWinner, setTrickCollectWinner } = useGameSessionState();
+  const { gameStarted, setGameStarted, turnTimeout, setTurnTimeout, pendingBelaCard, setPendingBelaCard, gameState, setGameState, trickCollectWinner, setTrickCollectWinner } = useGameSessionState();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -79,7 +79,6 @@ function HomeContent() {
     setAuthStep,
     setUser,
     setPassword,
-    setShowPassword,
     setCurrentRoom,
     setPublicRooms,
     setGameState,
@@ -130,21 +129,13 @@ function HomeContent() {
 
   useShuffleSound(gameStarted, gameState);
 
-  const { sendCardToServer, confirmBelaDecision, chooseTrumpOnServer, passTrumpOnServer, submitDeclarations, startNextDeal } = useGameActions({ socketRef, gameState, turnTimeout, pendingBelaCard, setPendingBelaCard, setBelaDecisionMade, showGameNotice, setError, setMessage, setLoading });
+  const { sendCardToServer, confirmBelaDecision, chooseTrumpOnServer, passTrumpOnServer, submitDeclarations, startNextDeal } = useGameActions({ socketRef, gameState, turnTimeout, pendingBelaCard, setPendingBelaCard, showGameNotice, setError, setMessage, setLoading });
 
   useEffect(() => {
     if (pathname === "/login" && authStep === 1 && authReady) initializeGoogleButton();
   }, [pathname, authStep, authReady, mode]);
 
-  const { createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame } = useRoomActions({ socketRef, router, currentRoom, roomCode, isPublic, minRating, autoJoinRoomCodeRef, setLoading, setError, setMessage, setCurrentRoom, setGameState, setGameStarted, setRoomCode, setPendingInviteIds, clearChat });
-
-  function respondToInvite(accepted: boolean) {
-    if (!roomInvite) return;
-    const code = roomInvite.roomCode;
-    socketRef.current?.emit("respond_room_invite", { roomCode: code, accepted });
-    setRoomInvite(null);
-    if (accepted) joinRoom(code);
-  }
+  const { respondToInvite, createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame } = useRoomActions({ socketRef, router, currentRoom, roomCode, isPublic, minRating, autoJoinRoomCodeRef, setLoading, setError, setMessage, setCurrentRoom, setGameState, setGameStarted, setRoomCode, setPendingInviteIds, clearChat, roomInvite, setRoomInvite });
 
   const withProfile = (content: ReactNode) => (
     <PlayerProfileProvider
@@ -166,6 +157,7 @@ function HomeContent() {
   if (pathname === "/" || (pathname === "/login" && !user)) {
     return withProfile(
       <HomeScreen
+        authForm={{ mode, authStep, pendingProfile, email, password, username, avatarId, googleButtonRef, setEmail, setPassword, setUsername, setAvatarId, changeMode, submitAuthModal, setAuthStep, closeAuthModal }}
         pathname={pathname}
         router={router}
         user={user}
@@ -177,24 +169,8 @@ function HomeContent() {
         joinRoom={joinRoom}
         GOOGLE_CLIENT_ID={GOOGLE_CLIENT_ID}
         initializeGoogleButton={initializeGoogleButton}
-        mode={mode}
-        authStep={authStep}
-        pendingProfile={pendingProfile}
-        email={email}
-        password={password}
-        username={username}
-        avatarId={avatarId}
         error={error}
         message={message}
-        googleButtonRef={googleButtonRef}
-        setEmail={setEmail}
-        setPassword={setPassword}
-        setUsername={setUsername}
-        setAvatarId={setAvatarId}
-        changeMode={changeMode}
-        submitAuthModal={submitAuthModal}
-        setAuthStep={setAuthStep}
-        closeAuthModal={closeAuthModal}
       />,
     );
   }
@@ -233,6 +209,7 @@ function HomeContent() {
   if (user && !currentRoom && !gameStarted) {
     return withProfile(
       <LobbyScreen
+        roomSettings={{ isPublic, minRating, roomCode, setIsPublic, setMinRating, setRoomCode, createRoom, joinRoom }}
         user={user}
         roomInvite={roomInvite}
         respondToInvite={respondToInvite}
@@ -246,14 +223,6 @@ function HomeContent() {
         publicRooms={publicRooms}
         activeGames={activeGames}
         currentRoom={currentRoom}
-        isPublic={isPublic}
-        minRating={minRating}
-        roomCode={roomCode}
-        setIsPublic={setIsPublic}
-        setMinRating={setMinRating}
-        setRoomCode={setRoomCode}
-        createRoom={createRoom}
-        joinRoom={joinRoom}
       />,
     );
   }
@@ -268,6 +237,7 @@ function HomeContent() {
     }
     return withProfile(
       <GameScreen
+        chat={{ chatMessages, chatInput, setChatInput, sendChatMessage }}
         gameState={gameState}
         turnTimeout={turnTimeout}
         setTurnTimeout={setTurnTimeout}
@@ -283,10 +253,6 @@ function HomeContent() {
         trickCollectWinner={trickCollectWinner}
         socketRef={socketRef}
         user={user}
-        chatMessages={chatMessages}
-        chatInput={chatInput}
-        setChatInput={setChatInput}
-        sendChatMessage={sendChatMessage}
         currentRoom={currentRoom}
         loading={loading}
         sendCardToServer={sendCardToServer}

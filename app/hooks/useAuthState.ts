@@ -10,7 +10,6 @@ export function useAuthState() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [, setShowPassword] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
 
@@ -31,7 +30,6 @@ export function useAuthState() {
     setEmail,
     password,
     setPassword,
-    setShowPassword,
     user,
     setUser,
   };

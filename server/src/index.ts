@@ -1,9 +1,8 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { Server } from "socket.io";
-import { sql } from "drizzle-orm";
-import { db, pool } from "./db/index.js";
-import { roomManager } from "./rooms/room-manager.js";
+import { pool } from "./db/index.js";
+import { registerPublicRoutes } from "./routes/public.routes.js";
 import type { GameState } from "./game/game-engine.js";
 import { registerAuthRoutes } from "./auth/auth.routes.js";
 import { registerProfileRoutes } from "./profile/profile.routes.js";
@@ -54,28 +53,7 @@ registerAuthRoutes(app);
 registerProfileRoutes(app, updateUsername);
 registerSocketAuth(io);
 
-app.get("/", async () => {
-  return {
-    message: "Belot server radi!",
-  };
-});
-
-// Javni dohvat slobodnih soba - prijava nije potrebna.
-app.get("/rooms/public", async () => {
-  return {
-    success: true,
-    rooms: roomManager.listPublicRooms(),
-    activeGames: roomManager.listActiveGames(),
-  };
-});
-app.get("/health", async () => {
-  await db.execute(sql`SELECT 1`);
-
-  return {
-    server: "online",
-    database: "connected",
-  };
-});
+registerPublicRoutes(app);
 
 const { removePlayerFromRoom, removeRoomMember } = createRoomCleanupService(io, {
   activeGames, socketUsers, pendingRoomOperations, stopTurnTimer, roomWithIpWarnings,

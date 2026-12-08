@@ -11,7 +11,6 @@ export function useGameSessionState() {
   const [pendingBelaCard, setPendingBelaCard] = useState<BelotCard | null>(
     null,
   );
-  const [, setBelaDecisionMade] = useState(false);
 
   const [gameState, setGameState] = useState<ClientGameState | null>(null);
   const [trickCollectWinner, setTrickCollectWinner] = useState<number | null>(
@@ -25,7 +24,6 @@ export function useGameSessionState() {
     setTurnTimeout,
     pendingBelaCard,
     setPendingBelaCard,
-    setBelaDecisionMade,
     gameState,
     setGameState,
     trickCollectWinner,

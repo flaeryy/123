@@ -1,9 +1,21 @@
-import type { User, Room , ActiveGame } from "../../types/belot";
+import type { User, Room, ActiveGame } from "../../types/belot";
 import Lobby from "../lobby/Lobby";
 import LobbyHeader from "../lobby/LobbyHeader";
 import RoomInviteNotice from "../lobby/RoomInviteNotice";
 
+type RoomSettings = {
+  isPublic: boolean;
+  minRating: string;
+  roomCode: string;
+  setIsPublic: (value: boolean) => void;
+  setMinRating: (value: string) => void;
+  setRoomCode: (value: string) => void;
+  createRoom: (settings: Pick<Room, "turnDuration" | "gameType" | "targetScore">) => void;
+  joinRoom: (code?: string) => void;
+};
+
 type Props = {
+  roomSettings: RoomSettings;
   user: User;
   roomInvite: { roomCode: string; hostName: string } | null;
   respondToInvite: (accepted: boolean) => void;
@@ -17,17 +29,10 @@ type Props = {
   publicRooms: Room[];
   activeGames: ActiveGame[];
   currentRoom: Room | null;
-  isPublic: boolean;
-  minRating: string;
-  roomCode: string;
-  setIsPublic: (value: boolean) => void;
-  setMinRating: (value: string) => void;
-  setRoomCode: (value: string) => void;
-  createRoom: (settings: Pick<Room, "turnDuration" | "gameType" | "targetScore">) => void;
-  joinRoom: (code?: string) => void;
 };
 
 export default function LobbyScreen({
+  roomSettings,
   user,
   roomInvite,
   respondToInvite,
@@ -41,15 +46,8 @@ export default function LobbyScreen({
   publicRooms,
   activeGames,
   currentRoom,
-  isPublic,
-  minRating,
-  roomCode,
-  setIsPublic,
-  setMinRating,
-  setRoomCode,
-  createRoom,
-  joinRoom,
 }: Props) {
+  const { isPublic, minRating, roomCode, setIsPublic, setMinRating, setRoomCode, createRoom, joinRoom } = roomSettings;
   return (
       <main className="lobby-dashboard">
         {roomInvite && <RoomInviteNotice roomInvite={roomInvite} onDecline={() => respondToInvite(false)} onAccept={() => respondToInvite(true)} />}

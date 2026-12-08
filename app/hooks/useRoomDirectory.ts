@@ -28,7 +28,15 @@ export function useRoomDirectory(pathname: string, apiUrl: string) {
 
         // U lobbyju postojeća Socket.IO logika upravlja slobodnim sobama.
         if (data.rooms && pathname !== "/lobby") setPublicRooms(data.rooms);
-        setActiveGames(data.activeGames ?? []);
+        const nextGames = data.activeGames ?? [];
+        setActiveGames((previous) =>
+          previous.length === nextGames.length &&
+          previous.every((game, index) =>
+            game.hostName === nextGames[index].hostName &&
+            game.playerCount === nextGames[index].playerCount &&
+            game.maxPlayers === nextGames[index].maxPlayers,
+          ) ? previous : nextGames,
+        );
       } catch (error) {
         if (!controller.signal.aborted) {
           console.error("Greška pri dohvatu javnih soba:", error);

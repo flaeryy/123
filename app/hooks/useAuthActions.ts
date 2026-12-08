@@ -23,7 +23,6 @@ type Options = {
   setAuthStep: (value: 1 | 2) => void;
   setUser: Dispatch<SetStateAction<User | null>>;
   setPassword: (value: string) => void;
-  setShowPassword: (value: boolean) => void;
   setCurrentRoom: (value: Room | null) => void;
   setPublicRooms: (value: Room[]) => void;
   setGameState: (value: ClientGameState | null) => void;
@@ -52,7 +51,6 @@ export function useAuthActions({
   setAuthStep,
   setUser,
   setPassword,
-  setShowPassword,
   setCurrentRoom,
   setPublicRooms,
   setGameState,
@@ -222,7 +220,6 @@ export function useAuthActions({
   function changeMode(nextMode: Mode) {
     setMode(nextMode);
     setAuthStep(1);
-    setShowPassword(false);
     setError("");
     setMessage("");
     setPassword("");
@@ -235,5 +232,5 @@ export function useAuthActions({
     setUser(current => current && current.id === user.id && current.username !== nextUsername ? { ...current, username: nextUsername } : current);
   }
 
-  return { verifyEmail, acceptAuth, submitAuthModal, closeAuthModal, handleSubmit, handleLogout, changeMode, updateLocalUsername };
+  return { verifyEmail, acceptAuth, submitAuthModal, closeAuthModal, handleLogout, changeMode, updateLocalUsername };
 }

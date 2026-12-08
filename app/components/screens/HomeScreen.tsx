@@ -1,6 +1,6 @@
 import type { RefObject, FormEvent } from "react";
 import type { useRouter } from "next/navigation";
-import type { User, Room, Mode , ActiveGame } from "../../types/belot";
+import type { User, Room, Mode, ActiveGame } from "../../types/belot";
 import Link from "next/link";
 import Script from "next/script";
 import SoundToggle from "../common/SoundToggle";
@@ -8,18 +8,7 @@ import RoomCard from "../lobby/RoomCard";
 import ActiveGames from "../lobby/ActiveGames";
 import AuthModal from "../auth/AuthModal";
 
-type Props = {
-  pathname: string;
-  router: ReturnType<typeof useRouter>;
-  user: User | null;
-  socketConnected: boolean;
-  publicRooms: Room[];
-  activeGames: ActiveGame[];
-  loading: boolean;
-  currentRoom: Room | null;
-  joinRoom: (code?: string) => void;
-  GOOGLE_CLIENT_ID: string | undefined;
-  initializeGoogleButton: () => void;
+type AuthForm = {
   mode: Mode;
   authStep: 1 | 2;
   pendingProfile: User | null;
@@ -27,8 +16,6 @@ type Props = {
   password: string;
   username: string;
   avatarId: number;
-  error: string;
-  message: string;
   googleButtonRef: RefObject<HTMLDivElement | null>;
   setEmail: (value: string) => void;
   setPassword: (value: string) => void;
@@ -40,7 +27,25 @@ type Props = {
   closeAuthModal: () => Promise<void>;
 };
 
+type Props = {
+  authForm: AuthForm;
+  pathname: string;
+  router: ReturnType<typeof useRouter>;
+  user: User | null;
+  socketConnected: boolean;
+  publicRooms: Room[];
+  activeGames: ActiveGame[];
+  loading: boolean;
+  currentRoom: Room | null;
+  joinRoom: (code?: string) => void;
+  GOOGLE_CLIENT_ID: string | undefined;
+  initializeGoogleButton: () => void;
+  error: string;
+  message: string;
+};
+
 export default function HomeScreen({
+  authForm,
   pathname,
   router,
   user,
@@ -52,25 +57,10 @@ export default function HomeScreen({
   joinRoom,
   GOOGLE_CLIENT_ID,
   initializeGoogleButton,
-  mode,
-  authStep,
-  pendingProfile,
-  email,
-  password,
-  username,
-  avatarId,
   error,
   message,
-  googleButtonRef,
-  setEmail,
-  setPassword,
-  setUsername,
-  setAvatarId,
-  changeMode,
-  submitAuthModal,
-  setAuthStep,
-  closeAuthModal,
 }: Props) {
+  const { mode, authStep, pendingProfile, email, password, username, avatarId, googleButtonRef, setEmail, setPassword, setUsername, setAvatarId, changeMode, submitAuthModal, setAuthStep, closeAuthModal } = authForm;
   return (
       <main className="belot-home">
         <header className="belot-home-header">

@@ -1,3 +1,4 @@
+import { getRoomCodeFromPath } from "../utils/roomRoute";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import type { Socket } from "socket.io-client";
 import type { useRouter } from "next/navigation";
@@ -124,9 +125,7 @@ export function useSocketEvents({
 
     // Igrač je izbačen iz sobe.
     function handlePlayerKicked(data: { message: string }) {
-      const roomCodeFromPath = window.location.pathname.match(
-        /^\/room\/([A-HJ-NP-Z2-9]{6})$/,
-      )?.[1];
+      const roomCodeFromPath = getRoomCodeFromPath(window.location.pathname);
 
       if (roomCodeFromPath) {
         autoJoinRoomCodeRef.current = roomCodeFromPath;
