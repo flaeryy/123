@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-//import { io, type Socket } from "socket.io-client";
 import { AppShellContext } from "./AppShellContext";
 import type { BelotCard } from "./components/game/GameTable";
 import WaitingRoom, {
@@ -25,7 +24,8 @@ import PlayerProfileModal from "./components/profile/PlayerProfileModal";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-import type { ClientGameState, User, Mode, Room, RoomResponse, ActiveGame } from "./types/belot";
+import type { ClientGameState, User, Mode, Room, RoomResponse } from "./types/belot";
+import { useRoomDirectory } from "./hooks/useRoomDirectory";
 import { useRoomActions } from "./hooks/useRoomActions";
 import { useGameActions } from "./hooks/useGameActions";
 import { useGoogleAuth } from "./hooks/useGoogleAuth";
@@ -53,8 +53,7 @@ function HomeContent() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [publicRooms, setPublicRooms] = useState<Room[]>([]);
-  const [activeGames, setActiveGames] = useState<ActiveGame[]>([]);
+  const { publicRooms, setPublicRooms, activeGames } = useRoomDirectory(pathname, API_URL);
   const [availablePlayers, setAvailablePlayers] = useState<AvailablePlayer[]>(
     [],
   );
@@ -103,47 +102,6 @@ function HomeContent() {
   const [trickCollectWinner, setTrickCollectWinner] = useState<number | null>(
     null,
   );
-
-  // Dohvat javnih soba za prijavljene i neprijavljene korisnike.
-  useEffect(() => {
-    if (pathname !== "/" && pathname !== "/login" && pathname !== "/lobby") return;
-    let cancelled = false;
-    let fetching = false;
-
-    const fetchPublicRooms = async () => {
-      if (fetching || cancelled) return;
-      fetching = true;
-      try {
-        const response = await fetch(`${API_URL}/rooms/public`);
-
-        if (!response.ok) {
-          throw new Error("Dohvat soba nije uspio.");
-        }
-
-        const data: RoomResponse = await response.json();
-
-        if (!cancelled && data.success) {
-          if (data.rooms && pathname !== "/lobby") setPublicRooms(data.rooms);
-          setActiveGames(data.activeGames ?? []);
-        }
-      } catch (error) {
-        if (!cancelled) console.error("Greška pri dohvatu javnih soba:", error);
-      } finally {
-        fetching = false;
-      }
-    };
-
-    void fetchPublicRooms();
-
-    const interval = window.setInterval(() => {
-      void fetchPublicRooms();
-    }, 5000);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(interval);
-    };
-  }, [pathname]);
 
   const { verifyEmail, acceptAuth, submitAuthModal, closeAuthModal, handleLogout, changeMode, updateLocalUsername } = useAuthActions({
     API_URL,
