@@ -19,7 +19,8 @@ import { useSocketEvents } from "./hooks/useSocketEvents";
 import { useAuth } from "./hooks/useAuth";
 import { useAuthActions } from "./hooks/useAuthActions";
 import { useRestoreSession } from "./hooks/useRestoreSession";
-import PlayerProfileModal from "./components/profile/PlayerProfileModal";
+import PlayerProfileProvider from "./components/profile/PlayerProfileProvider";
+import { usePlayerProfile } from "./hooks/usePlayerProfile";
 
 import type { ClientGameState, User, Mode, Room } from "./types/belot";
 import { useRoomNavigation } from "./hooks/useRoomNavigation";
@@ -41,7 +42,6 @@ function HomeContent() {
   const router = useRouter();
   const [authStep, setAuthStep] = useState<1 | 2>(1);
   const [avatarId, setAvatarId] = useState(1);
-  const [avatarRevision, setAvatarRevision] = useState(0);
   const [pendingProfile, setPendingProfile] = useState<User | null>(null);
   const [mode, setMode] = useState<Mode>("login");
   const [authReady, setAuthReady] = useState(false);
@@ -76,11 +76,7 @@ function HomeContent() {
   } | null>(null);
   const { gameNotice, setGameNotice, showGameNotice } = useGameNotice(gameStarted);
   // Upravljanje Socket.IO vezom izdvojeno je u zaseban hook.
-  const [profileTarget, setProfileTarget] = useState<{
-    userId?: number;
-    username?: string;
-    anchor?: DOMRect;
-  } | null>(null);
+  const { profileTarget, setProfileTarget, avatarRevision, refreshAvatar, openProfile, closeProfile } = usePlayerProfile();
   const { socketRef, socketConnected } = useSocket(user, API_URL);
   const { logout, restoreSession } = useAuth(API_URL);
 
@@ -196,27 +192,19 @@ function HomeContent() {
     if (accepted) joinRoom(code);
   }
 
-  // Jedan popup profila koristimo u lobbyju, cekaonici i tijekom igre.
-  function withProfile(content: ReactNode) {
-    return (
-      <>
-        {content}
-        {profileTarget && user && (
-          <PlayerProfileModal
-            userId={profileTarget.userId}
-            username={profileTarget.username}
-            anchor={profileTarget.anchor}
-            myUserId={user.id}
-            canEditUsername={!currentRoom && !gameStarted}
-            onUsernameChanged={updateLocalUsername}
-            onAvatarChanged={() => setAvatarRevision(current => current + 1)}
-            apiUrl={API_URL}
-            onClose={() => setProfileTarget(null)}
-          />
-        )}
-      </>
-    );
-  }
+  const withProfile = (content: ReactNode) => (
+    <PlayerProfileProvider
+      target={profileTarget}
+      user={user}
+      canEditUsername={!currentRoom && !gameStarted}
+      onUsernameChanged={updateLocalUsername}
+      onAvatarChanged={refreshAvatar}
+      onClose={closeProfile}
+      apiUrl={API_URL}
+    >
+      {content}
+    </PlayerProfileProvider>
+  );
 
   if (!authReady || (user && !initialRoomReady)) {
     return null;
@@ -265,8 +253,8 @@ function HomeContent() {
       <WaitingRoom
         room={currentRoom}
         onUpdateSettings={updateRoomSettings}
-        onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
-        onCloseProfile={() => setProfileTarget(null)}
+        onOpenProfile={openProfile}
+        onCloseProfile={closeProfile}
         userId={user.id}
         availablePlayers={availablePlayers}
         pendingInviteIds={pendingInviteIds}
