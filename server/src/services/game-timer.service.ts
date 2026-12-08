@@ -26,8 +26,8 @@ function stopTurnTimer(roomCode: string) {
   timerStates.delete(roomCode);
 }
 
-// Privremeno isključeno radi testiranja gameplaya.
-const TURN_TIMER_ENABLED = false;
+// Odbrojavanje poteza je uključeno za stvarni gameplay.
+const TURN_TIMER_ENABLED = true;
 
 function syncTurnTimer(state: GameState) {
   const code = state.roomCode;
