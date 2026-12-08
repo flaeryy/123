@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Room } from "../../types/belot";
+import type { Room , ActiveGame } from "../../types/belot";
 import RoomCard from "./RoomCard";
+import ActiveGames from "./ActiveGames";
 import "./Lobby.css";
 
 type LobbyProps = {
   publicRooms: Room[];
+  activeGames: ActiveGame[];
   loading: boolean;
   socketConnected: boolean;
   currentRoomExists: boolean;
@@ -26,6 +28,7 @@ type ActivePanel = "create" | "join" | null;
 
 export default function Lobby({
   publicRooms,
+  activeGames,
   loading,
   socketConnected,
   currentRoomExists,
@@ -302,6 +305,7 @@ export default function Lobby({
       )}
 
       {/* POPIS SOBA */}
+      <div className="belot-room-columns">
       <section className="lobby-available-section">
         <div className="lobby-available-heading">
           <h2>Lista slobodnih igara</h2>
@@ -330,6 +334,8 @@ export default function Lobby({
           )}
         </div>
       </section>
+      <ActiveGames games={activeGames} />
+      </div>
     </div>
   );
 }

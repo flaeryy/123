@@ -377,6 +377,19 @@ class RoomManager {
     return room;
   }
 
+  listActiveGames() {
+    return Array.from(this.rooms.values())
+      .filter((room) => room.status === "playing")
+      .flatMap((room) => {
+        const host = room.players.find((player) => player.isHost);
+        return host ? [{
+          hostName: host.username,
+          playerCount: room.players.length,
+          maxPlayers: room.maxPlayers,
+        }] : [];
+      });
+  }
+
   // Sve slobodne sobe su vidljive, ali kod privatne sobe ostaje tajan.
   listPublicRooms(): Room[] {
     return Array.from(this.rooms.values())

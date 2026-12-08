@@ -124,7 +124,14 @@ export type Room = {
   targetScore: 201 | 501 | 701 | 1001;
 };
 
+export type ActiveGame = {
+  hostName: string;
+  playerCount: number;
+  maxPlayers: number;
+};
+
 export type RoomResponse = {
+  activeGames?: ActiveGame[];
   success: boolean;
   message?: string;
   room?: Room;

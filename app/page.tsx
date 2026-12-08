@@ -25,7 +25,7 @@ import PlayerProfileModal from "./components/profile/PlayerProfileModal";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-import type { ClientGameState, User, Mode, Room, RoomResponse } from "./types/belot";
+import type { ClientGameState, User, Mode, Room, RoomResponse, ActiveGame } from "./types/belot";
 import { useRoomActions } from "./hooks/useRoomActions";
 import { useGameActions } from "./hooks/useGameActions";
 import { useGoogleAuth } from "./hooks/useGoogleAuth";
@@ -54,6 +54,7 @@ function HomeContent() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [publicRooms, setPublicRooms] = useState<Room[]>([]);
+  const [activeGames, setActiveGames] = useState<ActiveGame[]>([]);
   const [availablePlayers, setAvailablePlayers] = useState<AvailablePlayer[]>(
     [],
   );
@@ -105,9 +106,13 @@ function HomeContent() {
 
   // Dohvat javnih soba za prijavljene i neprijavljene korisnike.
   useEffect(() => {
-    if (pathname !== "/" && pathname !== "/login") return;
+    if (pathname !== "/" && pathname !== "/login" && pathname !== "/lobby") return;
+    let cancelled = false;
+    let fetching = false;
 
     const fetchPublicRooms = async () => {
+      if (fetching || cancelled) return;
+      fetching = true;
       try {
         const response = await fetch(`${API_URL}/rooms/public`);
 
@@ -117,11 +122,14 @@ function HomeContent() {
 
         const data: RoomResponse = await response.json();
 
-        if (data.success && data.rooms) {
-          setPublicRooms(data.rooms);
+        if (!cancelled && data.success) {
+          if (data.rooms && pathname !== "/lobby") setPublicRooms(data.rooms);
+          setActiveGames(data.activeGames ?? []);
         }
       } catch (error) {
-        console.error("Greška pri dohvatu javnih soba:", error);
+        if (!cancelled) console.error("Greška pri dohvatu javnih soba:", error);
+      } finally {
+        fetching = false;
       }
     };
 
@@ -131,7 +139,10 @@ function HomeContent() {
       void fetchPublicRooms();
     }, 5000);
 
-    return () => window.clearInterval(interval);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
   }, [pathname]);
 
   const { verifyEmail, acceptAuth, submitAuthModal, closeAuthModal, handleLogout, changeMode, updateLocalUsername } = useAuthActions({
@@ -326,6 +337,7 @@ function HomeContent() {
         user={user}
         socketConnected={socketConnected}
         publicRooms={publicRooms}
+        activeGames={activeGames}
         loading={loading}
         currentRoom={currentRoom}
         joinRoom={joinRoom}
@@ -398,6 +410,7 @@ function HomeContent() {
         error={error}
         message={message}
         publicRooms={publicRooms}
+        activeGames={activeGames}
         currentRoom={currentRoom}
         isPublic={isPublic}
         minRating={minRating}

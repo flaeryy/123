@@ -65,6 +65,7 @@ app.get("/rooms/public", async () => {
   return {
     success: true,
     rooms: roomManager.listPublicRooms(),
+    activeGames: roomManager.listActiveGames(),
   };
 });
 app.get("/health", async () => {

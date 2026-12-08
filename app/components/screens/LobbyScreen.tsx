@@ -1,4 +1,4 @@
-import type { User, Room } from "../../types/belot";
+import type { User, Room , ActiveGame } from "../../types/belot";
 import Lobby from "../lobby/Lobby";
 import LobbyHeader from "../lobby/LobbyHeader";
 import RoomInviteNotice from "../lobby/RoomInviteNotice";
@@ -15,6 +15,7 @@ type Props = {
   error: string;
   message: string;
   publicRooms: Room[];
+  activeGames: ActiveGame[];
   currentRoom: Room | null;
   isPublic: boolean;
   minRating: string;
@@ -38,6 +39,7 @@ export default function LobbyScreen({
   error,
   message,
   publicRooms,
+  activeGames,
   currentRoom,
   isPublic,
   minRating,
@@ -94,6 +96,7 @@ export default function LobbyScreen({
 
           <Lobby
             publicRooms={publicRooms}
+            activeGames={activeGames}
             onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
                   onCloseProfile={() => setProfileTarget(null)}
             loading={loading}

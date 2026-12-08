@@ -1,10 +1,11 @@
 import type { RefObject, FormEvent } from "react";
 import type { useRouter } from "next/navigation";
-import type { User, Room, Mode } from "../../types/belot";
+import type { User, Room, Mode , ActiveGame } from "../../types/belot";
 import Link from "next/link";
 import Script from "next/script";
 import SoundToggle from "../common/SoundToggle";
 import RoomCard from "../lobby/RoomCard";
+import ActiveGames from "../lobby/ActiveGames";
 import AuthModal from "../auth/AuthModal";
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
   user: User | null;
   socketConnected: boolean;
   publicRooms: Room[];
+  activeGames: ActiveGame[];
   loading: boolean;
   currentRoom: Room | null;
   joinRoom: (code?: string) => void;
@@ -44,6 +46,7 @@ export default function HomeScreen({
   user,
   socketConnected,
   publicRooms,
+  activeGames,
   loading,
   currentRoom,
   joinRoom,
@@ -133,6 +136,7 @@ export default function HomeScreen({
             </section>
           )}
 
+          <div className="belot-room-columns">
           <section className="belot-home-rooms">
             <div className="belot-home-rooms-header">
               <h2>Lista slobodnih igara</h2>
@@ -169,6 +173,8 @@ export default function HomeScreen({
               )}
             </div>
           </section>
+          <ActiveGames games={activeGames} />
+          </div>
 
           {user && (
             <Link href="/lobby" className="belot-home-enter">
