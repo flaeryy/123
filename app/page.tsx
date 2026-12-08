@@ -2,17 +2,13 @@
 
 import {
   useEffect,
-  useRef,
   useState,
   useContext,
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AppShellContext } from "./AppShellContext";
-import type { BelotCard } from "./components/game/GameTable";
-import WaitingRoom, {
-  type AvailablePlayer,
-} from "./components/lobby/WaitingRoom";
+import WaitingRoom from "./components/lobby/WaitingRoom";
 import { useRoomChat } from "./hooks/useRoomChat";
 import { useSocket } from "./hooks/useSocket";
 import { useSocketEvents } from "./hooks/useSocketEvents";
@@ -22,7 +18,9 @@ import { useRestoreSession } from "./hooks/useRestoreSession";
 import PlayerProfileProvider from "./components/profile/PlayerProfileProvider";
 import { usePlayerProfile } from "./hooks/usePlayerProfile";
 
-import type { ClientGameState, User, Mode, Room } from "./types/belot";
+import { useAuthState } from "./hooks/useAuthState";
+import { useRoomState } from "./hooks/useRoomState";
+import { useGameSessionState } from "./hooks/useGameSessionState";
 import { useRoomNavigation } from "./hooks/useRoomNavigation";
 import { useRoomDirectory } from "./hooks/useRoomDirectory";
 import { useRoomActions } from "./hooks/useRoomActions";
@@ -40,42 +38,14 @@ const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 function HomeContent() {
   const pathname = usePathname();
   const router = useRouter();
-  const [authStep, setAuthStep] = useState<1 | 2>(1);
-  const [avatarId, setAvatarId] = useState(1);
-  const [pendingProfile, setPendingProfile] = useState<User | null>(null);
-  const [mode, setMode] = useState<Mode>("login");
-  const [authReady, setAuthReady] = useState(false);
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [, setShowPassword] = useState(false);
-
-  const [user, setUser] = useState<User | null>(null);
+  const { authStep, setAuthStep, avatarId, setAvatarId, pendingProfile, setPendingProfile, mode, setMode, authReady, setAuthReady, username, setUsername, email, setEmail, password, setPassword, setShowPassword, user, setUser } = useAuthState();
+  const { availablePlayers, setAvailablePlayers, roomInvite, setRoomInvite, pendingInviteIds, setPendingInviteIds, currentRoom, setCurrentRoom, roomCode, setRoomCode, isPublic, setIsPublic, minRating, setMinRating, initialRoomReady, setInitialRoomUserId, autoJoinRoomCodeRef } = useRoomState(user);
+  const { gameStarted, setGameStarted, turnTimeout, setTurnTimeout, pendingBelaCard, setPendingBelaCard, setBelaDecisionMade, gameState, setGameState, trickCollectWinner, setTrickCollectWinner } = useGameSessionState();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const { publicRooms, setPublicRooms, activeGames } = useRoomDirectory(pathname, API_URL);
-  const [availablePlayers, setAvailablePlayers] = useState<AvailablePlayer[]>(
-    [],
-  );
-  const [roomInvite, setRoomInvite] = useState<{
-    roomCode: string;
-    hostName: string;
-  } | null>(null);
-  const [pendingInviteIds, setPendingInviteIds] = useState<number[]>([]);
-  const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
-  const [roomCode, setRoomCode] = useState("");
-  const [isPublic, setIsPublic] = useState(true);
-  const [minRating, setMinRating] = useState("0");
-  const [gameStarted, setGameStarted] = useState(false);
-  const [initialRoomUserId, setInitialRoomUserId] = useState<number | null>(null);
-  const initialRoomReady = !!user && initialRoomUserId === user.id;
-  const [turnTimeout, setTurnTimeout] = useState<{
-    message: string;
-    own: boolean;
-  } | null>(null);
   const { gameNotice, setGameNotice, showGameNotice } = useGameNotice(gameStarted);
-  // Upravljanje Socket.IO vezom izdvojeno je u zaseban hook.
   const { profileTarget, setProfileTarget, avatarRevision, refreshAvatar, openProfile, closeProfile } = usePlayerProfile();
   const { socketRef, socketConnected } = useSocket(user, API_URL);
   const { logout, restoreSession } = useAuth(API_URL);
@@ -88,18 +58,6 @@ function HomeContent() {
     registerChatListeners,
     clearChat,
   } = useRoomChat(socketRef, setError, user?.id ?? null);
-  const [pendingBelaCard, setPendingBelaCard] = useState<BelotCard | null>(
-    null,
-  );
-  const [, setBelaDecisionMade] = useState(false);
-
-  const autoJoinRoomCodeRef = useRef<string | null>(null);
-
-  const [gameState, setGameState] = useState<ClientGameState | null>(null);
-  const [trickCollectWinner, setTrickCollectWinner] = useState<number | null>(
-    null,
-  );
-
   const { verifyEmail, acceptAuth, submitAuthModal, closeAuthModal, handleLogout, changeMode, updateLocalUsername } = useAuthActions({
     API_URL,
     router,
@@ -169,10 +127,6 @@ function HomeContent() {
     setPendingBelaCard,
     setInitialRoomUserId,
   });
-
-  useEffect(() => {
-    if (!user) setInitialRoomUserId(null);
-  }, [user]);
 
   useShuffleSound(gameStarted, gameState);
 
