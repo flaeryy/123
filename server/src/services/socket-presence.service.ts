@@ -82,7 +82,7 @@ function broadcastAvailablePlayers() {
     .limit(1)
     .then(([row]) => {
       if (!socket.connected) return;
-      socket.data.rating = row?.rating ?? 0;
+      socket.data.rating = row?.rating ?? 1;
       broadcastAvailablePlayers();
     })
     .catch((error) =>

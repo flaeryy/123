@@ -15,7 +15,7 @@ export const users = pgTable("users", {
   username: varchar("username", { length: 30 }).notNull().unique(),
   usernameChangedAt: timestamp("username_changed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-  rating: integer("rating").notNull().default(0),
+  rating: integer("rating").notNull().default(1),
   gamesPlayed: integer("games_played").notNull().default(0),
   wins: integer("wins").notNull().default(0),
   losses: integer("losses").notNull().default(0),
@@ -77,7 +77,7 @@ export const games = pgTable("games", {
   maxPlayers: integer("max_players").notNull().default(4),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   isPublic: boolean("is_public").notNull().default(true),
-  minRating: integer("min_rating").notNull().default(0),
+  minRating: integer("min_rating").notNull().default(1),
 
   finishedAt: timestamp("finished_at"),
   // Pobjednik i razlog zavrsetka meca (bez povijesti rundi u profilu).

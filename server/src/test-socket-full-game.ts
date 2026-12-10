@@ -95,7 +95,7 @@ async function main() {
         const roomResponse = await emitAck(sockets[0], "create_room", {
             username: "TestIgrac1",
             isPublic: true,
-            minRating: 0,
+            minRating: 1,
         });
 
         if (!roomResponse.success || !roomResponse.room) {

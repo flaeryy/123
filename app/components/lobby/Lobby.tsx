@@ -168,9 +168,9 @@ export default function Lobby({
                     value={minRating}
                     onChange={(event) => onMinRatingChange(event.target.value)}
                   >
-                    {Array.from({ length: 11 }, (_, index) => (
-                      <option key={index} value={index}>
-                        {index}
+                    {Array.from({ length: 10 }, (_, index) => (
+                      <option key={index + 1} value={index + 1}>
+                        {index + 1}
                       </option>
                     ))}
                   </select>

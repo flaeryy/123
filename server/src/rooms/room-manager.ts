@@ -57,8 +57,8 @@ class RoomManager {
     userId: number,
     username: string,
     isPublic = true,
-    minRating = 0,
-    rating = 0,
+    minRating = 1,
+    rating = 1,
     turnDuration: 15 | 30 | 45 = 30,
     gameType: "prolaz" | "dosta" = "prolaz",
     targetScore: 201 | 501 | 701 | 1001 = 1001,
@@ -78,12 +78,12 @@ class RoomManager {
       throw new Error("Korisničko ime mora imati između 1 i 30 znakova.");
     }
 
-    if (!Number.isInteger(minRating) || minRating < 0 || minRating > 10) {
-      throw new Error("Minimalni rejting mora biti između 0 i 10.");
+    if (!Number.isInteger(minRating) || minRating < 1 || minRating > 10) {
+      throw new Error("Minimalni rejting mora biti između 1 i 10.");
     }
 
-    if (!Number.isInteger(rating) || rating < 0 || rating > 10) {
-      throw new Error("Rejting mora biti između 0 i 10.");
+    if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
+      throw new Error("Rejting mora biti između 1 i 10.");
     }
 
     const code = this.generateRoomCode();
@@ -140,8 +140,8 @@ class RoomManager {
       throw new Error("Korisničko ime mora imati između 1 i 30 znakova.");
     }
 
-    if (!Number.isInteger(rating) || rating < 0 || rating > 10) {
-      throw new Error("Rejting mora biti između 0 i 10.");
+    if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
+      throw new Error("Rejting mora biti između 1 i 10.");
     }
 
     const code = roomCode.trim().toUpperCase();

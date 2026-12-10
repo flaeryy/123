@@ -14,7 +14,7 @@ export function useRoomState(user: User | null) {
   const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
   const [roomCode, setRoomCode] = useState("");
   const [isPublic, setIsPublic] = useState(true);
-  const [minRating, setMinRating] = useState("0");
+  const [minRating, setMinRating] = useState("1");
   const [initialRoomUserId, setInitialRoomUserId] = useState<number | null>(null);
   const initialRoomReady = !!user && initialRoomUserId === user.id;
   const autoJoinRoomCodeRef = useRef<string | null>(null);

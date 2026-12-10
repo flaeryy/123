@@ -46,11 +46,11 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
         if (
           data.minRating !== undefined &&
           (!Number.isInteger(data.minRating) ||
-            (data.minRating as number) < 0 ||
+            (data.minRating as number) < 1 ||
             (data.minRating as number) > 10)
         ) {
           throw new Error(
-            "Minimalni rejting mora biti cijeli broj od 0 do 10.",
+            "Minimalni rejting mora biti cijeli broj od 1 do 10.",
           );
         }
 
@@ -81,7 +81,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
         await cleanupDisconnectedRoomMembership(userId);
 
         const isPublic = data.isPublic ?? true;
-        const minRating = (data.minRating as number | undefined) ?? 0;
+        const minRating = (data.minRating as number | undefined) ?? 1;
 
         // Rejting se uvijek dohvaća iz baze.
         const [user] = await db
@@ -173,7 +173,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
       }
       if (pendingRoomOperations.has(room.code)) throw new Error("Pričekaj završetak prethodne operacije.");
       if (!data || typeof data.isPublic !== "boolean" || typeof data.minRating !== "number" ||
-          !Number.isInteger(data.minRating) || data.minRating < 0 || data.minRating > 10 ||
+          !Number.isInteger(data.minRating) || data.minRating < 1 || data.minRating > 10 ||
           (data.turnDuration !== 15 && data.turnDuration !== 30 && data.turnDuration !== 45) ||
           (data.gameType !== "prolaz" && data.gameType !== "dosta") ||
           (data.targetScore !== 201 && data.targetScore !== 501 && data.targetScore !== 701 && data.targetScore !== 1001)) {
