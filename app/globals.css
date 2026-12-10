@@ -2,7 +2,9 @@
 @import "./styles/layout.css";
 @import "./styles/auth.css";
 @import "./components/lobby/Lobby.css";
-@import "./styles/game.css";
+@import "./components/game/GameScore.css";
+@import "./components/game/HungarianCard.css";
+@import "./components/game/GameTable.css";
 
 :root {
   color-scheme: dark;
@@ -14,6 +16,23 @@
   --text: #f4f0e6;
   --muted: #9aa99d;
   --border: rgba(216, 180, 106, 0.2);
+
+  /* Game theme */
+  --game-text: #f7f5ef;
+  --game-panel: #1d2125;
+  --game-input: #15191d;
+  --game-accent: #e7c66b;
+  --game-control-border: #50575e;
+  --game-control-bg: #353b41;
+  --game-control-text: #f0e5c7;
+  --game-score-border: #555b62;
+  --game-score-total-bg: #292e34;
+  --game-panel-border: #62676c;
+  --game-card-selection: #f2c14e;
+  --game-declaration-text: #f3dfaa;
+  --game-card-width: 96px;
+  --game-card-height: 154px;
+  --game-card-ratio: 181 / 293;
 }
 
 * {

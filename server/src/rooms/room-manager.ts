@@ -20,7 +20,7 @@ export type Room = {
   minRating: number;
   turnDuration: 15 | 30 | 45;
   gameType: "prolaz" | "dosta";
-  targetScore: 501 | 701 | 1001;
+  targetScore: 201 | 501 | 701 | 1001;
 };
 
 const ROOM_CHARACTERS = "0123456789";
@@ -61,7 +61,7 @@ class RoomManager {
     rating = 0,
     turnDuration: 15 | 30 | 45 = 30,
     gameType: "prolaz" | "dosta" = "prolaz",
-    targetScore: 501 | 701 | 1001 = 1001,
+    targetScore: 201 | 501 | 701 | 1001 = 1001,
   ): Room {
     if (pendingUsernameChanges.has(userId)) throw new Error("Pričekaj završetak promjene nadimka.");
     if (this.playerRooms.has(socketId)) {
@@ -245,6 +245,17 @@ class RoomManager {
     );
   }
 
+  // Ponovno poveži postojeće mjesto s novom autentificiranom vezom.
+  reconnectPlayer(userId: number, oldSocketId: string, newSocketId: string): Room | undefined {
+    const room = this.getPlayerRoom(oldSocketId);
+    const player = room?.players.find(p => p.userId === userId && p.id === oldSocketId);
+    if (!room || !player || this.playerRooms.has(newSocketId)) return undefined;
+    player.id = newSocketId;
+    this.playerRooms.delete(oldSocketId);
+    this.playerRooms.set(newSocketId, room.code);
+    return room;
+  }
+
   returnToLobby(roomCode: string): Room | undefined {
     const room = this.getRoom(roomCode);
 
@@ -364,6 +375,19 @@ class RoomManager {
     room.status = "playing";
 
     return room;
+  }
+
+  listActiveGames() {
+    return Array.from(this.rooms.values())
+      .filter((room) => room.status === "playing")
+      .flatMap((room) => {
+        const host = room.players.find((player) => player.isHost);
+        return host ? [{
+          hostName: host.username,
+          playerCount: room.players.length,
+          maxPlayers: room.maxPlayers,
+        }] : [];
+      });
   }
 
   // Sve slobodne sobe su vidljive, ali kod privatne sobe ostaje tajan.

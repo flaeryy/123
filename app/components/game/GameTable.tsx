@@ -5,32 +5,13 @@ import { playSound } from "../../hooks/useSound";
 import SoundToggle from "../common/SoundToggle";
 import HungarianCard from "./HungarianCard";
 import GameToast from "./GameToast";
-import "./GameTable.css";
 import { GameDialogs } from "./GameDialogs/GameDialogs";
 import ChatPanel from "../chat/ChatPanel";
 import SharedIpWarning from "../common/SharedIpWarning";
 import type { ChatMessage } from "../chat/chat.types";
 
-export type BelotSuit = "hearts" | "diamonds" | "clubs" | "spades";
-export type BelotRank = "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A";
-
-export type BelotCard = {
-  suit: BelotSuit;
-  rank: BelotRank;
-};
-
-export type TablePlayer = {
-  id: string;
-  username: string;
-  seat: 0 | 1 | 2 | 3;
-  isDealer?: boolean;
-  sameIpWarning?: boolean;
-};
-
-export type PlayedCard = {
-  playerNumber: number;
-  card: BelotCard;
-};
+import type { BelotSuit, BelotRank, BelotCard, TablePlayer, PlayedCard } from "../../types/belot";
+export type { BelotSuit, BelotRank, BelotCard, TablePlayer, PlayedCard } from "../../types/belot";
 
 type GameTableProps = {
   gameNotice?: string;
@@ -64,6 +45,7 @@ type GameTableProps = {
   }[];
   roundNumber?: number;
   matchWinnerTeam?: 1 | 2 | null;
+  belotDeclaration?: { playerNumber: 1 | 2 | 3 | 4; suit: BelotSuit };
   team1DeclarationPoints?: number;
   team2DeclarationPoints?: number;
   activeDeclarations?: {
@@ -239,6 +221,7 @@ export default function GameTable({
   roundHistory = [],
   roundNumber = 1,
   matchWinnerTeam = null,
+  belotDeclaration,
   team1DeclarationPoints = 0,
   team2DeclarationPoints = 0,
   activeDeclarations = [],
@@ -566,11 +549,16 @@ export default function GameTable({
 
             {phase === "finished" && matchWinnerTeam != null && (
               <div className="declaration-reveal" role="status" style={{ minHeight: 100, zIndex: 13, textAlign: "center" }}>
-                <strong style={{ color: "#e7c66b", fontSize: 14, letterSpacing: "0.12em" }}>KRAJ PARTIJE</strong>
+                <strong style={{ color: "#e7c66b", fontSize: belotDeclaration ? 28 : 14, letterSpacing: "0.12em" }}>{belotDeclaration ? "BELOT!" : "KRAJ PARTIJE"}</strong>
+                {belotDeclaration && (
+                  <span style={{ color: "#f8f5e9", fontWeight: 600 }}>
+                    {playerByNumber(belotDeclaration.playerNumber)?.username} ima svih 8 karata iste boje ({SUITS[belotDeclaration.suit].name}).
+                  </span>
+                )}
                 <span style={{ color: "#f8f5e9", fontSize: 18, fontWeight: 700 }}>
                   {players.filter(player => player.seat % 2 === (matchWinnerTeam === 1 ? 0 : 1)).map(player => player.username).join(" i ")} su pobijedili!
                 </span>
-                <span style={{ color: "#e7c66b" }}>{team1MatchScore} : {team2MatchScore}</span>
+                <span style={{ color: "#e7c66b" }}>{belotDeclaration ? "Automatska pobjeda" : `${team1MatchScore} : ${team2MatchScore}`}</span>
               </div>
             )}
 

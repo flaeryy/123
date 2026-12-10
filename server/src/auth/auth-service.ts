@@ -67,6 +67,24 @@ async function createSession(account: {
   };
 }
 
+// Provjera prije odabira profila; ne stvara račun niti šalje e-mail.
+export async function checkRegistrationEmail(email: string) {
+  email = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    throw new AuthError(400, "E-mail adresa nije ispravna.");
+  }
+  const existingEmail = await db
+    .select({ id: accounts.id })
+    .from(accounts)
+    .where(eq(accounts.email, email))
+    .limit(1);
+
+  if (existingEmail.length > 0) {
+    throw new AuthError(409, "E-mail adresa je već registrirana.");
+  }
+  return { success: true };
+}
+
 // Registracija novog korisnika
 export async function registerUser(
   username: string,
@@ -100,15 +118,7 @@ export async function registerUser(
     throw new AuthError(409, "Korisničko ime je već zauzeto.");
   }
 
-  const existingEmail = await db
-    .select({ id: accounts.id })
-    .from(accounts)
-    .where(eq(accounts.email, email))
-    .limit(1);
-
-  if (existingEmail.length > 0) {
-    throw new AuthError(409, "E-mail adresa je već registrirana.");
-  }
+  await checkRegistrationEmail(email);
 
   const passwordHash = await hashPassword(password);
   const verification = createEmailVerificationToken();

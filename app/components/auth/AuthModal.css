@@ -5,3 +5,42 @@
 .belot-auth-modal form{display:flex;flex-direction:column;gap:15px}.belot-auth-modal label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:650;min-width:0}.belot-auth-modal input{width:100%;border:1px solid #dfe7e2;border-radius:12px;background:#f7f9f8;color:#182b24;padding:13px;font:inherit;outline:none}.belot-auth-modal input:focus{border-color:#079669;box-shadow:0 0 0 3px #07966920}
 .belot-auth-identity{display:flex;align-items:center;gap:12px;background:#f7f9f8;border:1px solid #e1e8e4;border-radius:16px;padding:12px}.belot-auth-identity img{width:58px;height:58px;border-radius:12px;object-fit:cover}.belot-auth-identity label{flex:1}.belot-auth-label{font-size:13px;font-weight:650}.belot-auth-avatars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.belot-auth-avatars button{padding:3px;border:2px solid transparent;border-radius:14px;background:#eef5f0;cursor:pointer;aspect-ratio:1}.belot-auth-avatars button.selected{border-color:#079669;box-shadow:0 0 0 2px #07966920}.belot-auth-avatars img{width:100%;height:100%;object-fit:contain;border-radius:10px}
 .belot-auth-actions{display:flex;gap:10px;margin-top:8px}.belot-auth-actions button{border:0;border-radius:13px;padding:14px 18px;font-weight:700;cursor:pointer;background:#edf3ef;color:#30483a}.belot-auth-actions button[type=submit]{flex:1;background:#087d4b;color:white}.belot-auth-modal button:disabled{opacity:.55;cursor:wait}.belot-auth-switch{text-align:center;font-size:13px;color:#718078;margin-top:18px}.belot-auth-switch button{border:0;background:none;color:#087d4b;font-weight:700;cursor:pointer}.belot-auth-error,.belot-auth-message{font-size:13px;margin:0;padding:10px;border-radius:8px;background:#fff0f0;color:#a52a2a}.belot-auth-message{background:#e8f7ed;color:#176b3e}@media(max-width:480px){.belot-auth-modal{padding:20px}.belot-auth-modal h2{font-size:22px}}
+
+.belot-auth-password {
+  position: relative;
+  display: block;
+}
+
+.belot-auth-password input {
+  padding-right: 48px;
+}
+
+.belot-auth-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #718078;
+  cursor: pointer;
+}
+
+.belot-auth-password-toggle:hover {
+  color: #087d4b;
+}
+
+.belot-auth-password-toggle:focus-visible {
+  outline: 2px solid #079669;
+  outline-offset: -2px;
+}
+
+.belot-auth-password-toggle svg {
+  width: 20px;
+  height: 20px;
+}

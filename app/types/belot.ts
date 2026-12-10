@@ -1,8 +1,23 @@
-import type {
-  BelotCard,
-  BelotSuit,
-  PlayedCard,
-} from "../components/game/GameTable";
+export type BelotSuit = "hearts" | "diamonds" | "clubs" | "spades";
+export type BelotRank = "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A";
+
+export type BelotCard = {
+  suit: BelotSuit;
+  rank: BelotRank;
+};
+
+export type TablePlayer = {
+  id: string;
+  username: string;
+  seat: 0 | 1 | 2 | 3;
+  isDealer?: boolean;
+  sameIpWarning?: boolean;
+};
+
+export type PlayedCard = {
+  playerNumber: number;
+  card: BelotCard;
+};
 
 export type ClientGamePlayer = {
   playerNumber: 1 | 2 | 3 | 4;
@@ -33,22 +48,33 @@ export type ClientGameState = {
   trumpTurnPlayerNumber: 1 | 2 | 3 | 4;
   declarationTurnPlayerNumber: 1 | 2 | 3 | 4 | null;
   completedDeclarationPlayers: number[];
+  declarationAnnouncements?: { playerNumber: number; points: number[] }[];
   roundNumber: number;
   dealerPlayerNumber: 1 | 2 | 3 | 4;
   team1MatchScore: number;
   team2MatchScore: number;
+  roundHistory: {
+    roundNumber: number;
+    team1: number;
+    team2: number;
+  }[];
   matchWinnerTeam: 1 | 2 | null;
+  belotDeclaration?: { playerNumber: 1 | 2 | 3 | 4; suit: BelotSuit };
   team1DeclaredPoints: number;
   team2DeclaredPoints: number;
-  activeDeclaration: {
+  team1Bela: number;
+  team2Bela: number;
+  belaAnnouncedBy?: 1 | 2 | 3 | 4 | null;
+  activeDeclarations: {
     playerNumber: 1 | 2 | 3 | 4;
     cards: BelotCard[];
     points: number;
-  } | null;
+  }[];
   finalScore: {
     team1: number;
     team2: number;
     winningTeam: 1 | 2 | null;
+    contractMade?: boolean;
     declarationPoints: number;
   } | null;
   currentPlayerNumber: number;
@@ -68,6 +94,7 @@ export type AuthResponse = {
   success?: boolean;
   message?: string;
   sessionToken?: string;
+  needsProfile?: boolean;
   user?: User;
 };
 
@@ -94,14 +121,19 @@ export type Room = {
   minRating: number;
   turnDuration: 15 | 30 | 45;
   gameType: "prolaz" | "dosta";
-  targetScore: 501 | 701 | 1001;
+  targetScore: 201 | 501 | 701 | 1001;
+};
+
+export type ActiveGame = {
+  hostName: string;
+  playerCount: number;
+  maxPlayers: number;
 };
 
 export type RoomResponse = {
+  activeGames?: ActiveGame[];
   success: boolean;
   message?: string;
   room?: Room;
   rooms?: Room[];
 };
-
-export type { BelotCard, BelotSuit, PlayedCard };

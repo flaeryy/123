@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Room } from "../../types/belot";
+import type { Room , ActiveGame } from "../../types/belot";
 import RoomCard from "./RoomCard";
+import ActiveGames from "./ActiveGames";
 import "./Lobby.css";
 
 type LobbyProps = {
   publicRooms: Room[];
+  activeGames: ActiveGame[];
   loading: boolean;
   socketConnected: boolean;
   currentRoomExists: boolean;
@@ -16,7 +18,7 @@ type LobbyProps = {
   onPublicChange: (value: boolean) => void;
   onMinRatingChange: (value: string) => void;
   onRoomCodeChange: (value: string) => void;
-  onCreateRoom: (settings: { turnDuration: 15 | 30 | 45; gameType: "prolaz" | "dosta"; targetScore: 501 | 701 | 1001 }) => void;
+  onCreateRoom: (settings: { turnDuration: 15 | 30 | 45; gameType: "prolaz" | "dosta"; targetScore: 201 | 501 | 701 | 1001 }) => void;
   onJoinRoom: (code?: string) => void;
   onOpenProfile?: (userId: number, anchor?: DOMRect) => void;
   onCloseProfile?: () => void;
@@ -26,6 +28,7 @@ type ActivePanel = "create" | "join" | null;
 
 export default function Lobby({
   publicRooms,
+  activeGames,
   loading,
   socketConnected,
   currentRoomExists,
@@ -42,7 +45,7 @@ export default function Lobby({
   // Samo frontend: opcije jos nisu dio create_room zahtjeva ni servera.
   const [turnDuration, setTurnDuration] = useState<15 | 30 | 45>(30);
   const [gameType, setGameType] = useState<"prolaz" | "dosta">("prolaz");
-  const [targetScore, setTargetScore] = useState<501 | 701 | 1001>(1001);
+  const [targetScore, setTargetScore] = useState<201 | 501 | 701 | 1001>(1001);
 
   const closePanel = () => setActivePanel(null);
 
@@ -208,11 +211,12 @@ export default function Lobby({
                       <select
                         id="lobby-target-score"
                         value={targetScore}
-                        onChange={(event) => setTargetScore(Number(event.target.value) as 501 | 701 | 1001)}
+                        onChange={(event) => setTargetScore(Number(event.target.value) as 201 | 501 | 701 | 1001)}
                       >
                         <option value={1001}>1001 bod</option>
                         <option value={701}>701 bod</option>
                         <option value={501}>501 bod</option>
+                         <option value={201}>201 bod (test)</option>
                       </select>
                     </div>
                   </div>
@@ -301,6 +305,7 @@ export default function Lobby({
       )}
 
       {/* POPIS SOBA */}
+      <div className="belot-room-columns">
       <section className="lobby-available-section">
         <div className="lobby-available-heading">
           <h2>Lista slobodnih igara</h2>
@@ -329,6 +334,8 @@ export default function Lobby({
           )}
         </div>
       </section>
+      <ActiveGames games={activeGames} />
+      </div>
     </div>
   );
 }

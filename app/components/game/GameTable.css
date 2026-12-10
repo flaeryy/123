@@ -1,3 +1,464 @@
+/* Base game styles (previously app/styles/game.css). */
+.belot-game {
+  min-height: 100vh;
+  color: #f8f5e9;
+  background: linear-gradient(180deg, #0f2a20 0%, #0c221b 100%);
+}
+
+.belot-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+
+.belot-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.belot-main-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.red-suit {
+  color: #c62828;
+}
+
+.black-suit {
+  color: #171717;
+}
+
+.belot-hand-area {
+  width: 100%;
+  background: #1a382b;
+  border: 1px solid #496750;
+}
+
+@media (width <= 900px) {
+  .belot-layout {
+    grid-template-columns: 1fr;
+  }
+
+  }
+
+@media (width <= 650px) {
+  .belot-game {
+    padding: 12px;
+    gap: 15px;
+  }
+
+  .belot-hand {
+    gap: 4px;
+  }
+
+}
+
+.trump-controls {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(20, 45, 34, 0.9);
+  color: white;
+  text-align: center;
+}
+
+.trump-controls > strong {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.trump-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.suit-button {
+  width: 54px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.suit-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.suit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.suit-button img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+
+.trump-buttons .pass-trump-button {
+  min-width: 72px;
+  padding: 0 14px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9px;
+  background: #713d35;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trump-buttons .pass-trump-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.red-suit {
+  color: #d71936;
+}
+
+.black-suit {
+  color: #171717;
+}
+
+.bela-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 18, 15, 0.45);
+}
+
+.bela-confirmation-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(320px, 100%);
+  box-sizing: border-box;
+  padding: 14px 12px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 9px;
+  background: rgba(220, 242, 235, 0.97);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  text-align: center;
+}
+
+.bela-confirmation-card > p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 24px;
+  margin: 0 0 12px;
+  padding: 0;
+  color: #273b39;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.bela-confirmation-actions {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bela-confirmation-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 5px 10px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 9px;
+  background: #64a9c4;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bela-confirmation-actions button:hover:not(:disabled) {
+  background: #438eae;
+}
+
+.bela-confirmation-actions button:focus-visible {
+  outline: 3px solid #185c73;
+  outline-offset: 2px;
+}
+
+@media (width <= 600px) {
+
+  .belot-hand {
+    gap: 2px;
+    overflow-x: auto;
+    padding: 12px 4px;
+  }
+
+  .trump-buttons button {
+    min-width: 90px;
+  }
+}
+
+/* Igralište preko cijelog ekrana */
+.page-shell:has(.belot-game) {
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+}
+
+.hero:has(.belot-game) {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-panel:has(.belot-game) {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.logged-in:has(.belot-game) {
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+/* Glavni prostor igre */
+.belot-game {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  background: radial-gradient(
+    ellipse at center,
+    #079b69 0%,
+    #007c50 65%,
+    #075b3d 100%
+  );
+}
+
+/* Zaglavlje igre */
+
+/* Stol zauzima sav raspoloživ prostor */
+
+/* Karte igrača pri dnu */
+.belot-hand-area {
+  flex: 0 0 auto;
+  width: 100%;
+  border: 2px solid #e8e5d8;
+  background: #164c39;
+}
+
+.belot-hand {
+  flex-wrap: nowrap;
+  overflow-y: visible;
+}
+
+/* Kontrole aduta */
+.trump-controls {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 10px;
+}
+
+/* Na manjim ekranima */
+@media (width <= 700px) {
+  .belot-game {
+    padding: 5px;
+    gap: 5px;
+  }
+
+}
+
+/* Originalne mađarice na stolu */
+
+.hand-hungarian-card {
+  flex: 0 0 auto;
+}
+
+.belot-hand {
+  display: flex;
+  align-items: flex-end;
+  overflow-x: auto;
+}
+
+@media (width <= 700px) {
+  .hand-hungarian-card .hungarian-card {
+    width: 53px;
+    height: 86px;
+  }
+
+  }
+
+/* Okrugli stol za prikaz štiha i zvanja aduta */
+.belot-game {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: 10px 12px;
+  gap: 10px;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #08704f 0%,
+    #0c3025 65%,
+    #091d16 100%
+  );
+}
+
+.belot-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: minmax(190px, 235px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.belot-sidebar {
+  min-height: 0;
+  gap: 10px;
+}
+
+.belot-main-panel {
+  min-width: 0;
+  min-height: 0;
+  gap: 9px;
+}
+
+.player-info strong,
+
+.belot-hand-area {
+  max-width: none;
+  padding: 6px 12px;
+  border-color: rgba(232, 229, 216, 0.58);
+  border-radius: 10px;
+}
+
+.belot-hand {
+  min-height: 100px;
+}
+
+.hand-hungarian-card .hungarian-card {
+  width: clamp(56px, 6vw, 82px);
+  height: clamp(90px, 10vw, 128px);
+}
+
+@media (width <= 900px) {
+  .belot-game {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .belot-layout {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .belot-main-panel {
+    order: 1;
+  }
+
+  .belot-sidebar {
+    order: 2;
+    min-height: 300px;
+  }
+
+}
+
+@media (width <= 560px) {
+  .belot-game {
+    padding: 6px;
+    gap: 7px;
+  }
+
+  .hand-hungarian-card .hungarian-card {
+    width: clamp(42px, 12vw, 56px);
+    height: clamp(68px, 19vw, 90px);
+  }
+
+  .belot-hand-area {
+    padding: 5px 7px;
+  }
+}
+
+/* Sužena i centrirana zona karata */
+.belot-hand-area {
+  width: min(100%, 850px);
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 14px;
+}
+
+/* Malo veće karte u ruci */
+.belot-hand {
+  justify-content: center;
+  gap: 9px;
+  padding: 20px 8px 12px;
+}
+
+.hand-hungarian-card .hungarian-card {
+  width: var(--game-card-width);
+  height: var(--game-card-height);
+}
+
+/* Adut u gornjem lijevom kutu stola */
+
+/* Prilagodba mobitelima */
+@media (width <= 700px) {
+  .belot-hand-area {
+    width: 100%;
+    max-width: 100%;
+    padding: 5px 7px;
+  }
+
+  .belot-hand {
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .hand-hungarian-card .hungarian-card {
+    width: clamp(48px, 13vw, 62px);
+    height: clamp(76px, 20vw, 98px);
+  }
+
+}
+
+/* Malo veće odigrane karte na stolu */
+
+/* Prilagodba za mobitele */
+
+/* Game table and current layout overrides. Keep this section after base styles. */
 /* ========================================
    BELOT - GAME TABLE
    ======================================== */
@@ -82,7 +543,7 @@
   gap: 5px;
   width: max-content;
   max-width: 22%;
-  color: #f3dfaa;
+  color: var(--game-declaration-text);
 }
 .belot-trump-indicator img {
   display: block;
@@ -211,7 +672,7 @@
   box-shadow: none;
 }
 .belot-table-wrapper .table-player.active-player .player-avatar {
-  border-color: #e7c66b;
+  border-color: var(--game-accent);
   box-shadow: 0 0 16px rgba(231, 198, 107, 0.7);
 }
 .belot-table-wrapper .table-player .turn-indicator {
@@ -249,14 +710,14 @@
   left: 50%;
   right: auto;
   bottom: auto;
-  width: 96px;
+  width: var(--game-card-width);
   transform-origin: center center;
   animation: belot-natural-throw 380ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
 }
 
 .belot-table .played-card .hungarian-card {
-  width: 96px;
-  height: 154px;
+  width: var(--game-card-width);
+  height: var(--game-card-height);
 }
 
 .belot-table .played-card > span {
@@ -335,108 +796,8 @@
   border-radius: 16px;
 }
 
-.hand-hungarian-card.hidden-hand-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 154px;
-  flex: 0 0 auto;
-}
-
-.hidden-hand-card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  border-radius: 8px;
-}
-
-/* PREGLED CIJELE PARTIJE */
-
-.round-history-toggle {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 8px;
-  margin-top: 5px;
-  border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  background: transparent;
-  color: #d8c99e;
-  font-size: 12px;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.round-history-toggle:hover {
-  color: #ffffff;
-}
-
-.round-history {
-  padding: 5px 8px 10px;
-  animation: roundHistoryOpen 0.2s ease;
-}
-
-.round-history-header,
-.round-history-row,
-.round-history-total {
-  display: grid;
-  grid-template-columns: 1fr 45px 45px;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 0;
-  font-size: 12px;
-  text-align: right;
-}
-
-.round-history-header {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
-  text-transform: uppercase;
-}
-
-.round-history-header span:first-child,
-.round-history-row span,
-.round-history-total strong:first-child {
-  text-align: left;
-}
-
-.round-history-row {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  color: #eee9d9;
-}
-
-.round-history-total {
-  margin-top: 5px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  color: #e6d29b;
-}
-
-.round-history-empty {
-  padding: 12px 0;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 11px;
-  text-align: center;
-}
-
-@keyframes roundHistoryOpen {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* RESPONSIVE */
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .belot-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -531,11 +892,6 @@
     width: clamp(48px, 13vw, 62px);
     height: clamp(76px, 20vw, 98px);
   }
-  .belot-table-wrapper .belot-table-wrapper .table-player .dealer-badge {
-    width: 17px;
-    height: 17px;
-    font-size: 9px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -546,9 +902,6 @@
         calc(-50% + var(--offset-y))
       )
       rotate(var(--rotation));
-  }
-  .round-history {
-    animation: none;
   }
 }
 
@@ -608,7 +961,7 @@
 }
 
 /* Centriranje igraceve ruke u odnosu na stol (desktop). */
-@media (min-width: 901px) {
+@media (width >= 901px) {
   .belot-main-panel > .belot-hand-area {
     width: min(850px, calc(100% - 280px));
     max-width: none;
@@ -626,17 +979,17 @@
   .belot-main-panel > .belot-hand-area .hand-hungarian-card .hungarian-card {
     width: clamp(68px, 7vw, 100px);
     height: auto;
-    aspect-ratio: 181 / 293;
+    aspect-ratio: var(--game-card-ratio);
   }
 
   .belot-main-panel > .belot-hand-area .hand-hungarian-card.hidden-hand-card {
     width: clamp(68px, 7vw, 100px);
     height: auto;
-    aspect-ratio: 181 / 293;
+    aspect-ratio: var(--game-card-ratio);
   }
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .belot-main-panel > .belot-hand-area {
     transform: none;
     width: min(100%, 850px);
@@ -763,7 +1116,7 @@
   overflow-x: auto;
 }
 
-@media (min-width: 901px) {
+@media (width >= 901px) {
   .belot-main-panel > .belot-hand-area {
     width: max-content;
     max-width: calc(100% - 16px);
@@ -774,26 +1127,23 @@
     justify-content: flex-start;
     padding: 26px 2px 2px;
   }
-}
 
-@media (max-width: 900px) {
-  .belot-main-panel > .belot-hand-area {
-    width: max-content;
-    max-width: calc(100% - 12px);
-    padding: 6px;
-    margin: 12px auto 0;
-  }
-}
+  /* Centriranje ruke prema sredisnjoj osi stola, ne cijelog prozora. */
 
-/* Centriranje ruke prema sredisnjoj osi stola, ne cijelog prozora. */
-@media (min-width: 901px) {
   .belot-main-panel > .belot-hand-area {
     position: relative;
     left: 124.5px; /* (sidebar 235px + razmak 14px) / 2 */
   }
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
+  .belot-main-panel > .belot-hand-area {
+    width: max-content;
+    max-width: calc(100% - 12px);
+    padding: 6px;
+    margin: 12px auto 0;
+  }
+
   .belot-main-panel > .belot-hand-area {
     left: 0;
   }
@@ -823,7 +1173,7 @@
 .belot-table-wrapper .player-declaration-cards .played-hungarian-card .hungarian-card {
   width: clamp(36px, 4vw, 54px);
   height: auto;
-  aspect-ratio: 181 / 293;
+  aspect-ratio: var(--game-card-ratio);
 }
 
 .belot-table-wrapper .player-top .player-declaration-cards {
@@ -962,14 +1312,14 @@
 .belot-game .belot-main-panel > .belot-hand-area .hand-hungarian-card.hidden-hand-card {
   width: clamp(24px, calc((100vw - 500px) / 8), 100px);
   height: auto;
-  aspect-ratio: 181 / 293;
+  aspect-ratio: var(--game-card-ratio);
 }
 .belot-game .belot-table-wrapper .player-bottom {
   left: max(0px, calc(50% - 425px));
   bottom: -35px;
   transform: translateX(calc(-100% - 15px));
 }
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .belot-game .belot-main-panel {
     --local-hand-width: calc(100% - 110px);
   }
@@ -1057,41 +1407,15 @@
 .game-only-page .belot-game,
 .belot-game {
   background: radial-gradient(ellipse at 55% 35%, #353a40 0%, #292d32 52%, #202428 100%);
-  color: #f7f5ef;
-}
-.belot-game .belot-sidebar-card {
-  background: #1d2125;
-  color: #f7f5ef;
-  border-color: #62676c;
-}
-.belot-game .result-table,
-.belot-game .result-header,
-.belot-game .round-history-toggle,
-.belot-game .round-history {
-  background: #191d21;
-  color: #f7f5ef;
-  border-color: #555b62;
-}
-.belot-game .result-row {
-  background: #343a40;
-  color: #fff;
-  border-color: #555b62;
-}
-.belot-game .result-row.total-row {
-  background: #292e34;
-}
-.belot-game .round-history-header,
-.belot-game .round-history-row {
-  background: #292e34;
-  color: #f7f5ef;
+  color: var(--game-text);
 }
 .belot-game .belot-sidebar .game-chat-panel {
-  background: #1d2125;
+  background: var(--game-panel);
   border-color: #50565c;
-  color: #f7f5ef;
+  color: var(--game-text);
 }
 .belot-game .game-chat-input-row input {
-  background: #15191d;
+  background: var(--game-input);
   border-color: #454b52;
 }
 .belot-game .belot-main-panel > .belot-hand-area {
@@ -1103,7 +1427,7 @@
 .belot-game .profile-name-button:hover,
 .belot-game .profile-name-button:focus-visible {
   color: #fff;
-  text-shadow: 0 1px 3px #15191d;
+  text-shadow: 0 1px 3px var(--game-input);
   text-decoration: none;
 }
 
@@ -1193,7 +1517,7 @@
     min-width: 0;
     max-width: 100%;
     height: auto;
-    aspect-ratio: 181 / 293;
+    aspect-ratio: var(--game-card-ratio);
   }
   .belot-game .belot-sidebar {
     width: 100%;
@@ -1226,19 +1550,19 @@
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid #50575e;
+    border: 1px solid var(--game-control-border);
     border-radius: 10px;
-    background: #353b41;
-    color: #f0e5c7;
+    background: var(--game-control-bg);
+    color: var(--game-control-text);
     cursor: pointer;
     font-size: 24px;
   }
   .game-mobile-tool[aria-expanded="true"] {
-    border-color: #e7c66b;
-    color: #e7c66b;
+    border-color: var(--game-accent);
+    color: var(--game-accent);
   }
   .game-mobile-tool:focus-visible {
-    outline: 2px solid #e7c66b;
+    outline: 2px solid var(--game-accent);
     outline-offset: 2px;
   }
   .game-mobile-unread {
@@ -1247,7 +1571,7 @@
     right: 3px;
     width: 9px;
     height: 9px;
-    border: 1px solid #353b41;
+    border: 1px solid var(--game-control-bg);
     border-radius: 50%;
     background: #f2c85b;
   }
@@ -1281,7 +1605,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     background: #24292e;
-    border-right: 1px solid #50575e;
+    border-right: 1px solid var(--game-control-border);
     box-shadow: 8px 0 28px rgba(0, 0, 0, .3);
   }
   .game-mobile-panel-header {
@@ -1289,7 +1613,7 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: space-between;
-    color: #f0e5c7;
+    color: var(--game-control-text);
     font-size: 16px;
   }
   .belot-game .mobile-panel-score > .game-chat-panel,
@@ -1318,7 +1642,7 @@
 }
 
 /* Tablet: stalni sidebar kao na desktopu, uz kompaktniji stol. */
-@media (min-width: 768px) and (max-width: 1100px) {
+@media (width >= 768px) and (width <= 1100px) {
   .belot-game {
     padding: 12px;
   }
@@ -1402,7 +1726,7 @@
     min-width: 0;
     max-width: 100%;
     height: auto;
-    aspect-ratio: 181 / 293;
+    aspect-ratio: var(--game-card-ratio);
   }
   .belot-game .belot-table .played-card,
   .belot-game .belot-table .played-card .hungarian-card {
@@ -1410,7 +1734,7 @@
   }
   .belot-game .belot-table .played-card .hungarian-card {
     height: auto;
-    aspect-ratio: 181 / 293;
+    aspect-ratio: var(--game-card-ratio);
   }
 }
 
@@ -1422,9 +1746,9 @@
   max-width: 150px;
   padding: 5px 9px;
   border-radius: 7px;
-  background: #1d2125;
-  color: #f3dfaa;
-  border: 1px solid #62676c;
+  background: var(--game-panel);
+  color: var(--game-declaration-text);
+  border: 1px solid var(--game-panel-border);
   font-size: 13px;
   font-weight: 700;
   text-align: center;
@@ -1450,7 +1774,7 @@
   left: 50%;
   transform: translateX(-50%);
 }
-@media (max-width: 1100px) {
+@media (width <= 1100px) {
   .belot-table .player-declaration-announcement {
     font-size: 11px;
     max-width: 100px;
@@ -1467,7 +1791,7 @@
   container-type: inline-size;
 }
 .belot-game .belot-table .played-cards {
-  --played-width: min(96px, 17cqw);
+  --played-width: min(var(--game-card-width), 17cqw);
   --played-height: calc(var(--played-width) * 293 / 181);
   --played-distance-x: calc(var(--played-width) + 8px);
   --played-distance-y: calc(var(--played-height) / 2 + 5px);

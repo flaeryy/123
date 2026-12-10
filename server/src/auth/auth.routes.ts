@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import {
   AuthError,
   registerUser,
+  checkRegistrationEmail,
   verifyEmail,
   loginUser,
   loginWithGoogle,
@@ -32,6 +33,50 @@ type VerifyQuery = {
 
 // Registracija svih ruta za autentifikaciju
 export function registerAuthRoutes(app: FastifyInstance) {
+
+  // Ograničenje provjera po IP adresi, uz ograničenu memoriju.
+  const emailChecks = new Map<string, { count: number; expiresAt: number }>();
+  const checkWindowMs = 60_000;
+  const maxChecks = 5;
+  let nextCleanup = 0;
+
+  app.post<{ Body: { email: string } }>("/auth/check-email", async (request, reply) => {
+    const now = Date.now();
+    if (now >= nextCleanup) {
+      for (const [ip, entry] of emailChecks) {
+        if (entry.expiresAt <= now) emailChecks.delete(ip);
+      }
+      nextCleanup = now + checkWindowMs;
+    }
+    const ip = request.ip;
+    let entry = emailChecks.get(ip);
+    if (!entry || entry.expiresAt <= now) {
+      if (!entry && emailChecks.size >= 10_000) {
+        return reply.code(503).send({ success: false, message: "Pokušaj ponovno za minutu." });
+      }
+      entry = { count: 0, expiresAt: now + checkWindowMs };
+      emailChecks.set(ip, entry);
+    }
+    if (entry.count >= maxChecks) {
+      return reply.header("Retry-After", String(Math.ceil((entry.expiresAt - now) / 1000)))
+        .code(429).send({ success: false, message: "Previše pokušaja. Pokušaj ponovno za minutu." });
+    }
+    entry.count += 1;
+
+    try {
+      const email = request.body?.email;
+      if (typeof email !== "string") {
+        throw new AuthError(400, "Unesi e-mail adresu.");
+      }
+      return reply.send(await checkRegistrationEmail(email));
+    } catch (error) {
+      if (error instanceof AuthError) {
+        return reply.code(error.statusCode).send({ success: false, message: error.message });
+      }
+      request.log.error(error);
+      return reply.code(500).send({ success: false, message: "Provjera e-maila nije uspjela." });
+    }
+  });
 
   // Registracija novog korisnika
   app.post<{ Body: RegisterBody }>("/auth/register", async (request, reply) => {

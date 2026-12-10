@@ -22,3 +22,13 @@ test("Izjednacenje na ciljnom rezultatu ne proglasava pobjednika", () => {
   assert.equal(checkDostaWinner(dosta, 501, 501), null);
   assert.equal(checkProlazWinner(prolaz, 1001, 1001), null);
 });
+
+
+test("Kratki mec do 201 bod: DOSTA i PROLAZ", () => {
+  const shortDosta: MatchSettings = { ...dosta, targetScore: 201 };
+  const shortProlaz: MatchSettings = { ...prolaz, targetScore: 201 };
+  assert.equal(checkDostaWinner(shortDosta, 200, 190), null);
+  assert.equal(checkDostaWinner(shortDosta, 201, 190), 1);
+  assert.equal(checkProlazWinner(shortProlaz, 200, 201), 2);
+  assert.equal(checkProlazWinner(shortProlaz, 201, 201), null);
+});
