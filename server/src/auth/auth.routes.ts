@@ -1,5 +1,6 @@
 
 import type { FastifyInstance } from "fastify";
+import { registerPasswordResetRoutes } from "./password-reset.routes.js";
 
 import {
   AuthError,
@@ -33,6 +34,7 @@ type VerifyQuery = {
 
 // Registracija svih ruta za autentifikaciju
 export function registerAuthRoutes(app: FastifyInstance) {
+  registerPasswordResetRoutes(app);
 
   // Ograničenje provjera po IP adresi, uz ograničenu memoriju.
   const emailChecks = new Map<string, { count: number; expiresAt: number }>();

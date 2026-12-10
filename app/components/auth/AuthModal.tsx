@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent, type RefObject } from "react";
 import "./AuthModal.css";
+import Link from "next/link";
 
 type Props = {
   mode: "login" | "register"; step: 1 | 2; pending: boolean;
@@ -69,6 +70,7 @@ export default function AuthModal(p: Props) {
               </button>
             </span>
           </label>
+          {p.mode === "login" && <Link className="belot-forgot-link" href="/forgot-password">Zaboravili ste lozinku?</Link>}
         </> : <>
           <div className="belot-auth-identity"><img src={`/avatars/avatar-${String(p.avatarId).padStart(2,"0")}.png`} alt="Odabrani avatar"/><label>Tvoj nadimak<input autoFocus autoComplete="username" minLength={3} maxLength={30} required value={p.username} onChange={e => p.onUsername(e.target.value)}/></label></div>
           <span className="belot-auth-label">Odaberi avatar</span>

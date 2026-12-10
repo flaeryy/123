@@ -58,6 +58,14 @@ export const emailVerificationTokens = pgTable("email_verification_tokens", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Jednokratni token za resetiranje lozinke; najviše jedan aktivan po računu.
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  accountId: integer("account_id").primaryKey().references(() => accounts.id, { onDelete: "cascade" }),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Aktivne korisničke sesije
 export const sessions = pgTable("sessions", {
   id: serial("id").primaryKey(),
