@@ -338,7 +338,7 @@ export default function WaitingRoom({
                 disabled={loading || !socketConnected || settingsDraft !== null}
                 aria-pressed={myReady}
               >
-                {myReady ? "✓ Spreman sam — poništi" : "Spreman sam"}
+                {myReady ? "SPREMAN" : "NISAM SPREMAN"}
               </button>
               {isHost && allReady && (
                 <button
