@@ -107,6 +107,7 @@ export type Player = {
   isHost: boolean;
   isReady: boolean;
   rating: number;
+  avatarId?: number;
   seat: 1 | 2 | 3 | 4;
   sameIpWarning?: boolean;
 };

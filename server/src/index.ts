@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { Server } from "socket.io";
 import { pool } from "./db/index.js";
+import { roomManager } from "./rooms/room-manager.js";
 import { registerPublicRoutes } from "./routes/public.routes.js";
 import type { GameState } from "./game/game-engine.js";
 import { registerAuthRoutes } from "./auth/auth.routes.js";
@@ -50,7 +51,14 @@ const { turnTimers, stopTurnTimer, syncTurnTimer } = createGameTimerService(io, 
 const getPlayerGameView = createPlayerGameView(turnTimers, flaggedSocketIds);
 
 registerAuthRoutes(app);
-registerProfileRoutes(app, updateUsername);
+registerProfileRoutes(app, updateUsername, (userId, avatarId) => {
+  const room = roomManager.getUserRoom(userId);
+  const player = room?.players.find((member) => member.userId === userId);
+  if (!room || !player) return;
+  player.avatarId = avatarId;
+  io.to(room.code).emit("room_updated", roomWithIpWarnings(room));
+  io.emit("public_rooms_updated", roomManager.listPublicRooms());
+});
 registerSocketAuth(io);
 
 registerPublicRoutes(app);

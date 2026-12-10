@@ -85,7 +85,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
 
         // Rejting se uvijek dohvaća iz baze.
         const [user] = await db
-          .select({ rating: users.rating })
+          .select({ rating: users.rating, avatarId: users.avatarId })
           .from(users)
           .where(eq(users.id, userId))
           .limit(1);
@@ -104,6 +104,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
           (data.turnDuration as 15 | 30 | 45 | undefined) ?? 30,
           (data.gameType as "prolaz" | "dosta" | undefined) ?? "prolaz",
           (data.targetScore as 201 | 501 | 701 | 1001 | undefined) ?? 1001,
+          user.avatarId,
         );
 
         room = createdRoom;
@@ -233,7 +234,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
 
         // Rejting se uvijek dohvaća iz baze.
         const [user] = await db
-          .select({ rating: users.rating })
+          .select({ rating: users.rating, avatarId: users.avatarId })
           .from(users)
           .where(eq(users.id, userId))
           .limit(1);
@@ -266,6 +267,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
           authenticatedUser.username,
           cleanRoomCode,
           user.rating,
+          user.avatarId,
         );
 
         room = joinedRoom;

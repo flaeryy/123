@@ -23,7 +23,7 @@ function getBearerToken(header: string | undefined): string {
   return header?.startsWith("Bearer ") ? header.slice(7) : "";
 }
 
-export function registerProfileRoutes(app: FastifyInstance, onUsernameChanged?: (userId: number, username: string) => void) {
+export function registerProfileRoutes(app: FastifyInstance, onUsernameChanged?: (userId: number, username: string) => void, onAvatarChanged?: (userId: number, avatarId: number) => void) {
   // Pregled vlastitog ili tudeg profila. Nema povijesti partija.
   app.get<{ Params: { userId: string } }>("/profiles/:userId", async (request, reply) => {
     const userId = Number(request.params.userId);
@@ -116,6 +116,7 @@ export function registerProfileRoutes(app: FastifyInstance, onUsernameChanged?: 
       return reply.code(404).send({ success: false, message: "Igrac nije pronaden." });
     }
 
+    onAvatarChanged?.(session.userId, updated.avatarId);
     return { success: true, avatarId: updated.avatarId };
   });
 }

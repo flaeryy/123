@@ -7,6 +7,7 @@ export type Player = {
   isHost: boolean;
   isReady: boolean;
   rating: number;
+  avatarId: number;
   seat: 1 | 2 | 3 | 4;
 };
 
@@ -62,6 +63,7 @@ class RoomManager {
     turnDuration: 15 | 30 | 45 = 30,
     gameType: "prolaz" | "dosta" = "prolaz",
     targetScore: 201 | 501 | 701 | 1001 = 1001,
+    avatarId = 1,
   ): Room {
     if (pendingUsernameChanges.has(userId)) throw new Error("Pričekaj završetak promjene nadimka.");
     if (this.playerRooms.has(socketId)) {
@@ -98,6 +100,7 @@ class RoomManager {
           isHost: true,
           isReady: false,
           rating,
+          avatarId,
           seat: 1,
         },
       ],
@@ -124,6 +127,7 @@ class RoomManager {
     username: string,
     roomCode: string,
     rating: number,
+    avatarId = 1,
   ): Room {
     if (pendingUsernameChanges.has(userId)) throw new Error("Pričekaj završetak promjene nadimka.");
     if (this.playerRooms.has(socketId)) {
@@ -181,6 +185,7 @@ class RoomManager {
       isHost: false,
       isReady: false,
       rating,
+      avatarId,
       seat: freeSeat,
     };
 

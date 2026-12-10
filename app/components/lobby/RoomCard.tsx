@@ -1,7 +1,16 @@
 "use client";
 
 import "./RoomCard.css";
-import type { Room } from "../../types/belot";
+import type { Player, Room } from "../../types/belot";
+
+function PlayerAvatar({ player }: { player: Player | undefined }) {
+  const avatarId = player?.avatarId;
+  return typeof avatarId === "number" && Number.isInteger(avatarId) && avatarId >= 1 && avatarId <= 12 ? (
+    <img src={`/avatars/avatar-${String(avatarId).padStart(2, "0")}.png`} alt="" loading="lazy" decoding="async" />
+  ) : (
+    <span>{player?.username.charAt(0).toUpperCase() ?? "?"}</span>
+  );
+}
 
 type RoomCardProps = {
   room: Room;
@@ -38,7 +47,7 @@ export default function RoomCard({
       <div className="belot-room-info">
         <div className="belot-room-heading">
           <span className="belot-room-symbol" aria-hidden="true">
-            {room.isPublic ? "♣" : <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>}
+            <PlayerAvatar player={host} />
           </span>
           <div className="belot-room-heading-text">
             <strong className="belot-room-name">{host?.username ?? "Domaćin"}</strong>
@@ -50,9 +59,18 @@ export default function RoomCard({
           </div>
         </div>
         <div className="belot-room-settings" aria-label="Postavke partije">
-          <div className="belot-room-setting">⏱ {room.turnDuration ?? 30} sek/potez</div>
-          <div className="belot-room-setting">♣ {room.gameType === "dosta" ? "Dosta" : "Prolaz"}</div>
-          <div className="belot-room-setting">🏆 Do {room.targetScore ?? 1001}</div>
+          <span className="belot-room-setting">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m-3 0v3"/></svg>
+            {room.turnDuration ?? 30} sek/potez
+          </span>
+          <span className="belot-room-setting">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="3" width="13" height="17" rx="3"/><path d="M3 7v12a3 3 0 0 0 3 3h9M12.5 7l3 4-3 4-3-4z"/></svg>
+            {room.gameType === "dosta" ? "Dosta" : "Prolaz"}
+          </span>
+          <span className="belot-room-setting">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+            Do {room.targetScore ?? 1001}
+          </span>
         </div>
       </div>
 
@@ -66,7 +84,7 @@ export default function RoomCard({
               }`}
               aria-hidden="true"
             >
-              <svg
+              {room.players[index] ? <PlayerAvatar player={room.players[index]} /> : <svg
                 viewBox="0 0 24 24"
                 width="21"
                 height="21"
@@ -74,7 +92,7 @@ export default function RoomCard({
               >
                 <circle cx="12" cy="7" r="4" />
                 <path d="M4 21v-2c0-4 3.5-7 8-7s8 3 8 7v2H4z" />
-              </svg>
+              </svg>}
             </span>
           ))}
         </div>
