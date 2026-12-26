@@ -614,14 +614,14 @@ export function playCard(
     );
     finalScore = { ...finalScore, team1: finalScore.team1 + team1SweepBonus, team2: finalScore.team2 + team2SweepBonus };
   }
-  // Kod DOSTA rezultat se provjerava nakon svakog zavrsenog stiha.
-  // Zvanja i bela se pribrajaju jednom, kao dio trenutnog dijeljenja.
-  const dostaTeam1 = state.team1MatchScore + team1TrickPoints + state.team1DeclaredPoints + belaTeam1 + team1SweepBonus;
-  const dostaTeam2 = state.team2MatchScore + team2TrickPoints + state.team2DeclaredPoints + belaTeam2 + team2SweepBonus;
+  // Na osmom štihu cilj provjeravamo tek nakon obračuna pada, zvanja i bele.
+  // Prije toga DOSTA može završiti meč na temelju trenutačnih bodova.
+  const dostaTeam1 = state.team1MatchScore +
+    (finalScore?.team1 ?? (team1TrickPoints + state.team1DeclaredPoints + belaTeam1));
+  const dostaTeam2 = state.team2MatchScore +
+    (finalScore?.team2 ?? (team2TrickPoints + state.team2DeclaredPoints + belaTeam2));
   const dostaWinner = checkDostaWinner(state.matchSettings, dostaTeam1, dostaTeam2);
 
-  // Kod PROLAZ rezultat se upisuje tek nakon posljednjeg stiha.
-  // Kod DOSTA koji zavrsi ranije spremamo trenutne bodove bez dupliranja.
   const team1MatchScore = dostaWinner !== null
     ? dostaTeam1 : state.team1MatchScore + (finalScore?.team1 ?? 0);
   const team2MatchScore = dostaWinner !== null

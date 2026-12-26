@@ -13,6 +13,10 @@ function getPlayerGameView(state: GameState, socketId: string) {
     declarationHands,
     remainingCards,
     pendingDeclarations,
+    // Detalji svih zvanja ostaju na serveru. Klijentu šaljemo samo
+    // najavljene bodove i karte iz activeDeclarations tijekom prikaza.
+    declaredSequences,
+    declaredFourOfAKind,
     ...publicState
   } = state;
 
@@ -28,8 +32,8 @@ function getPlayerGameView(state: GameState, socketId: string) {
       playerNumber,
       points: [
         Math.max(0,
-          ...state.declaredSequences.filter(item => item.playerNumber === playerNumber).map(item => item.points),
-          ...state.declaredFourOfAKind.filter(item => item.playerNumber === playerNumber).map(item => item.points),
+          ...declaredSequences.filter(item => item.playerNumber === playerNumber).map(item => item.points),
+          ...declaredFourOfAKind.filter(item => item.playerNumber === playerNumber).map(item => item.points),
         ),
       ].filter(points => points > 0),
     })),
