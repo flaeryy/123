@@ -1455,7 +1455,6 @@
   }
   .belot-game .belot-table-wrapper > .belot-table {
     border-width: 5px;
-    /* Na visokim mobitelima proširi prostor za štih i zvanja po visini. */
     min-height: clamp(0px, 100dvh - 318px, 125vw);
   }
   .belot-game .belot-table-wrapper .table-player,
@@ -1528,6 +1527,43 @@
   .belot-game .belot-sidebar {
     width: 100%;
     min-width: 0;
+  }
+}
+
+/* Uspravni mobitel: dva reda po četiri karte, uz centriran zadnji red. */
+@media (width < 768px) and (orientation: portrait) {
+  .belot-game .belot-main-panel {
+    padding-top: clamp(30px, 100dvh - 200vw + 30px, 62px);
+    --hand-width: min(100%, 408px, clamp(194px, 120dvh - 486px, 56dvh - 88px));
+  }
+  .belot-game .belot-main-panel .belot-table-wrapper {
+    width: min(calc(100% - 48px), max(248px, calc(54dvh - 84px)));
+  }
+  .belot-game .belot-table-wrapper > .belot-table {
+    min-height: clamp(0px, calc(100dvh - 82vw - 200px), 110vw);
+  }
+  .belot-game .belot-main-panel > .belot-hand-area {
+    width: var(--hand-width);
+    margin-top: 70px;
+  }
+  .belot-game .belot-main-panel > .belot-hand-area .belot-hand {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 6px;
+  }
+  .belot-game .belot-main-panel > .belot-hand-area .hand-hungarian-card {
+    flex: 0 0 calc((100% - 18px) / 4);
+    width: calc((100% - 18px) / 4);
+  }
+  .belot-game .belot-hand .hungarian-card {
+    touch-action: manipulation;
+  }
+  .belot-game .belot-hand .hungarian-card:is(:hover, .selected) {
+    transform: none;
+  }
+  .belot-game .belot-hand .hungarian-card.selected {
+    box-shadow: 0 0 0 3px #ffcf61;
   }
 }
 
@@ -1838,4 +1874,39 @@
 .belot-table-wrapper .player-declaration-cards .hungarian-card img {
   image-rendering: auto;
   filter: contrast(1.04);
+}
+
+@media (width < 768px) {
+  .belot-table .player-declaration-announcement {
+    color: #fff3cc;
+    background: #10392f;
+    border: 1px solid #e6cc853d;
+    border-radius: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 4px 8px;
+  }
+  .belot-table .declaration-announcement-left { top: 24%; left: 12%; }
+  .belot-table .declaration-announcement-right { top: 76%; right: 12%; }
+  .belot-table .declaration-announcement-top { top: 20px; }
+  .belot-table .declaration-announcement-bottom { bottom: 20px; }
+  .belot-game .belot-table-wrapper:has(.trump-buttons) :is(.player-left, .player-right) .player-info {
+    top: calc(100% + 48px);
+  }
+  .belot-table-wrapper .player-top .dealer-deck {
+    top: 50%;
+    left: calc(100% + 6px);
+    transform: translateY(-50%);
+  }
+  .belot-table-wrapper > .dealer-deck.local-dealer-deck {
+    bottom: -20px;
+    left: calc(50% + 28px);
+    transform: none;
+  }
+  .belot-table-wrapper :is(.player-left, .player-right) .dealer-deck {
+    top: -30px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
 }

@@ -24,7 +24,7 @@ export function DeclarationSelectionDialog({
       <div className="declaration-prompt">
 <strong>
           {canDeclare
-            ? "Odaberi karte i pozovi zvanje"
+            ? "Odaberi karte za zvanje"
             : `Čeka se ${declarationTurnPlayerName}`}
         </strong>
 

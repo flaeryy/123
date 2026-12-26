@@ -31,9 +31,9 @@ export function TrumpSelectionDialog({
 <div className="trump-prompt">
   <strong>
     {canChooseTrump && !canPassTrump
-      ? "Zadnji ste na redu! Molimo, odaberite adut."
+      ? "Zadnji si na redu. Odaberi adut."
       : canChooseTrump
-        ? "Na redu ste za zvanje aduta"
+        ? "Odaberi adut"
         : `Čeka se odabir igrača ${trumpTurnPlayerNumber ?? ""}`}
   </strong>
 
@@ -43,7 +43,7 @@ export function TrumpSelectionDialog({
       className="pass-trump-button"
       onClick={onPassTrump}
     >
-      dalje
+      Dalje
     </button>
   )}
 </div>
