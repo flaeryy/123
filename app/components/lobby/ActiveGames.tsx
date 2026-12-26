@@ -12,7 +12,11 @@ export default function ActiveGames({ games }: { games: ActiveGame[] }) {
         <p className="active-games-empty">Trenutno nema igara u tijeku.</p>
       ) : (
         <ul className="active-games-list">
-          {games.map((game) => (
+          {games.map((game) => game.teams ? (
+            <li className="club-duel" key={game.hostName}>
+              <span>{game.teams[0]}</span><b>VS</b><span>{game.teams[1]}</span>
+            </li>
+          ) : (
             <li key={game.hostName} className="active-games-row">
               <strong title={game.hostName}>{game.hostName}</strong>
               <span className="active-games-count">{game.playerCount}/{game.maxPlayers}</span>

@@ -1,9 +1,12 @@
+import { useState } from "react";
+import "../lobby/Dashboard.css";
 import type { User, Room, ActiveGame } from "../../types/belot";
 import Lobby from "../lobby/Lobby";
 import LobbyHeader from "../lobby/LobbyHeader";
 import RoomInviteNotice from "../lobby/RoomInviteNotice";
 
 type RoomSettings = {
+  quickPlay: () => void;
   isPublic: boolean;
   minRating: string;
   roomCode: string;
@@ -15,6 +18,7 @@ type RoomSettings = {
 };
 
 type Props = {
+  onlineCount: number | null;
   roomSettings: RoomSettings;
   user: User;
   roomInvite: { roomCode: string; hostName: string } | null;
@@ -32,6 +36,7 @@ type Props = {
 };
 
 export default function LobbyScreen({
+  onlineCount,
   roomSettings,
   user,
   roomInvite,
@@ -47,12 +52,16 @@ export default function LobbyScreen({
   activeGames,
   currentRoom,
 }: Props) {
+  const [rankingOpen, setRankingOpen] = useState(false);
   const { isPublic, minRating, roomCode, setIsPublic, setMinRating, setRoomCode, createRoom, joinRoom } = roomSettings;
   return (
-      <main className="lobby-dashboard">
+      <main className="lobby-dashboard club">
         {roomInvite && <RoomInviteNotice roomInvite={roomInvite} onDecline={() => respondToInvite(false)} onAccept={() => respondToInvite(true)} />}
 
         <LobbyHeader
+          onlineCount={onlineCount}
+          invite={roomInvite}
+          openRanking={() => setRankingOpen(true)}
           avatarRevision={avatarRevision}
           username={user.username}
           socketConnected={socketConnected}
@@ -70,14 +79,14 @@ export default function LobbyScreen({
               </p>
             </div>
 
-            <div
+            {!socketConnected && <div
               className={`lobby-connection ${
                 socketConnected ? "is-online" : "is-offline"
               }`}
             >
               <span className="lobby-connection-dot" />
-              {socketConnected ? "Spojen na server" : "Povezivanje..."}
-            </div>
+              Povezivanje...
+            </div>}
           </div>
 
           {error && (
@@ -87,12 +96,16 @@ export default function LobbyScreen({
           )}
 
           {message && (
-            <div className="message success" role="status">
+            <div key={message} className="message success" role="status">
               {message}
             </div>
           )}
 
           <Lobby
+            onQuickPlay={roomSettings.quickPlay}
+            username={user.username}
+            rankingOpen={rankingOpen}
+            setRankingOpen={setRankingOpen}
             publicRooms={publicRooms}
             activeGames={activeGames}
             onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}

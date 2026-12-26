@@ -66,7 +66,9 @@ registerProfileRoutes(app, updateUsername, (userId, avatarId) => {
 });
 registerSocketAuth(io);
 
-registerPublicRoutes(app);
+registerPublicRoutes(app, () => new Set(
+  Array.from(io.sockets.sockets.values(), socket => socket.data.user?.userId).filter(Boolean),
+).size);
 
 const { removePlayerFromRoom, removeRoomMember } = createRoomCleanupService(io, {
   activeGames, socketUsers, pendingRoomOperations, stopTurnTimer, roomWithIpWarnings,

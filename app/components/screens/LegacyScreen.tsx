@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { RefObject, Dispatch, SetStateAction, FormEvent } from "react";
 import type { User, Room, Mode } from "../../types/belot";
 import type { RoomChatMessage } from "../../hooks/useRoomChat";
@@ -34,6 +35,7 @@ type Props = {
   kickRoomPlayer: (id: string) => void;
   swapRoomPlayers: (first: number, second: number) => void;
   pathname: string;
+  quickPlay: () => void;
   publicRooms: Room[];
   isPublic: boolean;
   minRating: string;
@@ -84,6 +86,7 @@ export default function LegacyScreen({
   kickRoomPlayer,
   swapRoomPlayers,
   pathname,
+  quickPlay,
   publicRooms,
   isPublic,
   minRating,
@@ -107,6 +110,7 @@ export default function LegacyScreen({
   setShowPassword,
   googleButtonRef,
 }: Props) {
+  const [rankingOpen, setRankingOpen] = useState(false);
   return (
     <main className="page-shell">
       {roomInvite && <RoomInviteNotice roomInvite={roomInvite} onDecline={() => respondToInvite(false)} onAccept={() => respondToInvite(true)} />}
@@ -219,6 +223,11 @@ export default function LegacyScreen({
                 </div>
               ) : (
                 <Lobby
+                  username={user.username}
+                  onQuickPlay={quickPlay}
+                  rankingOpen={rankingOpen}
+                  setRankingOpen={setRankingOpen}
+                  activeGames={[]}
                   publicRooms={publicRooms}
                   onOpenProfile={(userId, anchor) => setProfileTarget({ userId, anchor })}
                   onCloseProfile={() => setProfileTarget(null)}

@@ -126,12 +126,14 @@ export type Room = {
 };
 
 export type ActiveGame = {
+  teams?: string[];
   hostName: string;
   playerCount: number;
   maxPlayers: number;
 };
 
 export type RoomResponse = {
+  onlineCount?: number;
   activeGames?: ActiveGame[];
   success: boolean;
   message?: string;

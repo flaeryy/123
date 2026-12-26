@@ -1,11 +1,15 @@
 "use client";
 
+import Icon from "./Icon";
 import SoundToggle from "../common/SoundToggle";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import "./LobbyHeader.css";
 
 type LobbyHeaderProps = {
+  onlineCount: number | null;
+  openRanking: () => void;
+  invite: { hostName: string } | null;
   username: string;
   avatarRevision?: number;
   socketConnected: boolean;
@@ -15,6 +19,7 @@ type LobbyHeaderProps = {
 };
 
 export default function LobbyHeader({
+  onlineCount, openRanking, invite,
   username,
   avatarRevision = 0,
   socketConnected,
@@ -22,6 +27,7 @@ export default function LobbyHeader({
   onLogout,
   onOpenProfile,
 }: LobbyHeaderProps) {
+  const [rating, setRating] = useState<number>();
   const [avatarId, setAvatarId] = useState(1);
 
   useEffect(() => {
@@ -30,6 +36,7 @@ export default function LobbyHeader({
     fetch(`${apiUrl}/profiles/by-name/${encodeURIComponent(username)}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((data) => {
+        if (active) setRating(data?.profile?.rating);
         if (active && Number.isInteger(data?.profile?.avatarId)) setAvatarId(data.profile.avatarId);
       })
       .catch(() => {});
@@ -49,11 +56,22 @@ export default function LobbyHeader({
 
           <div className="belot-header-brand-text">
             <strong>BELOT</strong>
-            <small>Online kartaška igra</small>
+
           </div>
         </Link>
 
+        <nav className="club-nav" aria-label="Pregled igre">
+          <span><i />{socketConnected && onlineCount !== null ? onlineCount + " online" : "Povezivanje…"}</span>
+          <button onClick={openRanking}><Icon name="cup" />Rang-lista</button>
+          <button onClick={onOpenProfile}><Icon name="chart" />Moja statistika</button>
+        </nav>
         <div className="belot-header-right">
+          <details className="club-alerts" onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+          }}>
+            <summary aria-label="Pozivnice" title="Pozivnice"><Icon name="bell" />{invite && <i />}</summary>
+            <div>{invite ? invite.hostName + " te poziva na partiju." : "Nema novih pozivnica."}</div>
+          </details>
           <SoundToggle />
           <div className="belot-header-user">
             <button type="button" className="belot-header-avatar belot-header-avatar-button" onClick={onOpenProfile} aria-label={`Otvori profil ${username}`} title="Moj profil">
@@ -72,7 +90,7 @@ export default function LobbyHeader({
                     socketConnected ? "online" : "offline"
                   }`}
                 />
-                {socketConnected ? "Online" : "Povezivanje..."}
+                {rating ? "Rejting " + rating : "Online"}
               </span>
             </div>
           </div>

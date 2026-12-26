@@ -1,0 +1,16 @@
+const paths = {
+  cup: "M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5M12 15v5m-5 1h10",
+  chart: "M3 20h18M5 16v-5m7 5V4m7 12V8",
+  bell: "M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 2v1",
+  plus: "M12 4v16M4 12h16",
+  key: "M14 4a6 6 0 1 1-2 11l-6 6H2v-4l7-7a6 6 0 0 1 5-6zM16 8v.5",
+  bolt: "M14 2 3 14h8l-1 8 11-13h-9z",
+  filter: "M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m8 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+};
+
+export default function Icon({ name }: { name: keyof typeof paths }) {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d={paths[name]} />
+  </svg>;
+}

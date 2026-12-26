@@ -44,7 +44,7 @@ function HomeContent() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const { publicRooms, setPublicRooms, activeGames } = useRoomDirectory(pathname, API_URL);
+  const { onlineCount, publicRooms, setPublicRooms, activeGames } = useRoomDirectory(pathname, API_URL);
   const { gameNotice, setGameNotice, showGameNotice } = useGameNotice(gameStarted);
   const { profileTarget, setProfileTarget, avatarRevision, refreshAvatar, openProfile, closeProfile } = usePlayerProfile();
   const { socketRef, socketConnected } = useSocket(user, API_URL);
@@ -135,7 +135,7 @@ function HomeContent() {
     if (pathname === "/login" && authStep === 1 && authReady) initializeGoogleButton();
   }, [pathname, authStep, authReady, mode]);
 
-  const { respondToInvite, createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame } = useRoomActions({ socketRef, router, currentRoom, roomCode, isPublic, minRating, autoJoinRoomCodeRef, setLoading, setError, setMessage, setCurrentRoom, setGameState, setGameStarted, setRoomCode, setPendingInviteIds, clearChat, roomInvite, setRoomInvite });
+  const { quickPlay, respondToInvite, createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame } = useRoomActions({ socketRef, router, currentRoom, roomCode, isPublic, minRating, autoJoinRoomCodeRef, setLoading, setError, setMessage, setCurrentRoom, setGameState, setGameStarted, setRoomCode, setPendingInviteIds, clearChat, roomInvite, setRoomInvite });
 
   const withProfile = (content: ReactNode) => (
     <PlayerProfileProvider
@@ -209,7 +209,8 @@ function HomeContent() {
   if (user && !currentRoom && !gameStarted) {
     return withProfile(
       <LobbyScreen
-        roomSettings={{ isPublic, minRating, roomCode, setIsPublic, setMinRating, setRoomCode, createRoom, joinRoom }}
+        onlineCount={onlineCount}
+        roomSettings={{ quickPlay, isPublic, minRating, roomCode, setIsPublic, setMinRating, setRoomCode, createRoom, joinRoom }}
         user={user}
         roomInvite={roomInvite}
         respondToInvite={respondToInvite}

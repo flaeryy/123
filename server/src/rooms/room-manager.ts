@@ -266,6 +266,7 @@ class RoomManager {
 
     if (room) {
       room.status = "waiting";
+      room.createdAt = new Date();
       this.resetReady(room);
     }
 
@@ -382,6 +383,13 @@ class RoomManager {
     return room;
   }
 
+  quickRoom(rating: number, pending: ReadonlySet<string>): Room | undefined {
+    return Array.from(this.rooms.values())
+      .filter(room => room.isPublic && room.status === "waiting" &&
+        room.players.length < room.maxPlayers && room.minRating <= rating && !pending.has(room.code))
+      .sort((a, b) => b.players.length - a.players.length || a.createdAt.getTime() - b.createdAt.getTime())[0];
+  }
+
   listActiveGames() {
     return Array.from(this.rooms.values())
       .filter((room) => room.status === "playing")
@@ -389,6 +397,10 @@ class RoomManager {
         const host = room.players.find((player) => player.isHost);
         return host ? [{
           hostName: host.username,
+          teams: room.isPublic ? [1, 2].map(seat =>
+            room.players.filter(player => player.seat % 2 === seat % 2)
+              .map(player => player.username).join(" i ")
+          ) : undefined,
           playerCount: room.players.length,
           maxPlayers: room.maxPlayers,
         }] : [];

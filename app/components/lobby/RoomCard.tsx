@@ -52,8 +52,7 @@ export default function RoomCard({
           <div className="belot-room-heading-text">
             <strong className="belot-room-name">{host?.username ?? "Domaćin"}</strong>
             <span className="belot-room-description">
-              {room.isPublic ? "Javna soba" : "Privatna soba · potreban kod"}
-              {" · "}
+              {!room.isPublic && "Privatna soba · "}
               Min. rejting {room.minRating}
             </span>
           </div>
@@ -61,7 +60,7 @@ export default function RoomCard({
         <div className="belot-room-settings" aria-label="Postavke partije">
           <span className="belot-room-setting">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6m-3 0v3"/></svg>
-            {room.turnDuration ?? 30} sek/potez
+            {room.turnDuration ?? 30} s
           </span>
           <span className="belot-room-setting">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="3" width="13" height="17" rx="3"/><path d="M3 7v12a3 3 0 0 0 3 3h9M12.5 7l3 4-3 4-3-4z"/></svg>
@@ -75,6 +74,7 @@ export default function RoomCard({
       </div>
 
       <div className="belot-room-right">
+        {playerCount === 3 && <span className="last-place">Još 1 igrač</span>}
         <div className="belot-room-seats">
           {Array.from({ length: room.maxPlayers }, (_, index) => (
             <span

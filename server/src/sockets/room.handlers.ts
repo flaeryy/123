@@ -16,154 +16,156 @@ type RoomDependencies = {
   broadcastAvailablePlayers: () => void;
 };
 
+// Zahtjevi za brzu igru čekaju dovršetak prethodnog upisa u bazu.
+let quickQueue = Promise.resolve();
+type RoomReply = (result: { success: boolean; room?: Room; message?: string }) => void;
+
 export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUser: AuthenticatedUser, deps: RoomDependencies) {
   const { socketUsers, pendingRoomOperations, restorePromise, cleanupDisconnectedRoomMembership, roomWithIpWarnings, broadcastAvailablePlayers } = deps;
   // KREIRANJE SOBE
-  socket.on(
-    "create_room",
-    async (
-      data: {
-        isPublic?: unknown;
-        minRating?: unknown;
-        turnDuration?: unknown;
-        gameType?: unknown;
-        targetScore?: unknown;
-      },
-      callback,
-    ) => {
-      let room: Room | undefined;
+  async function createRoom(
+    data: {
+      isPublic?: unknown;
+      minRating?: unknown;
+      turnDuration?: unknown;
+      gameType?: unknown;
+      targetScore?: unknown;
+    },
+    callback: RoomReply,
+  ) {
+    let room: Room | undefined;
 
-      try {
-        // Provjera primljenih podataka.
-        if (!data || typeof data !== "object") {
-          throw new Error("Neispravni podaci za stvaranje sobe.");
-        }
-
-        if (data.isPublic !== undefined && typeof data.isPublic !== "boolean") {
-          throw new Error("Neispravna postavka privatnosti sobe.");
-        }
-
-        if (
-          data.minRating !== undefined &&
-          (!Number.isInteger(data.minRating) ||
-            (data.minRating as number) < 1 ||
-            (data.minRating as number) > 10)
-        ) {
-          throw new Error(
-            "Minimalni rejting mora biti cijeli broj od 1 do 10.",
-          );
-        }
-
-        if (
-          data.turnDuration !== undefined &&
-          ![15, 30, 45].includes(data.turnDuration as number)
-        ) {
-          throw new Error("Trajanje poteza mora biti 15, 30 ili 45 sekundi.");
-        }
-        if (
-          data.gameType !== undefined &&
-          !["prolaz", "dosta"].includes(data.gameType as string)
-        ) {
-          throw new Error("Nepoznat tip igre.");
-        }
-        if (
-          data.targetScore !== undefined &&
-          ![201, 501, 701, 1001].includes(data.targetScore as number)
-        ) {
-          throw new Error("Igra se do 201, 501, 701 ili 1001 bod.");
-        }
-
-        // Identitet i nadimak dolaze isključivo iz prijavljene sesije.
-        const userId = authenticatedUser.userId;
-
-
-        await restorePromise;
-        await cleanupDisconnectedRoomMembership(userId);
-
-        const isPublic = data.isPublic ?? true;
-        const minRating = (data.minRating as number | undefined) ?? 1;
-
-        // Rejting se uvijek dohvaća iz baze.
-        const [user] = await db
-          .select({ rating: users.rating, avatarId: users.avatarId })
-          .from(users)
-          .where(eq(users.id, userId))
-          .limit(1);
-
-        if (!user) {
-          throw new Error("Korisnik nije pronađen u bazi.");
-        }
-
-        const createdRoom = roomManager.createRoom(
-          socket.id,
-          userId,
-          authenticatedUser.username,
-          isPublic,
-          minRating,
-          user.rating,
-          (data.turnDuration as 15 | 30 | 45 | undefined) ?? 30,
-          (data.gameType as "prolaz" | "dosta" | undefined) ?? "prolaz",
-          (data.targetScore as 201 | 501 | 701 | 1001 | undefined) ?? 1001,
-          user.avatarId,
-        );
-
-        room = createdRoom;
-
-        await db.transaction(async (tx) => {
-          const [game] = await tx
-            .insert(games)
-            .values({
-              roomCode: createdRoom.code,
-              status: "waiting",
-              maxPlayers: 4,
-              isPublic: createdRoom.isPublic,
-              minRating: createdRoom.minRating,
-            })
-            .returning({ id: games.id });
-
-          if (!game) {
-            throw new Error("Soba nije spremljena u bazu.");
-          }
-
-          await tx.insert(gamePlayers).values({
-            gameId: game.id,
-            userId,
-            seat: 1,
-            isHost: true,
-          });
-        });
-
-        socketUsers.set(socket.id, userId);
-        socket.join(createdRoom.code);
-
-        const roomHistory = await fetchRoomChatHistory(createdRoom.code);
-        socket.emit("room_chat_history", roomHistory);
-
-        callback?.({
-          success: true,
-          room: roomWithIpWarnings(createdRoom),
-        });
-
-        io.to(createdRoom.code).emit(
-          "room_updated",
-          roomWithIpWarnings(createdRoom),
-        );
-        io.emit("public_rooms_updated", roomManager.listPublicRooms());
-      } catch (error) {
-        if (room) {
-          roomManager.leaveRoom(socket.id);
-        }
-
-        callback?.({
-          success: false,
-          message: error instanceof Error ? error.message : "Greška.",
-        });
+    try {
+      // Provjera primljenih podataka.
+      if (!data || typeof data !== "object") {
+        throw new Error("Neispravni podaci za stvaranje sobe.");
       }
 
-      broadcastAvailablePlayers();
-    },
-  );
+      if (data.isPublic !== undefined && typeof data.isPublic !== "boolean") {
+        throw new Error("Neispravna postavka privatnosti sobe.");
+      }
 
+      if (
+        data.minRating !== undefined &&
+        (!Number.isInteger(data.minRating) ||
+          (data.minRating as number) < 1 ||
+          (data.minRating as number) > 10)
+      ) {
+        throw new Error(
+          "Minimalni rejting mora biti cijeli broj od 1 do 10.",
+        );
+      }
+
+      if (
+        data.turnDuration !== undefined &&
+        ![15, 30, 45].includes(data.turnDuration as number)
+      ) {
+        throw new Error("Trajanje poteza mora biti 15, 30 ili 45 sekundi.");
+      }
+      if (
+        data.gameType !== undefined &&
+        !["prolaz", "dosta"].includes(data.gameType as string)
+      ) {
+        throw new Error("Nepoznat tip igre.");
+      }
+      if (
+        data.targetScore !== undefined &&
+        ![201, 501, 701, 1001].includes(data.targetScore as number)
+      ) {
+        throw new Error("Igra se do 201, 501, 701 ili 1001 bod.");
+      }
+
+      // Identitet i nadimak dolaze isključivo iz prijavljene sesije.
+      const userId = authenticatedUser.userId;
+
+
+      await restorePromise;
+      await cleanupDisconnectedRoomMembership(userId);
+
+      const isPublic = data.isPublic ?? true;
+      const minRating = (data.minRating as number | undefined) ?? 1;
+
+      // Rejting se uvijek dohvaća iz baze.
+      const [user] = await db
+        .select({ rating: users.rating, avatarId: users.avatarId })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+
+      if (!user) {
+        throw new Error("Korisnik nije pronađen u bazi.");
+      }
+
+      if (!socket.connected) return;
+      const createdRoom = roomManager.createRoom(
+        socket.id,
+        userId,
+        authenticatedUser.username,
+        isPublic,
+        minRating,
+        user.rating,
+        (data.turnDuration as 15 | 30 | 45 | undefined) ?? 30,
+        (data.gameType as "prolaz" | "dosta" | undefined) ?? "prolaz",
+        (data.targetScore as 201 | 501 | 701 | 1001 | undefined) ?? 1001,
+        user.avatarId,
+      );
+
+      room = createdRoom;
+
+      await db.transaction(async (tx) => {
+        const [game] = await tx
+          .insert(games)
+          .values({
+            roomCode: createdRoom.code,
+            status: "waiting",
+            maxPlayers: 4,
+            isPublic: createdRoom.isPublic,
+            minRating: createdRoom.minRating,
+          })
+          .returning({ id: games.id });
+
+        if (!game) {
+          throw new Error("Soba nije spremljena u bazu.");
+        }
+
+        await tx.insert(gamePlayers).values({
+          gameId: game.id,
+          userId,
+          seat: 1,
+          isHost: true,
+        });
+      });
+
+      socketUsers.set(socket.id, userId);
+      socket.join(createdRoom.code);
+
+      const roomHistory = await fetchRoomChatHistory(createdRoom.code);
+      socket.emit("room_chat_history", roomHistory);
+
+      callback?.({
+        success: true,
+        room: roomWithIpWarnings(createdRoom),
+      });
+
+      io.to(createdRoom.code).emit(
+        "room_updated",
+        roomWithIpWarnings(createdRoom),
+      );
+      io.emit("public_rooms_updated", roomManager.listPublicRooms());
+    } catch (error) {
+      if (room) {
+        roomManager.leaveRoom(socket.id);
+      }
+
+      callback?.({
+        success: false,
+        message: error instanceof Error ? error.message : "Greška.",
+      });
+    }
+
+    broadcastAvailablePlayers();
+  }
+  socket.on("create_room", (data, reply) => createRoom(data, reply));
   // Postavke smije mijenjati samo domacin prije pocetka igre.
   socket.on("update_room_settings", async (data: Partial<Pick<Room, "isPublic" | "minRating" | "turnDuration" | "gameType" | "targetScore">>, callback) => {
     let lockedCode: string | undefined;
@@ -203,137 +205,139 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
   });
 
   // PRIDRUŽIVANJE SOBI
-  socket.on(
-    "join_room",
-    async (
-      data: {
-        roomCode?: unknown;
-      },
-      callback,
-    ) => {
-      let room: Room | undefined;
-      let lockedRoomCode: string | null = null;
+  async function joinRoom(
+    data: {
+      roomCode?: unknown;
+    },
+    callback: RoomReply,
+    quick = false,
+  ) {
+    let room: Room | undefined;
+    let lockedRoomCode: string | null = null;
 
-      try {
-        // Provjera primljenih podataka.
-        if (!data || typeof data !== "object") {
-          throw new Error("Neispravni podaci za pridruživanje sobi.");
-        }
+    try {
+      const code = typeof data?.roomCode === "string" ? data.roomCode.trim() : "";
+      if (!quick && !/^\d{4}$/.test(code)) {
+        throw new Error("Šifra sobe mora imati točno 4 znamenke.");
+      }
+      const userId = authenticatedUser.userId;
+      await restorePromise;
+      await cleanupDisconnectedRoomMembership(userId);
 
-        if (
-          typeof data.roomCode !== "string" ||
-          !/^\d{4}$/.test(data.roomCode.trim().toUpperCase())
-        ) {
-          throw new Error("Šifra sobe mora imati točno 4 znamenke.");
-        }
+      // Rejting se uvijek dohvaća iz baze.
+      const [user] = await db
+        .select({ rating: users.rating, avatarId: users.avatarId })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
 
-        const userId = authenticatedUser.userId;
-        const cleanRoomCode = data.roomCode.trim().toUpperCase();
+      if (!user) {
+        throw new Error("Korisnik nije pronađen u bazi.");
+      }
 
-        await cleanupDisconnectedRoomMembership(userId);
+      if (!socket.connected) return;
+      const targetRoom = quick
+        ? roomManager.quickRoom(user.rating, pendingRoomOperations)
+        : roomManager.getRoom(code);
+      if (!targetRoom) {
+        if (quick) return await createRoom({ isPublic: true, minRating: 1, turnDuration: 30, gameType: "prolaz", targetScore: 1001 }, callback);
+        throw new Error("Soba nije pronađena.");
+      }
 
-        // Rejting se uvijek dohvaća iz baze.
-        const [user] = await db
-          .select({ rating: users.rating, avatarId: users.avatarId })
-          .from(users)
-          .where(eq(users.id, userId))
+      if (pendingRoomOperations.has(targetRoom.code)) {
+        throw new Error(
+          "Promjena igrača u sobi je u tijeku. Pokušaj ponovno.",
+        );
+      }
+      pendingRoomOperations.add(targetRoom.code);
+      lockedRoomCode = targetRoom.code;
+
+      const joinedRoom = roomManager.joinRoom(
+        socket.id,
+        userId,
+        authenticatedUser.username,
+        targetRoom.code,
+        user.rating,
+        user.avatarId,
+      );
+
+      room = joinedRoom;
+
+      const player = joinedRoom.players.find((item) => item.id === socket.id);
+
+      if (!player) {
+        throw new Error("Igrač nije pronađen u sobi.");
+      }
+
+      await db.transaction(async (tx) => {
+        const [game] = await tx
+          .select({
+            id: games.id,
+            status: games.status,
+          })
+          .from(games)
+          .where(eq(games.roomCode, joinedRoom.code))
           .limit(1);
 
-        if (!user) {
-          throw new Error("Korisnik nije pronađen u bazi.");
+        if (!game || game.status !== "waiting") {
+          throw new Error("Soba više nije dostupna.");
         }
 
-        if (typeof data?.roomCode !== "string") {
-          throw new Error("Neispravan kod sobe.");
-        }
-
-        const targetRoom = roomManager.getRoom(cleanRoomCode);
-
-        if (!targetRoom) {
-          throw new Error("Soba nije pronađena.");
-        }
-
-        if (pendingRoomOperations.has(targetRoom.code)) {
-          throw new Error(
-            "Promjena igrača u sobi je u tijeku. Pokušaj ponovno.",
-          );
-        }
-        pendingRoomOperations.add(targetRoom.code);
-        lockedRoomCode = targetRoom.code;
-
-        const joinedRoom = roomManager.joinRoom(
-          socket.id,
+        await tx.insert(gamePlayers).values({
+          gameId: game.id,
           userId,
-          authenticatedUser.username,
-          cleanRoomCode,
-          user.rating,
-          user.avatarId,
-        );
-
-        room = joinedRoom;
-
-        const player = joinedRoom.players.find((item) => item.id === socket.id);
-
-        if (!player) {
-          throw new Error("Igrač nije pronađen u sobi.");
-        }
-
-        await db.transaction(async (tx) => {
-          const [game] = await tx
-            .select({
-              id: games.id,
-              status: games.status,
-            })
-            .from(games)
-            .where(eq(games.roomCode, joinedRoom.code))
-            .limit(1);
-
-          if (!game || game.status !== "waiting") {
-            throw new Error("Soba više nije dostupna.");
-          }
-
-          await tx.insert(gamePlayers).values({
-            gameId: game.id,
-            userId,
-            seat: player.seat,
-            isHost: false,
-          });
+          seat: player.seat,
+          isHost: false,
         });
+      });
 
-        socketUsers.set(socket.id, userId);
-        socket.join(joinedRoom.code);
+      socketUsers.set(socket.id, userId);
+      socket.join(joinedRoom.code);
 
-        const roomHistory = await fetchRoomChatHistory(joinedRoom.code);
-        socket.emit("room_chat_history", roomHistory);
+      const roomHistory = await fetchRoomChatHistory(joinedRoom.code);
+      socket.emit("room_chat_history", roomHistory);
 
-        io.to(joinedRoom.code).emit(
-          "room_updated",
-          roomWithIpWarnings(joinedRoom),
-        );
-        io.emit("public_rooms_updated", roomManager.listPublicRooms());
+      io.to(joinedRoom.code).emit(
+        "room_updated",
+        roomWithIpWarnings(joinedRoom),
+      );
+      io.emit("public_rooms_updated", roomManager.listPublicRooms());
 
-        callback?.({
-          success: true,
-          room: roomWithIpWarnings(joinedRoom),
-        });
-      } catch (error) {
-        if (room) {
-          roomManager.leaveRoom(socket.id);
-        }
-
-        callback?.({
-          success: false,
-          message: error instanceof Error ? error.message : "Greška.",
-        });
-      } finally {
-        if (lockedRoomCode !== null) {
-          pendingRoomOperations.delete(lockedRoomCode);
-        }
-
-        broadcastAvailablePlayers();
+      callback?.({
+        success: true,
+        room: roomWithIpWarnings(joinedRoom),
+      });
+    } catch (error) {
+      if (room) {
+        roomManager.leaveRoom(socket.id);
       }
-    },
-  );
+
+      callback?.({
+        success: false,
+        message: error instanceof Error ? error.message : "Greška.",
+      });
+    } finally {
+      if (lockedRoomCode !== null) {
+        pendingRoomOperations.delete(lockedRoomCode);
+      }
+
+      broadcastAvailablePlayers();
+    }
+  }
+  socket.on("join_room", (data, reply) => joinRoom(data, reply));
+
+  let queued = false;
+  socket.on("quick_play", (reply: RoomReply) => {
+    if (typeof reply !== "function") return;
+    if (queued) return reply({ success: false, message: "Pretraga je već u tijeku." });
+    queued = true;
+    quickQueue = quickQueue.then(async () => {
+      if (socket.connected) await joinRoom({}, reply, true);
+    }).catch(error => {
+      console.error("Brza igra", error);
+      reply({ success: false, message: "Pretraga nije uspjela." });
+    }).finally(() => { queued = false; });
+  });
 
   socket.on(
     "swap_players",

@@ -66,6 +66,26 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
     );
   }
 
+  function quickPlay() {
+    const socket = socketRef.current;
+    if (!socket?.connected || currentRoom) return;
+    setLoading(true);
+    setError("");
+    setMessage("");
+    socket.timeout(15000).emit("quick_play", (error: Error | null, response?: RoomResponse) => {
+      setLoading(false);
+      if (error || !response?.success || !response.room) {
+        setError(response?.message ?? "Nije moguće pronaći partiju. Pokušaj ponovno.");
+        return;
+      }
+      setCurrentRoom(response.room);
+      setGameState(null);
+      setGameStarted(false);
+      setRoomCode("");
+      router.push(`/room/${response.room.code}`);
+    });
+  }
+
   function invitePlayer(targetUserId: number) {
     const socket = socketRef.current;
     if (!socket?.connected) return;
@@ -296,5 +316,5 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
     if (accepted) joinRoom(code);
   }
 
-  return { respondToInvite, createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame };
+  return { quickPlay, respondToInvite, createRoom, invitePlayer, joinRoom, leaveRoom, kickRoomPlayer, swapRoomPlayers, updateRoomSettings, setPlayerReady, startGame };
 }

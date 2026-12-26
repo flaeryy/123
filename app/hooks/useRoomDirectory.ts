@@ -4,6 +4,7 @@ import type { ActiveGame, Room, RoomResponse } from "../types/belot";
 const REFRESH_INTERVAL_MS = 5000;
 
 export function useRoomDirectory(pathname: string, apiUrl: string) {
+  const [onlineCount, setOnlineCount] = useState<number | null>(null);
   const [publicRooms, setPublicRooms] = useState<Room[]>([]);
   const [activeGames, setActiveGames] = useState<ActiveGame[]>([]);
 
@@ -28,10 +29,13 @@ export function useRoomDirectory(pathname: string, apiUrl: string) {
 
         // U lobbyju postojeća Socket.IO logika upravlja slobodnim sobama.
         if (data.rooms && pathname !== "/lobby") setPublicRooms(data.rooms);
+        setOnlineCount(data.onlineCount ?? null);
         const nextGames = data.activeGames ?? [];
         setActiveGames((previous) =>
           previous.length === nextGames.length &&
           previous.every((game, index) =>
+            game.teams?.[0] === nextGames[index].teams?.[0] &&
+            game.teams?.[1] === nextGames[index].teams?.[1] &&
             game.hostName === nextGames[index].hostName &&
             game.playerCount === nextGames[index].playerCount &&
             game.maxPlayers === nextGames[index].maxPlayers,
@@ -55,5 +59,5 @@ export function useRoomDirectory(pathname: string, apiUrl: string) {
     };
   }, [pathname, apiUrl]);
 
-  return { publicRooms, setPublicRooms, activeGames };
+  return { onlineCount, publicRooms, setPublicRooms, activeGames };
 }
