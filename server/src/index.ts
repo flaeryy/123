@@ -22,17 +22,22 @@ const app = Fastify({
   logger: true,
 });
 
-const frontendUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
+const localOrigins = ["http://localhost:3000", "http://192.168.100.7:3000"];
+const frontendUrl = (process.env.FRONTEND_URL ?? localOrigins[0]).replace(/\/+$/, "");
+// Lokalno podrži oba načina pristupa bez proširenja produkcijskog CORS-a.
+const allowedOrigins = process.env.NODE_ENV !== "production" && localOrigins.includes(frontendUrl)
+  ? localOrigins
+  : [frontendUrl];
 
 await app.register(cors, {
-  origin: frontendUrl,
+  origin: allowedOrigins,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   credentials: true,
 });
 
 const io = new Server(app.server, {
   cors: {
-    origin: frontendUrl,
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
   },
 });
