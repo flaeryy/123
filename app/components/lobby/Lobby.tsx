@@ -104,7 +104,7 @@ export default function Lobby({
           disabled={loading || currentRoomExists}
         >
           <Icon name="key" />
-          Unesi šifru
+          Kod sobe
         </button>
       </div>
 
