@@ -13,6 +13,11 @@ export function seedBelaTestHand(
     return state;
   }
 
+  // Test bele i test BELOT-a uključuju se zasebno. Inače zadrži originalni špil.
+  if (process.env.BELOT_TEST_HAND !== "1" && process.env.BELA_TEST_HAND !== "1") {
+    return state;
+  }
+
   const targetIndex = state.players.findIndex(
     (player) => player.socketId === socketId,
   );

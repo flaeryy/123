@@ -112,8 +112,15 @@ export function useSocketEvents({
       setCurrentRoom(room);
     }
 
+    // Dok router mijenja URL, stara ruta ne smije ponovno pokrenuti join_room.
+    function skipClosedRoom() {
+      const code = getRoomCodeFromPath(window.location.pathname);
+      if (code) autoJoinRoomCodeRef.current = code;
+    }
+
     // Soba je zatvorena.
     function handleRoomClosed(data?: { message?: string }) {
+      skipClosedRoom();
       setTurnTimeout(null);
       setCurrentRoom(null);
       setGameState(null);
@@ -125,11 +132,7 @@ export function useSocketEvents({
 
     // Igrač je izbačen iz sobe.
     function handlePlayerKicked(data: { message: string }) {
-      const roomCodeFromPath = getRoomCodeFromPath(window.location.pathname);
-
-      if (roomCodeFromPath) {
-        autoJoinRoomCodeRef.current = roomCodeFromPath;
-      }
+      skipClosedRoom();
 
       setCurrentRoom(null);
       setGameState(null);
@@ -239,6 +242,7 @@ export function useSocketEvents({
     socket.on("room_updated", handleRoomUpdated);
     socket.on("username_updated", handleUsernameUpdated);
     function handleTurnTimeout(data: { message: string; socketId: string }) {
+      skipClosedRoom();
       setPendingBelaCard(null);
       setTurnTimeout({
         message: data.message,

@@ -1,6 +1,6 @@
 
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import PersistentAppShell from "./PersistentAppShell";
 import "./globals.css";
 
@@ -17,7 +17,9 @@ export default function RootLayout({
   return (
     <html lang="hr">
       <body>
-        <PersistentAppShell>{children}</PersistentAppShell>
+        <Suspense fallback={<div className="route-loading">Belot se učitava...</div>}>
+          <PersistentAppShell>{children}</PersistentAppShell>
+        </Suspense>
       </body>
     </html>
   );

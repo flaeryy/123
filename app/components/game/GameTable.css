@@ -1449,11 +1449,14 @@
   }
   .belot-game .belot-main-panel .belot-table-wrapper {
     width: calc(100% - 48px);
+    aspect-ratio: auto;
     border: 0;
     box-shadow: none;
   }
   .belot-game .belot-table-wrapper > .belot-table {
     border-width: 5px;
+    /* Na visokim mobitelima proširi prostor za štih i zvanja po visini. */
+    min-height: clamp(0px, 100dvh - 318px, 125vw);
   }
   .belot-game .belot-table-wrapper .table-player,
   .belot-game .belot-table-wrapper .table-player .player-avatar {
@@ -1476,6 +1479,9 @@
   .belot-game .belot-table-wrapper .table-player .profile-name-button {
     display: block;
     max-width: 100%;
+  }
+  .belot-game .belot-table-wrapper :is(.player-left, .player-right) .player-info {
+    top: calc(100% + 16px);
   }
   .belot-game .belot-table-wrapper .player-left .player-info {
     left: 0;
@@ -1638,6 +1644,23 @@
   }
   .belot-game .mobile-panel-chat .game-chat-input-row input {
     font-size: 16px;
+  }
+}
+
+/* Rezerviraj prostor za bočne nadimke, zaglavlje i karte u ruci. */
+@media (width > 1100px) {
+  .belot-game .belot-main-panel .belot-table-wrapper {
+    width: min(850px, calc(100% - 280px), max(600px, calc((100dvh - 338px) * 1.55)));
+  }
+  .belot-game .belot-table-wrapper :is(.player-left, .player-right) .player-info {
+    max-width: 104px;
+  }
+  .belot-game .belot-table-wrapper :is(.player-left, .player-right) .profile-name-button {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }
 
