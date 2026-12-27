@@ -10,8 +10,8 @@
 .lobby-dashboard.club button:not(:disabled), .lobby-dashboard.club summary { cursor: pointer; }
 .lobby-dashboard.club :focus-visible { outline: 3px solid #d88a00; outline-offset: 2px; }
 .lobby-dashboard.club .belot-lobby-header-inner { max-width: 1370px; }
-.club-nav, .club-nav > *, .club-filters, .lobby-dashboard.club .lobby-main-actions button,
-.club-rank h2, .filter-fields, .club-alerts summary {
+.club-nav, .club-nav > *, .lobby-dashboard.club .lobby-main-actions button,
+.club-rank h2, .club-alerts summary {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -112,10 +112,6 @@
   height:32px;
   font-weight:700;
 }
-.club-filters { border-left:1px solid #ffffff50; padding:5px 0 5px 14px; font-weight:600; font-size:14px; }
-.filter-fields { flex-wrap:wrap; padding:14px 18px; font-size:14px; border-bottom:1px solid var(--line); }
-.filter-fields select { padding:8px; border:1px solid #aecdb7; border-radius:9px; background:white; }
-.filter-fields input { accent-color:var(--pine); }
 .lobby-dashboard.club .lobby-available-content { padding:0; }
 .lobby-dashboard.club .lobby-available-content .public-room-list { display:grid; grid-template-columns:minmax(0,1fr); gap:0; padding:0; }
 .lobby-dashboard.club .belot-room-card {

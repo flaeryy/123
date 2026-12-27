@@ -49,13 +49,6 @@ export default function Lobby({
   onJoinRoom,
 }: LobbyProps) {
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
-  const [filters, setFilters] = useState(false);
-  const [kind, setKind] = useState("");
-  const [score, setScore] = useState("");
-  const [lastSeat, setLastSeat] = useState(false);
-  const visible = publicRooms.filter(room =>
-    (!kind || room.gameType === kind) && (!score || room.targetScore === Number(score)) &&
-    (!lastSeat || room.players.length === 3));
   const [turnDuration, setTurnDuration] = useState<15 | 30 | 45>(30);
   const [gameType, setGameType] = useState<"prolaz" | "dosta">("prolaz");
   const [targetScore, setTargetScore] = useState<201 | 501 | 701 | 1001>(1001);
@@ -327,31 +320,18 @@ export default function Lobby({
       <section className="lobby-available-section">
         <div className="lobby-available-heading">
           <h2>Slobodne sobe</h2>
-          <span>{visible.length}</span>
-          <button className="club-filters" aria-expanded={filters} onClick={() => setFilters(!filters)}>
-            <Icon name="filter" />Filtri{(kind || score || lastSeat) && " •"}
-          </button>
+          <span>{publicRooms.length}</span>
         </div>
 
-        {filters && <div className="filter-fields">
-          <select aria-label="Tip igre" value={kind} onChange={e => setKind(e.target.value)}>
-            <option value="">Sve igre</option><option value="prolaz">Prolaz</option><option value="dosta">Dosta</option>
-          </select>
-          <select aria-label="Bodovi" value={score} onChange={e => setScore(e.target.value)}>
-            <option value="">Svi ciljevi</option>
-            {[201,501,701,1001].map(n => <option key={n} value={n}>Do {n}</option>)}
-          </select>
-          <label><input type="checkbox" checked={lastSeat} onChange={e => setLastSeat(e.target.checked)} /> Još 1 igrač</label>
-        </div>}
         <div className="lobby-available-content">
-          {visible.length === 0 ? (
+          {publicRooms.length === 0 ? (
             <div className="empty-room-list">
               <strong>Nema slobodnih soba</strong>
-              <p>{publicRooms.length ? "Promijeni filtre za više rezultata." : "Odaberi Brzu igru ili kreiraj sobu za prijatelje."}</p>
+              <p>Odaberi Brzu igru ili kreiraj sobu za prijatelje.</p>
             </div>
           ) : (
             <div className="public-room-list">
-              {visible.map((room) => (
+              {publicRooms.map((room) => (
                 <RoomCard
                   key={room.isPublic ? room.code : room.players.find(p => p.isHost)?.userId}
                   room={room}

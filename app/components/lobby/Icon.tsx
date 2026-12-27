@@ -5,7 +5,6 @@ const paths = {
   plus: "M12 4v16M4 12h16",
   key: "M14 4a6 6 0 1 1-2 11l-6 6H2v-4l7-7a6 6 0 0 1 5-6zM16 8v.5",
   bolt: "M14 2 3 14h8l-1 8 11-13h-9z",
-  filter: "M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m8 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
 };
 
 export default function Icon({ name }: { name: keyof typeof paths }) {
