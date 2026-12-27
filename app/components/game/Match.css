@@ -396,55 +396,6 @@
     0 0 0 2px #ffcf52,
     0 0 11px #ffbf4088;
 }
-.match .belot-table .trump-controls.in-table-trump-controls {
-  background: #101a1eef;
-  border: 1px solid #deb96d;
-  border-radius: 16px;
-  padding: 14px;
-  box-shadow: 0 6px 24px #0005;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: min(78%, 330px);
-  gap: 10px;
-}
-.match
-  .belot-table
-  .trump-controls.in-table-trump-controls
-  :is(.trump-prompt, .declaration-prompt) {
-  display: contents;
-}
-.match .belot-table .trump-controls.in-table-trump-controls strong {
-  color: white;
-  font-size: 16px;
-  text-align: center;
-  line-height: 1.3;
-}
-.match .belot-table .trump-controls.in-table-trump-controls .pass-trump-button {
-  order: 3;
-  background: var(--gold);
-  color: #18211e;
-  border: none;
-  border-radius: 10px;
-  min-height: 38px;
-  min-width: 100px;
-  font-weight: bold;
-}
-.match
-  .belot-table
-  .trump-controls.in-table-trump-controls
-  .trump-buttons
-  .suit-button {
-  background: #fff8e9;
-  border-radius: 10px;
-  width: 54px;
-  height: 54px;
-}
-.match .belot-table .trump-controls.in-table-trump-controls .trump-buttons img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
 @media (width < 768px) {
   .belot-game.match {
     padding: 8px;
@@ -584,30 +535,6 @@
     flex: 0 0 calc((100% - 18px) / 4);
     width: calc((100% - 18px) / 4);
   }
-  .match .belot-table .trump-controls.in-table-trump-controls {
-    padding: 9px;
-    gap: 7px;
-    width: min(84%, 300px);
-  }
-  .match .belot-table .trump-controls.in-table-trump-controls strong {
-    font-size: 14px;
-  }
-  .match
-    .belot-table
-    .trump-controls.in-table-trump-controls
-    .trump-buttons
-    .suit-button {
-    width: 100%;
-    height: 44px;
-  }
-  .match
-    .belot-table
-    .trump-controls.in-table-trump-controls
-    .trump-buttons
-    img {
-    width: 30px;
-    height: 30px;
-  }
 }
 .match .belot-sidebar-card .result-row > span:first-child {
   font-size: inherit;
@@ -696,21 +623,6 @@
     strong {
     font-size: 12px;
     max-width: 22vw;
-  }
-  .match
-    .belot-table
-    .trump-controls.in-table-trump-controls
-    .declaration-actions {
-    gap: 5px;
-  }
-  .match
-    .belot-table
-    .trump-controls.in-table-trump-controls
-    .declaration-actions
-    button {
-    min-width: 0;
-    padding: 4px 8px;
-    line-height: 1.25;
   }
 }
 @media (width < 768px) and (height <= 795px) {
