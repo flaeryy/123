@@ -560,28 +560,33 @@ export default function GameTable({
               )}
             </div>
 
-            {phase === "round_finished" &&
-              finalScore?.contractMade === false && finalScore.winningTeam !== null && (
-                <div className="declaration-reveal" role="status" style={{ minHeight: 76, zIndex: 12 }}>
-                  <strong style={{ fontSize: 13, letterSpacing: "0.12em" }}>PAD</strong>
-                  <span style={{ color: "#f8f5e9", fontWeight: 700, textAlign: "center" }}>
-                    {players.filter((player) => player.seat % 2 === (finalScore.winningTeam === 1 ? 1 : 0)).map((player) => player.username).join(" i ")} su pali!
+            {phase === "round_finished" && finalScore && (
+              <div className="match-choice match-result" role="status">
+                <strong>{finalScore.contractMade === false ? "PAD" : "Kraj dijeljenja"}</strong>
+                {finalScore.contractMade === false && finalScore.winningTeam !== null && (
+                  <span>
+                    {players.filter(player => player.seat % 2 === (finalScore.winningTeam === 1 ? 1 : 0))
+                      .map(player => player.username).join(" i ")} su pali!
                   </span>
-                </div>
-              )}
+                )}
+                <b>MI {viewerIsTeam2 ? finalScore.team2 : finalScore.team1} : {viewerIsTeam2 ? finalScore.team1 : finalScore.team2} VI</b>
+              </div>
+            )}
 
             {phase === "finished" && matchWinnerTeam != null && (
-              <div className="declaration-reveal" role="status" style={{ minHeight: 100, zIndex: 13, textAlign: "center" }}>
-                <strong style={{ color: "#e7c66b", fontSize: belotDeclaration ? 28 : 14, letterSpacing: "0.12em" }}>{belotDeclaration ? "BELOT!" : "KRAJ PARTIJE"}</strong>
+              <div className="match-choice match-result" role="status">
+                <strong>{belotDeclaration ? "BELOT!" : "Kraj partije"}</strong>
                 {belotDeclaration && (
-                  <span style={{ color: "#f8f5e9", fontWeight: 600 }}>
+                  <span>
                     {playerByNumber(belotDeclaration.playerNumber)?.username} ima svih 8 karata iste boje ({SUITS[belotDeclaration.suit].name}).
                   </span>
                 )}
-                <span style={{ color: "#f8f5e9", fontSize: 18, fontWeight: 700 }}>
-                  {players.filter(player => player.seat % 2 === (matchWinnerTeam === 1 ? 0 : 1)).map(player => player.username).join(" i ")} su pobijedili!
+                <span>
+                  {players.filter(player => player.seat % 2 === (matchWinnerTeam === 1 ? 0 : 1))
+                    .map(player => player.username).join(" i ")} su pobijedili!
                 </span>
-                <span style={{ color: "#e7c66b" }}>{belotDeclaration ? "Automatska pobjeda" : `${team1MatchScore} : ${team2MatchScore}`}</span>
+                <b>{belotDeclaration ? "Automatska pobjeda" :
+                  `MI ${viewerIsTeam2 ? team2MatchScore : team1MatchScore} : ${viewerIsTeam2 ? team1MatchScore : team2MatchScore} VI`}</b>
               </div>
             )}
 
@@ -670,28 +675,18 @@ export default function GameTable({
 
             </div>
             {belaDecisionOpen && pendingBelaCard && (
-                    <div className="bela-confirmation-overlay">
-                      <div className="bela-confirmation-card">
-                        <p>Želite li zvati belu?</p>
-                        <div className="bela-confirmation-actions">
-                          <button
-                            type="button"
-                            className="primary-button"
-                            onClick={() => onConfirmBela?.(true)}
-                          >
-                            Bela
-                          </button>
-                          <button
-                            type="button"
-                            className="secondary-button"
-                            onClick={() => onConfirmBela?.(false)}
-                          >
-                            Ne
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+              <div className="bela-confirmation-overlay">
+                <div className="match-choice bela-confirmation-card" role="group" aria-label="Najava bele">
+                  <strong>Želiš li zvati belu?</strong>
+                  <div className="match-actions">
+                    <button type="button" className="match-primary" onClick={() => onConfirmBela?.(true)}>
+                      Bela
+                    </button>
+                    <button type="button" onClick={() => onConfirmBela?.(false)}>Ne</button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
       <footer className="belot-hand-area">
         <div className="belot-hand">

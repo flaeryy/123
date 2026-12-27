@@ -1,26 +1,15 @@
 .match-choice .declaration-actions {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   width: 100%;
   gap: 7px;
 }
-.match-choice .declaration-actions .pass-trump-button {
-  color: #123d58;
-  background: #e6f6ff;
-  border-color: #3385a7;
-}
-.match-choice .declare-submit {
-  color: #fff;
-  background: #00756d;
-  box-shadow: 0 3px 7px #004a4240;
-}
-.match-choice .declare-submit:enabled::before {
-  content: "✓";
-  margin-right: 4px;
+.match-choice .declare-submit:enabled {
+  box-shadow: 0 0 12px #61ffb444, inset 0 1px #ffffff80;
 }
 .match-choice .declare-submit:disabled {
-  color: #506761;
-  background: #ceded9;
+  color: #a4c4b8;
+  background: #23463d;
   opacity: 1;
   box-shadow: none;
   cursor: not-allowed;

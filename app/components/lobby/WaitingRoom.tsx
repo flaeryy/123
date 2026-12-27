@@ -1,5 +1,6 @@
 "use client";
 
+import LeaveButton from "../game/GameDialogs/LeaveButton";
 import SoundToggle from "../common/SoundToggle";
 import type { Room } from "../../types/belot";
 import "./WaitingRoom.css";
@@ -252,9 +253,9 @@ export default function WaitingRoom({
             </button>
             <span role="status">{copyStatus}</span>
           </div>
-          <button type="button" className="waiting-room-leave" onClick={onLeave} disabled={loading}>
+          <LeaveButton className="waiting-room-leave" question="Napustiti sobu?" onConfirm={onLeave} disabled={loading}>
             <Glyph name="leave" /> Napusti sobu
-          </button>
+          </LeaveButton>
         </div>
         <section className="waiting-room-settings" aria-label="Postavke partije">
           {isHost && settingsDraft ? (

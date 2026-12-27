@@ -1,3 +1,4 @@
+import LeaveButton from "./GameDialogs/LeaveButton";
 import type { usePractice } from "../../hooks/usePractice";
 import HungarianCard from "./HungarianCard";
 import "./PracticePanel.css";
@@ -56,9 +57,9 @@ export default function PracticePanel({ practice }: { practice: ReturnType<typeo
           Revanš
         </button>
       )}
-      <button className="practice-end" type="button" onClick={() => send({ type: "stop" })}>
+      <LeaveButton className="practice-end" question="Završiti trening?" onConfirm={() => send({ type: "stop" })}>
         Završi trening
-      </button>
+      </LeaveButton>
       <ol>
         {log.map((line, i) => (
           <li key={i}>{line}</li>

@@ -1,30 +1,6 @@
 .belot-table .match-choice.trump-choice {
   container-type: inline-size;
-  background: linear-gradient(155deg, #06372b, #021d19);
-  color: #fff3d4;
-  border-color: #d3b777;
-  box-shadow: 0 10px 24px #001c1799, inset 0 1px #fff2;
   padding-inline: 8px;
-}
-
-.trump-choice > strong {
-  display: flex;
-  align-items: center;
-  width: 96%;
-  gap: 4%;
-  text-wrap: balance;
-}
-
-.trump-choice > strong::before,
-.trump-choice > strong::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #dec584);
-}
-
-.trump-choice > strong::after {
-  transform: rotate(180deg);
 }
 
 .trump-choice .trump-buttons {
@@ -74,15 +50,6 @@
 
 .trump-choice > .pass-trump-button {
   width: 48%;
-  border: none;
-  border-radius: 999px;
-  color: #052d21;
-  background: linear-gradient(#85f9b9, #39d990);
-  box-shadow: inset 0 1px #ffffff80, 0 3px 8px #0004;
-}
-
-.trump-choice button:focus-visible {
-  outline-color: #9afac5;
 }
 
 .trump-choice .trump-tile:is(:active, :focus-visible):enabled {
