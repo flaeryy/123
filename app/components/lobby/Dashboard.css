@@ -246,3 +246,18 @@
   .lobby-dashboard.club .belot-header-right { gap:4px; }
   .club-nav > * { padding-inline:2px; }
 }
+
+.lobby-dashboard.club .practice-launch {
+  padding:12px 18px;
+  border:1px solid #89c5a5;
+  border-radius:12px;
+  background:#e2f6e8;
+  color:#09633b;
+  font-size:15px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.lobby-dashboard.club .practice-launch:hover { background:#cff0dc; }
+@media (width <= 700px) {
+  .lobby-dashboard.club .lobby-welcome:has(.practice-launch) { display:grid;gap:12px; }
+}

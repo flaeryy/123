@@ -33,7 +33,7 @@ export function registerInviteHandlers(io: Server, socket: Socket) {
         const target = [...io.sockets.sockets.values()].find((item) => {
           const user = item.data.user as AuthenticatedUser | undefined;
 
-          if (!user) return false;
+          if (!user || item.data.practicing) return false;
 
           return (
             user.userId === data.targetUserId &&

@@ -42,7 +42,7 @@ function getAvailablePlayers(): OnlinePlayer[] {
       | { userId: number; username: string }
       | undefined;
 
-    if (!user) continue;
+    if (!user || socket.data.practicing) continue;
 
     // Korisnik nije slobodan ako je u bilo kojoj sobi.
     if (roomManager.getUserRoom(user.userId)) continue;

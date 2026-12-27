@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "test": "node --import tsx --test tests/match-and-view.test.mjs"
+    "test": "node --import tsx --test tests/match-and-view.test.mjs tests/practice.test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -30,3 +30,4 @@
     "typescript": "^7.0.2"
   }
 }
+

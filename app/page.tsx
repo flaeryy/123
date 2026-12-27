@@ -30,6 +30,8 @@ import { useGameNotice } from "./hooks/useGameNotice";
 import { useShuffleSound } from "./hooks/useShuffleSound";
 import HomeScreen from "./components/screens/HomeScreen";
 import LobbyScreen from "./components/screens/LobbyScreen";
+import { usePractice } from "./hooks/usePractice";
+import PracticePanel from "./components/game/PracticePanel";
 import GameScreen from "./components/screens/GameScreen";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -127,7 +129,10 @@ function HomeContent() {
     setInitialRoomUserId,
   });
 
-  useShuffleSound(gameStarted, gameState);
+  const practice = usePractice(socketRef, socketConnected, showGameNotice, setError);
+  const training = !currentRoom && !gameStarted ? practice.snapshot : null;
+  const displayedGame = training?.state ?? gameState;
+  useShuffleSound(gameStarted || !!training, displayedGame);
 
   const { sendCardToServer, confirmBelaDecision, chooseTrumpOnServer, passTrumpOnServer, submitDeclarations, startNextDeal } = useGameActions({ socketRef, gameState, turnTimeout, pendingBelaCard, setPendingBelaCard, showGameNotice, setError, setMessage, setLoading });
 
@@ -206,9 +211,10 @@ function HomeContent() {
     );
   }
 
-  if (user && !currentRoom && !gameStarted) {
+  if (user && !currentRoom && !gameStarted && !training) {
     return withProfile(
       <LobbyScreen
+        onPractice={practice.enabled ? practice.start : undefined}
         onlineCount={onlineCount}
         roomSettings={{ quickPlay, isPublic, minRating, roomCode, setIsPublic, setMinRating, setRoomCode, createRoom, joinRoom }}
         user={user}
@@ -216,7 +222,7 @@ function HomeContent() {
         respondToInvite={respondToInvite}
         avatarRevision={avatarRevision}
         socketConnected={socketConnected}
-        loading={loading}
+        loading={loading || practice.starting}
         handleLogout={handleLogout}
         setProfileTarget={setProfileTarget}
         error={error}
@@ -228,8 +234,8 @@ function HomeContent() {
     );
   }
 
-  if (user && gameStarted) {
-    if (!gameState) {
+  if (user && (gameStarted || training)) {
+    if (!displayedGame) {
       return (
         <main className="game-only-page">
           <p>Partija se učitava...</p>
@@ -238,9 +244,11 @@ function HomeContent() {
     }
     return withProfile(
       <GameScreen
+        key={training ? `practice-${practice.generation}` : "online"}
+        practicePanel={training ? <PracticePanel practice={practice} /> : undefined}
         chat={{ chatMessages, chatInput, setChatInput, sendChatMessage }}
-        gameState={gameState}
-        turnTimeout={turnTimeout}
+        gameState={displayedGame}
+        turnTimeout={training ? null : turnTimeout}
         setTurnTimeout={setTurnTimeout}
         setCurrentRoom={setCurrentRoom}
         setGameState={setGameState}
@@ -251,17 +259,15 @@ function HomeContent() {
         showGameNotice={showGameNotice}
         setGameNotice={setGameNotice}
         setProfileTarget={setProfileTarget}
-        trickCollectWinner={trickCollectWinner}
+        trickCollectWinner={training ? training.winner : trickCollectWinner}
         socketRef={socketRef}
         user={user}
         currentRoom={currentRoom}
         loading={loading}
-        sendCardToServer={sendCardToServer}
-        pendingBelaCard={pendingBelaCard}
-        confirmBelaDecision={confirmBelaDecision}
-        chooseTrumpOnServer={chooseTrumpOnServer}
-        passTrumpOnServer={passTrumpOnServer}
-        submitDeclarations={submitDeclarations}
+        {...(training ? practice.actions : {
+          sendCardToServer, pendingBelaCard, confirmBelaDecision,
+          chooseTrumpOnServer, passTrumpOnServer, submitDeclarations,
+        })}
         startNextDeal={startNextDeal}
       />,
     );

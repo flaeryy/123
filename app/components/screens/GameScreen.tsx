@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { useRouter } from "next/navigation";
 import type { Socket } from "socket.io-client";
 import type { User, Room, ClientGameState } from "../../types/belot";
@@ -14,6 +14,7 @@ type Chat = {
 };
 
 type Props = {
+  practicePanel?: ReactNode;
   chat: Chat;
   gameState: ClientGameState;
   turnTimeout: { message: string; own: boolean } | null;
@@ -42,6 +43,7 @@ type Props = {
 };
 
 export default function GameScreen({
+  practicePanel,
   chat,
   gameState,
   turnTimeout,
@@ -123,12 +125,13 @@ export default function GameScreen({
           </div>
         )}
         <GameTable
+          practicePanel={practicePanel}
           turnDeadline={turnTimeout ? null : gameState.turnDeadline}
           turnDuration={gameState.turnDuration}
           gameNotice={gameNotice?.message}
           onNotYourTurn={() => showGameNotice("Niste na redu")}
           onCloseGameNotice={() => setGameNotice(null)}
-          onOpenProfile={(username, anchor) => setProfileTarget({ username, anchor })}
+          onOpenProfile={practicePanel ? undefined : (username, anchor) => setProfileTarget({ username, anchor })}
           onCloseProfile={() => setProfileTarget(null)}
           players={gameState.players.map((player) => ({
             id: player.socketId,

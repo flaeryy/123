@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { type ReactNode, useEffect, useState, useRef } from "react";
 import { playSound } from "../../hooks/useSound";
 import SoundToggle from "../common/SoundToggle";
 import { getLegalCards } from "../../../server/src/game/rules";
@@ -16,6 +16,7 @@ import type { BelotSuit, BelotRank, BelotCard, TablePlayer, PlayedCard } from ".
 export type { BelotSuit, BelotRank, BelotCard, TablePlayer, PlayedCard } from "../../types/belot";
 
 type GameTableProps = {
+  practicePanel?: ReactNode;
   gameNotice?: string;
   onNotYourTurn?: () => void;
   onCloseGameNotice?: () => void;
@@ -194,6 +195,7 @@ function PlayingCard({
 }
 
 export default function GameTable({
+  practicePanel,
   gameNotice,
   onNotYourTurn,
   onCloseGameNotice,
@@ -319,7 +321,7 @@ export default function GameTable({
     ? Math.max(0, Math.min(1, (turnDeadline - turnNow) / (turnDuration * 1000)))
     : null;
   const [playerAvatars, setPlayerAvatars] = useState<Record<string, number>>({});
-  const playerNamesKey = players.map((player) => player.username).join("|");
+  const playerNamesKey = players.filter(p => !practicePanel || p.id === viewerId).map((player) => player.username).join("|");
 
   useEffect(() => {
     let active = true;
@@ -440,10 +442,13 @@ export default function GameTable({
       </div>
       <div className="belot-game-sound-bar">
         <div className="game-mobile-tools">
-          <button type="button" className="game-mobile-tool" aria-label={hasUnreadChat ? "Chat — nova poruka" : "Chat"} aria-controls="game-side-panel" aria-expanded={mobilePanel === "chat"} onClick={() => changeMobilePanel("chat")}>
+          {practicePanel ? (
+            <button type="button" className="game-mobile-tool practice-toggle" aria-controls="game-side-panel"
+              aria-expanded={mobilePanel === "chat"} onClick={() => changeMobilePanel("chat")}>Botovi</button>
+          ) : <button type="button" className="game-mobile-tool" aria-label={hasUnreadChat ? "Chat — nova poruka" : "Chat"} aria-controls="game-side-panel" aria-expanded={mobilePanel === "chat"} onClick={() => changeMobilePanel("chat")}>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16v13H10l-6 4z"/></svg>
             {hasUnreadChat && <span className="game-mobile-unread" aria-hidden="true" />}
-          </button>
+          </button>}
         </div>
         <SoundToggle dark />
       </div>
@@ -451,7 +456,7 @@ export default function GameTable({
       <div className="belot-layout">
         <aside id="game-side-panel" className={`belot-sidebar${mobilePanel ? ` mobile-panel-open mobile-panel-${mobilePanel}` : ""}`}>
           <div className="game-mobile-panel-header">
-            <strong>{mobilePanel === "score" ? "Rezultat" : "Chat"}</strong>
+            <strong>{mobilePanel === "score" ? "Rezultat" : practicePanel ? "Trening" : "Chat"}</strong>
             <button type="button" className="game-mobile-tool" aria-label="Zatvori panel" onClick={() => changeMobilePanel(null)}>×</button>
           </div>
           {trumpInfo}
@@ -515,7 +520,7 @@ export default function GameTable({
             </div>
           </div>
 
-          <ChatPanel
+          {practicePanel ?? <ChatPanel
             avatars={playerAvatars}
             title="Chat sobe"
             messages={messages}
@@ -523,7 +528,7 @@ export default function GameTable({
             input={chatInput}
             onInputChange={onChatInputChange}
             onSend={onSendChat}
-          />
+          />}
         </aside>
         <section className="belot-main-panel">
           <div className="belot-table-wrapper">
@@ -644,7 +649,7 @@ export default function GameTable({
                     boxShadow: "0 0 14px #fbc94566",
                   } : undefined}>
                     <img
-                      src={`/avatars/avatar-${String(playerAvatars[player.username] ?? 1).padStart(2, "0")}.png`}
+                      src={`/avatars/avatar-${String(practicePanel && player.id !== viewerId ? [1, 3, 4, 2][player.seat] : playerAvatars[player.username] ?? 1).padStart(2, "0")}.png`}
                       alt={player.username}
                       className="man"
                       onError={(event) => {

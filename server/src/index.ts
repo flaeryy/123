@@ -1,3 +1,4 @@
+import { registerPractice } from "./bots/practice.js";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { Server } from "socket.io";
@@ -92,6 +93,9 @@ io.on("connection", (socket) => {
   const userId = authenticatedUser.userId;
   const restorePromise = registerConnectionHandlers(socket, userId);
 
+  const practiceEnabled = process.env.NODE_ENV !== "production" &&
+    (process.env.ENABLE_BOTS ?? "true") === "true";
+  registerPractice(socket, practiceEnabled, () => !!roomManager.getUserRoom(userId), broadcastAvailablePlayers);
   registerInviteHandlers(io, socket);
   registerRoomHandlers(io, socket, authenticatedUser, {
     socketUsers, pendingRoomOperations, restorePromise,

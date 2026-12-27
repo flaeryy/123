@@ -18,6 +18,7 @@ type RoomSettings = {
 };
 
 type Props = {
+  onPractice?: () => void;
   onlineCount: number | null;
   roomSettings: RoomSettings;
   user: User;
@@ -36,6 +37,7 @@ type Props = {
 };
 
 export default function LobbyScreen({
+  onPractice,
   onlineCount,
   roomSettings,
   user,
@@ -79,6 +81,11 @@ export default function LobbyScreen({
               </p>
             </div>
 
+            {onPractice && socketConnected && (
+              <button type="button" disabled={loading} className="practice-launch" onClick={onPractice}>
+                Trening s 3 bota
+              </button>
+            )}
             {!socketConnected && <div
               className={`lobby-connection ${
                 socketConnected ? "is-online" : "is-offline"
