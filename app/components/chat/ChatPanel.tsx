@@ -5,6 +5,7 @@ import "./ChatPanel.css";
 import type { ChatMessage } from "./chat.types";
 
 type ChatPanelProps = {
+    avatars?: Record<string, number>;
     messages: ChatMessage[];
     currentUserId?: number;
     input: string;
@@ -19,6 +20,7 @@ type ChatPanelProps = {
 
 export default function ChatPanel({
     messages,
+    avatars,
     currentUserId,
     input,
     onInputChange,
@@ -77,6 +79,10 @@ export default function ChatPanel({
                                         : "game-chat-message"
                             }
                         >
+                            {avatars?.[message.username] && (
+                                <img className="match-chat-avatar" alt=""
+                                    src={`/avatars/avatar-${String(avatars[message.username]).padStart(2, "0")}.png`} />
+                            )}
                             <strong>{message.username}</strong>
                             <span>{message.message}</span>
                         </div>

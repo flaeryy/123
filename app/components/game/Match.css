@@ -1,0 +1,765 @@
+.belot-game.match {
+  --gold: #ffd36c;
+  --mi: #8eec84;
+  --vi: #86c9ff;
+  --edge: 1px solid #ffffff36;
+  --panel-bg: linear-gradient(140deg, #21262c, #111417);
+  min-height: 100dvh;
+  padding: clamp(12px, 2vw, 30px);
+  background: radial-gradient(
+    ellipse at 60% 40%,
+    #363e42,
+    #1a1e22 68%,
+    #121517
+  );
+  color: #fafafa;
+  position: relative;
+  gap: 0;
+}
+.match .belot-layout {
+  display: grid;
+  grid-template-columns: clamp(234px, 21vw, 350px) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 86px);
+  max-width: 1770px;
+  margin: auto;
+  width: 100%;
+  align-items: center;
+}
+.match .belot-game-sound-bar {
+  position: absolute;
+  inset: 14px 14px auto auto;
+  z-index: 25;
+}
+.match :is(.belot-sound-toggle, .game-mobile-tool) {
+  background: #15191e;
+  color: #fff;
+  border: 1px solid #c8a75f;
+}
+.match-summary {
+  display: none;
+}
+.match-trump,
+.match .belot-sidebar .belot-sidebar-card,
+.match.belot-game .belot-sidebar .game-chat-panel {
+  background: var(--panel-bg);
+  border: var(--edge);
+  border-radius: 16px;
+  box-shadow: 0 6px 16px #0003;
+  overflow: hidden;
+}
+.match-trump {
+  display: flex;
+  align-items: center;
+  padding: clamp(12px, 1.3vw, 24px);
+  gap: 16px;
+}
+.match-trump img {
+  width: 26%;
+  height: clamp(62px, 6vw, 102px);
+  object-fit: contain;
+}
+.match-trump div {
+  min-width: 0;
+}
+.match-trump img + div {
+  border-left: var(--edge);
+  padding-left: 14px;
+}
+.match-trump span {
+  font-weight: 800;
+  color: var(--gold);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.match-trump strong {
+  display: block;
+  font-size: clamp(23px, 2vw, 36px);
+  line-height: 1.2;
+}
+.match-trump small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 5px;
+  font-size: clamp(13px, 1vw, 17px);
+}
+.match .belot-sidebar {
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+}
+.match .belot-sidebar .belot-sidebar-card {
+  padding: 0;
+}
+.match .belot-sidebar-card .result-table {
+  border: 0;
+  background: none;
+}
+.match .belot-sidebar-card :is(.result-header, .result-row) {
+  grid-template-columns: 1fr 22% 22%;
+  background: transparent;
+  color: white;
+  font-size: clamp(14px, 1.1vw, 20px);
+  padding: 10px 12px;
+  border-bottom: 1px solid #ffffff20;
+}
+.match .belot-sidebar-card :is(.result-header, .result-row) > * {
+  border: 0;
+  text-align: center;
+  padding: 0;
+}
+.match .belot-sidebar-card :is(.result-header, .result-row) > :first-child {
+  text-align: left;
+}
+.match .belot-sidebar-card .result-row strong {
+  font-size: 1.2em;
+}
+.match .belot-sidebar-card .total-row {
+  border-top: 1px solid #ecc577;
+  font-size: clamp(16px, 1.35vw, 23px);
+}
+.match .belot-sidebar-card .total-row strong {
+  font-size: 1.4em;
+}
+.match .belot-sidebar-card :is(.result-header, .result-row) > :nth-child(2),
+.match-summary button span:first-child {
+  color: var(--mi);
+}
+.match .belot-sidebar-card :is(.result-header, .result-row) > :nth-child(3),
+.match-summary button span:nth-child(2) {
+  color: var(--vi);
+}
+.match .belot-sidebar .round-history-toggle {
+  font-size: 15px;
+  padding: 13px 4px;
+  background: #0002;
+}
+.match.belot-game .belot-sidebar .game-chat-panel {
+  padding: 16px;
+  gap: 12px;
+}
+.match .game-chat-header h4 {
+  color: var(--gold);
+  font-size: 19px;
+  font-weight: 700;
+}
+.match .belot-sidebar .game-chat-messages {
+  max-height: clamp(110px, 22dvh, 310px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.match .game-chat-messages .game-chat-message {
+  position: relative;
+  margin-left: 39px;
+  padding: 8px 11px;
+  background: #ffffff0d;
+  border: var(--edge);
+  border-radius: 12px;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+.match .game-chat-messages .game-chat-message.self {
+  background: #194135;
+}
+.match-chat-avatar {
+  position: absolute;
+  top: 3px;
+  left: -39px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.match .game-chat-message :is(strong, span) {
+  font-size: 14px;
+  display: block;
+  color: white;
+}
+.match .game-chat-message strong {
+  color: #ffd991;
+}
+.match .belot-sidebar .game-chat-input-row input {
+  min-width: 0;
+  font-size: 14px;
+}
+.match .belot-sidebar .game-chat-input-row button {
+  background: var(--gold);
+  color: #171717;
+}
+.match.belot-game .belot-main-panel {
+  --portrait: clamp(52px, 5.3vw, 90px);
+  --board: min(84%, 102dvh, 1130px);
+  --hand: var(--board);
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0;
+  padding: calc(var(--portrait) * 0.6) 0 0;
+}
+.match.belot-game .belot-main-panel .belot-table-wrapper {
+  margin: 0;
+  width: var(--board);
+  max-width: none;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: 1.78;
+  position: relative;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+.match.belot-game .belot-table-wrapper > .belot-table {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+  position: relative;
+  border-radius: 50%;
+  border: 4px solid #e8c889;
+  background: radial-gradient(ellipse, #0c875a 0%, #016544 60%, #003e2b 100%);
+  box-shadow:
+    inset 0 0 0 2px #4f3926,
+    inset 0 0 50px #001c16a1,
+    0 2px 0 1px #8f6933,
+    0 15px 32px #0007;
+}
+.match .belot-table .table-decoration {
+  position: absolute;
+  inset: 7px;
+  display: block;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E")
+    repeat;
+  background-size: 160px;
+  opacity: 0.22;
+  border: 1px solid #ffdc8c;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.match.belot-game .belot-table .played-cards {
+  --played-width: min(12cqw, 11dvh, 118px);
+}
+.match.belot-game .belot-table-wrapper > .table-players {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.match.belot-game .belot-table-wrapper .table-player {
+  position: absolute;
+  inset: auto;
+  width: var(--portrait);
+  height: var(--portrait);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.match.belot-game .belot-table-wrapper .player-left {
+  left: 0;
+  top: 50%;
+}
+.match.belot-game .belot-table-wrapper .player-right {
+  left: 100%;
+  top: 50%;
+}
+.match.belot-game .belot-table-wrapper .player-top {
+  left: 50%;
+  top: 0;
+}
+.match.belot-game .belot-table-wrapper .player-bottom {
+  left: 0;
+  top: calc(100% + var(--portrait) * 0.48);
+}
+.match.belot-game .belot-table-wrapper .table-player .player-avatar {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  inset: auto;
+  transform: none;
+  border: 3px solid #ffedc9;
+  border-radius: 50%;
+  box-shadow: 0 4px 8px #0006;
+  overflow: hidden;
+  cursor: pointer;
+}
+.match.belot-game .belot-table-wrapper .active-player .player-avatar {
+  border: 5px solid var(--gold);
+  padding: 2px;
+}
+.match .table-player .player-avatar img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.match.belot-game .belot-table-wrapper .table-player .player-info {
+  position: absolute;
+  inset: calc(100% + 4px) auto auto 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+  max-width: none;
+  width: max-content;
+  pointer-events: none;
+}
+.match.belot-game .belot-table-wrapper .player-top .player-info {
+  top: 50%;
+  left: 100%;
+  transform: translate(-4px, -50%);
+}
+.match.belot-game .table-player .player-info .profile-name-button,
+.match.belot-game .table-player .player-info .match-turn {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d5b67296;
+  background: #15191dee;
+  border-radius: 18px;
+  padding: 4px 10px;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: white;
+}
+.match.belot-game .belot-table-wrapper .table-player .player-info strong {
+  font-size: clamp(13px, 1vw, 18px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 10vw;
+  color: white;
+}
+.match.belot-game .table-player .player-info .match-turn {
+  font-weight: 700;
+  background: var(--gold);
+  color: #211800;
+  font-size: 13px;
+  gap: 6px;
+  padding: 3px 7px;
+}
+.match-turn b {
+  font-variant-numeric: tabular-nums;
+}
+.match-dealer {
+  position: absolute;
+  bottom: 0;
+  right: -5px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #211904;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 3px 6px;
+  box-shadow: 0 2px 6px #0005;
+}
+.match.belot-game .belot-main-panel > .belot-hand-area {
+  width: var(--hand);
+  margin: 14px 0 0 10%;
+  padding: 0;
+  position: relative;
+  inset: auto;
+  transform: none;
+  max-width: none;
+  min-height: 0;
+}
+.match.belot-game .belot-main-panel > .belot-hand-area .belot-hand {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+}
+.match.belot-game .belot-main-panel > .belot-hand-area .hand-hungarian-card {
+  flex: 0 0 calc((100% - 49px) / 8);
+  width: calc((100% - 49px) / 8);
+  height: auto;
+  aspect-ratio: 181/293;
+  margin: 0;
+}
+.match.belot-game
+  .belot-main-panel
+  > .belot-hand-area
+  .hand-hungarian-card
+  .hungarian-card {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px #0005;
+}
+.match.belot-game .belot-hand .hand-hungarian-card.playable .hungarian-card,
+.match.belot-game .belot-hand .hand-hungarian-card .hungarian-card.selected {
+  box-shadow:
+    0 0 0 2px #ffcf52,
+    0 0 11px #ffbf4088;
+}
+.match .belot-table .trump-controls.in-table-trump-controls {
+  background: #101a1eef;
+  border: 1px solid #deb96d;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 6px 24px #0005;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(78%, 330px);
+  gap: 10px;
+}
+.match
+  .belot-table
+  .trump-controls.in-table-trump-controls
+  :is(.trump-prompt, .declaration-prompt) {
+  display: contents;
+}
+.match .belot-table .trump-controls.in-table-trump-controls strong {
+  color: white;
+  font-size: 16px;
+  text-align: center;
+  line-height: 1.3;
+}
+.match .belot-table .trump-controls.in-table-trump-controls .pass-trump-button {
+  order: 3;
+  background: var(--gold);
+  color: #18211e;
+  border: none;
+  border-radius: 10px;
+  min-height: 38px;
+  min-width: 100px;
+  font-weight: bold;
+}
+.match
+  .belot-table
+  .trump-controls.in-table-trump-controls
+  .trump-buttons
+  .suit-button {
+  background: #fff8e9;
+  border-radius: 10px;
+  width: 54px;
+  height: 54px;
+}
+.match .belot-table .trump-controls.in-table-trump-controls .trump-buttons img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+@media (width < 768px) {
+  .belot-game.match {
+    padding: 8px;
+    gap: 0;
+    display: block;
+  }
+  .match .belot-sidebar > .match-trump {
+    display: none;
+  }
+  .match-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel-bg);
+    border: var(--edge);
+    border-radius: 13px;
+    height: 62px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .match-summary .match-trump {
+    border: none;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+  .match-trump img {
+    height: 43px;
+    width: 34px;
+  }
+  .match-trump img + div {
+    padding-left: 9px;
+  }
+  .match-trump span {
+    font-size: 11px;
+  }
+  .match-trump strong {
+    display: inline;
+    margin-left: 7px;
+    font-size: 19px;
+  }
+  .match-trump small {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  .match-summary button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: 0;
+    border-left: var(--edge);
+    padding: 0 0 0 11px;
+    color: white;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .match-summary b {
+    display: block;
+    font-size: 19px;
+  }
+  .match.belot-game .belot-game-sound-bar {
+    inset: 81px 9px auto;
+    width: auto;
+    pointer-events: none;
+  }
+  .match .belot-game-sound-bar button {
+    pointer-events: auto;
+  }
+  .match.belot-game .belot-main-panel {
+    --portrait: clamp(42px, 6.6dvh, 64px);
+    --hand: min(100%, max(232px, 55dvh - 84px), 450px);
+    padding-top: 45px;
+  }
+  .match.belot-game .belot-main-panel .belot-table-wrapper {
+    width: min(
+      calc(100% - var(--portrait) - 6px),
+      max(248px, 47dvh - 55px),
+      450px
+    );
+    aspect-ratio: 0.97;
+  }
+  .match.belot-game .belot-table-wrapper > .belot-table {
+    border-width: 3px;
+  }
+  .match.belot-game .belot-table .played-cards {
+    --played-width: min(18cqw, 68px);
+  }
+  .match.belot-game .belot-table-wrapper .player-bottom {
+    top: calc(100% + var(--portrait) * 0.6);
+    left: calc(50% - 55px);
+  }
+  .match.belot-game
+    .belot-table-wrapper
+    .table-player:is(.player-top, .player-bottom)
+    .player-info {
+    top: 50%;
+    left: 100%;
+    transform: translate(1px, -50%);
+  }
+  .match.belot-game .belot-table-wrapper .player-top {
+    left: calc(50% - 38px);
+  }
+  .match.belot-game .belot-table-wrapper .player-left .player-info {
+    left: 50%;
+    transform: translateX(calc(-0.5 * var(--portrait) - 4px));
+  }
+  .match.belot-game .belot-table-wrapper .player-right .player-info {
+    left: auto;
+    right: 50%;
+    transform: translateX(calc(0.5 * var(--portrait) + 4px));
+  }
+  .match.belot-game .belot-table-wrapper .table-player .player-info strong {
+    font-size: 13px;
+    max-width: 23vw;
+  }
+  .match.belot-game .table-player .player-info .profile-name-button {
+    padding: 4px 7px;
+  }
+  .match.belot-game .table-player .player-info .match-turn {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  .match.belot-game .belot-main-panel > .belot-hand-area {
+    width: var(--hand);
+    margin: calc(var(--portrait) * 1.1 + 13px) 0 0;
+  }
+  .match.belot-game .belot-main-panel > .belot-hand-area .belot-hand {
+    flex-wrap: wrap;
+    gap: 7px 6px;
+  }
+  .match.belot-game .belot-main-panel > .belot-hand-area .hand-hungarian-card {
+    flex: 0 0 calc((100% - 18px) / 4);
+    width: calc((100% - 18px) / 4);
+  }
+  .match .belot-table .trump-controls.in-table-trump-controls {
+    padding: 9px;
+    gap: 7px;
+    width: min(84%, 300px);
+  }
+  .match .belot-table .trump-controls.in-table-trump-controls strong {
+    font-size: 14px;
+  }
+  .match
+    .belot-table
+    .trump-controls.in-table-trump-controls
+    .trump-buttons
+    .suit-button {
+    width: 100%;
+    height: 44px;
+  }
+  .match
+    .belot-table
+    .trump-controls.in-table-trump-controls
+    .trump-buttons
+    img {
+    width: 30px;
+    height: 30px;
+  }
+}
+.match .belot-sidebar-card .result-row > span:first-child {
+  font-size: inherit;
+}
+.match.belot-game
+  .belot-table-wrapper
+  .table-player
+  .player-info
+  .profile-name-button {
+  min-width: 0;
+  width: auto;
+  padding: 3px 8px;
+  max-width: none;
+  min-height: 0;
+}
+@media (width >= 768px) {
+  .match.belot-game .belot-main-panel > .belot-hand-area {
+    width: min(calc(100% - 130px), var(--hand));
+    margin-left: 120px;
+  }
+  .match.belot-game .belot-table-wrapper .player-bottom .player-info strong {
+    max-width: 92px;
+  }
+  .match.belot-game .belot-table-wrapper .player-bottom {
+    left: -6px;
+  }
+}
+@media (768px <= width <= 1180px) {
+  .match.belot-game .belot-main-panel .belot-table-wrapper {
+    aspect-ratio: 1.45;
+  }
+  .match.belot-game .belot-table-wrapper .player-bottom {
+    top: calc(100% + 36px);
+    left: 0;
+  }
+  .match.belot-game .belot-main-panel > .belot-hand-area {
+    width: min(calc(100% - 116px), var(--hand));
+    margin-left: 116px;
+  }
+}
+@media (width < 768px) {
+  .match.belot-game .belot-layout {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+  .match.belot-game
+    .belot-table-wrapper
+    .table-player
+    .player-info
+    .profile-name-button {
+    padding: 3px 6px;
+  }
+}
+.match .belot-main-panel > .belot-hand-area,
+.match .belot-main-panel > .belot-hand-area .belot-hand {
+  overflow: visible;
+}
+.match.belot-game
+  .belot-table-wrapper
+  .table-player
+  .player-info
+  .profile-name-button
+  strong {
+  line-height: 1.2;
+  padding: 0;
+  min-width: 0;
+}
+@media (width < 768px) {
+  .match.belot-game
+    .belot-table-wrapper
+    .table-player:is(.player-left, .player-right)
+    .player-info {
+    top: calc(100% + 15px);
+  }
+  .match.belot-game
+    .belot-table-wrapper:has(.in-table-trump-controls)
+    .table-player:is(.player-left, .player-right)
+    .player-info {
+    top: calc(100% + 48px);
+  }
+  .match.belot-game
+    .belot-table-wrapper
+    .table-player
+    .player-info
+    .profile-name-button
+    strong {
+    font-size: 12px;
+    max-width: 22vw;
+  }
+  .match
+    .belot-table
+    .trump-controls.in-table-trump-controls
+    .declaration-actions {
+    gap: 5px;
+  }
+  .match
+    .belot-table
+    .trump-controls.in-table-trump-controls
+    .declaration-actions
+    button {
+    min-width: 0;
+    padding: 4px 8px;
+    line-height: 1.25;
+  }
+}
+@media (width < 768px) and (height <= 795px) {
+  .match.belot-game .belot-main-panel {
+    padding-top: 32px;
+    --hand: min(100%, max(210px, 58dvh - 95px));
+  }
+  .match.belot-game .belot-main-panel .belot-table-wrapper {
+    aspect-ratio: 1.1;
+    width: min(calc(100% - 48px), max(239px, 45dvh - 16px));
+  }
+  .match-summary {
+    height: 52px;
+  }
+  .match.belot-game .belot-game-sound-bar {
+    top: 67px;
+  }
+  .match.belot-game
+    .belot-table-wrapper
+    .table-player
+    .player-info
+    .profile-name-button {
+    padding: 2px 4px;
+  }
+}
+
+@media (width < 768px) {
+  .match.belot-game .table-player:not(.player-bottom) .match-turn:has(b) {
+    font-size: 0;
+    gap: 0;
+  }
+  .match.belot-game .table-player:not(.player-bottom) .match-turn b {
+    font-size: 12px;
+  }
+  .match .belot-table-wrapper .player-declaration-announcement {
+    pointer-events: none;
+  }
+}
+@media (width >= 768px) and (height < 680px) {
+  .belot-game.match {
+    padding: 10px;
+  }
+  .match .belot-sidebar {
+    gap: 8px;
+  }
+  .match .belot-sidebar-card :is(.result-header, .result-row) {
+    padding: 5px 9px;
+  }
+  .match .belot-sidebar .game-chat-messages {
+    max-height: 90px;
+  }
+}

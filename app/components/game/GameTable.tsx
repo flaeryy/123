@@ -3,6 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import { playSound } from "../../hooks/useSound";
 import SoundToggle from "../common/SoundToggle";
+import { getLegalCards } from "../../../server/src/game/rules";
+import "./Match.css";
 import HungarianCard from "./HungarianCard";
 import GameToast from "./GameToast";
 import { GameDialogs } from "./GameDialogs/GameDialogs";
@@ -94,29 +96,25 @@ type GameTableProps = {
 
 const SUITS: Record<
   BelotSuit,
-  { symbol: string; name: string; red: boolean; icon: string }
+  { name: string; red: boolean; icon: string }
 > = {
   hearts: {
-    symbol: "♥",
-    name: "Herc",
+    name: "Srce",
     red: true,
     icon: "/cards/icons/heart-icon.png",
   },
   diamonds: {
-    symbol: "♦",
-    name: "Karo",
+    name: "Bundeva",
     red: true,
     icon: "/cards/icons/bell-icon.png",
   },
   clubs: {
-    symbol: "♣",
-    name: "Tref",
+    name: "Žir",
     red: false,
     icon: "/cards/icons/acorn-icon.png",
   },
   spades: {
-    symbol: "♠",
-    name: "Pik",
+    name: "List",
     red: false,
     icon: "/cards/icons/leaf-icon.png",
   },
@@ -170,6 +168,7 @@ function PlayingCard({
   onClick,
   disabled = false,
   small = false,
+  playable = false,
   selected = false,
   originalImage = false,
 }: {
@@ -177,11 +176,12 @@ function PlayingCard({
   onClick?: () => void;
   disabled?: boolean;
   small?: boolean;
+  playable?: boolean;
   selected?: boolean;
   originalImage?: boolean;
 }) {
   return (
-    <div className={small ? "played-hungarian-card" : "hand-hungarian-card"}>
+    <div className={small ? "played-hungarian-card" : playable ? "hand-hungarian-card playable" : "hand-hungarian-card"}>
       <HungarianCard
         card={card}
         onClick={onClick}
@@ -306,13 +306,14 @@ export default function GameTable({
   const [turnNow, setTurnNow] = useState(() => Date.now());
   useEffect(() => {
     if (turnDeadline == null) return;
-    let frame = 0;
-    const tick = () => {
-      setTurnNow(Date.now());
-      if (Date.now() < turnDeadline) frame = requestAnimationFrame(tick);
+    const updateTime = () => {
+      const now = Date.now();
+      setTurnNow(now);
+      if (now >= turnDeadline) clearInterval(timer);
     };
-    tick();
-    return () => cancelAnimationFrame(frame);
+    const timer = setInterval(updateTime, 100);
+    updateTime();
+    return () => clearInterval(timer);
   }, [turnDeadline]);
   const turnFraction = turnDeadline != null && turnDuration
     ? Math.max(0, Math.min(1, (turnDeadline - turnNow) / (turnDuration * 1000)))
@@ -411,13 +412,34 @@ export default function GameTable({
   const canPassTrump =
     canChooseTrump && !playerByNumber(trumpTurnPlayerNumber ?? 0)?.isDealer;
 
+  const legalCards = canPlay && phase === "playing" && trump && playedCards.length < 4
+    ? getLegalCards(hand, playedCards[0]?.card.suit ?? null, trump, playedCards)
+    : [];
+  const seconds = turnDeadline == null ? null : Math.max(0, Math.ceil((turnDeadline - turnNow) / 1000));
+  const trumpInfo = (
+    <div className="match-trump">
+      {trump && <img src={SUITS[trump].icon} alt="" />}
+      <div>
+        <span>ADUT</span>
+        <strong>{trump ? SUITS[trump].name : "Odabir"}</strong>
+        {trump && trumpCallerName && <small>Zvao: {trumpCallerName}</small>}
+      </div>
+    </div>
+  );
+
   return (
-    <main className="belot-game">
+    <main className="belot-game match">
+      <div className="match-summary">
+        {trumpInfo}
+        <button type="button" aria-label="Rezultat" aria-controls="game-side-panel"
+          aria-expanded={mobilePanel === "score"} onClick={() => changeMobilePanel("score")}>
+          <span>MI<b>{viewerIsTeam2 ? team2MatchScore : team1MatchScore}</b></span>
+          <span>VI<b>{viewerIsTeam2 ? team1MatchScore : team2MatchScore}</b></span>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2"/></svg>
+        </button>
+      </div>
       <div className="belot-game-sound-bar">
         <div className="game-mobile-tools">
-          <button type="button" className="game-mobile-tool" aria-label="Rezultat" aria-controls="game-side-panel" aria-expanded={mobilePanel === "score"} onClick={() => changeMobilePanel("score")}>
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 20h16M6 16v-5M12 16V4M18 16V8"/></svg>
-          </button>
           <button type="button" className="game-mobile-tool" aria-label={hasUnreadChat ? "Chat — nova poruka" : "Chat"} aria-controls="game-side-panel" aria-expanded={mobilePanel === "chat"} onClick={() => changeMobilePanel("chat")}>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16v13H10l-6 4z"/></svg>
             {hasUnreadChat && <span className="game-mobile-unread" aria-hidden="true" />}
@@ -432,8 +454,8 @@ export default function GameTable({
             <strong>{mobilePanel === "score" ? "Rezultat" : "Chat"}</strong>
             <button type="button" className="game-mobile-tool" aria-label="Zatvori panel" onClick={() => changeMobilePanel(null)}>×</button>
           </div>
+          {trumpInfo}
           <div className="belot-sidebar-card">
-            <div className="belot-sidebar-title">BELO T</div>
 
             <div className="result-table">
               <div className="result-header">
@@ -494,6 +516,8 @@ export default function GameTable({
           </div>
 
           <ChatPanel
+            avatars={playerAvatars}
+            title="Chat sobe"
             messages={messages}
             currentUserId={currentUserId}
             input={chatInput}
@@ -503,12 +527,6 @@ export default function GameTable({
         </aside>
         <section className="belot-main-panel">
           <div className="belot-table-wrapper">
-            {trump && (
-              <div className="belot-trump-indicator" title={`Adut: ${SUITS[trump].name}${trumpCallerName ? ` · Pozvao: ${trumpCallerName}` : ""}`}>
-                <img src={SUITS[trump].icon} alt={`Adut: ${SUITS[trump].name}`} />
-                {trumpCallerName && <strong>{trumpCallerName}</strong>}
-              </div>
-            )}
             <section className="belot-table">
               <div className="table-decoration" />
 
@@ -605,13 +623,6 @@ export default function GameTable({
             {gameNotice && <div className="game-hand-notice">
               <GameToast message={gameNotice} onClose={() => onCloseGameNotice?.()} />
             </div>}
-            {viewer?.isDealer && (
-              <div className="dealer-deck local-dealer-deck" role="img" aria-label="Djelitelj karata" title="Djelitelj">
-                      <span className="dealer-deck-card dealer-deck-card-back" />
-                      <span className="dealer-deck-card dealer-deck-card-middle" />
-                      <span className="dealer-deck-card dealer-deck-card-front" />
-                    </div>
-            )}
             <div className="table-players">
             {sortedPlayers.map((player, index) => {
               const position = positions[index];
@@ -626,8 +637,8 @@ export default function GameTable({
                 >
                   <div className="player-avatar" role="button" tabIndex={0} aria-label={`Profil igrača ${player.username}`} onMouseEnter={(event) => { const anchor = event.currentTarget.getBoundingClientRect(); if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); profileHoverTimer.current = setTimeout(() => onOpenProfile?.(player.username, anchor), 500); }} onMouseLeave={() => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); onCloseProfile?.(); }} onClick={(event) => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); onOpenProfile?.(player.username, event.currentTarget.getBoundingClientRect()); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpenProfile?.(player.username, event.currentTarget.getBoundingClientRect()); } }} style={isCurrent && turnFraction !== null ? {
                     borderColor: "transparent",
-                    background: `linear-gradient(#fff, #fff) padding-box, conic-gradient(#e7c66b ${turnFraction * 360}deg, #173a2d 0deg) border-box`,
-                    boxShadow: "0 3px 12px rgba(0,0,0,.32)",
+                    background: `linear-gradient(#181c20, #181c20) padding-box, conic-gradient(#ffcf54 ${turnFraction * 360}deg, #173a2d 0deg) border-box`,
+                    boxShadow: "0 0 14px #fbc94566",
                   } : undefined}>
                     <img
                       src={`/avatars/avatar-${String(playerAvatars[player.username] ?? 1).padStart(2, "0")}.png`}
@@ -640,13 +651,7 @@ export default function GameTable({
                     />
                   </div>
                   <SharedIpWarning visible={player.sameIpWarning} />
-                  {player.isDealer && position !== "bottom" && (
-                    <div className="dealer-deck" role="img" aria-label="Djelitelj karata" title="Djelitelj">
-                      <span className="dealer-deck-card dealer-deck-card-back" />
-                      <span className="dealer-deck-card dealer-deck-card-middle" />
-                      <span className="dealer-deck-card dealer-deck-card-front" />
-                    </div>
-                  )}
+                  {player.isDealer && <span className="match-dealer" title="Djelitelj" aria-label="Djelitelj">D</span>}
                   {activeDeclarations
                     .filter((declaration) => position !== "bottom" && declaration.playerNumber === player.seat + 1)
                     .map((declaration) => (
@@ -669,8 +674,8 @@ export default function GameTable({
                     ))}
                   <div className="player-info">
                     <span className="profile-name-button" style={{ cursor: "default" }}><strong>{player.username}</strong></span>
+                    {isCurrent && <span className="match-turn">Na potezu{seconds !== null && <b>{seconds} s</b>}</span>}
                   </div>
-                  {isCurrent && <span className="turn-indicator">●</span>}
                 </div>
               );
             })}
@@ -707,6 +712,7 @@ export default function GameTable({
             <PlayingCard
               key={`${card.suit}-${card.rank}-${index}`}
               card={card}
+              playable={legalCards.includes(card)}
               selected={
                 canDeclare &&
                 selectedDeclarationCards.some(
