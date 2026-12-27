@@ -390,11 +390,9 @@
   border-radius: 6px;
   box-shadow: 0 4px 10px #0005;
 }
-.match.belot-game .belot-hand .hand-hungarian-card.playable .hungarian-card,
 .match.belot-game .belot-hand .hand-hungarian-card .hungarian-card.selected {
-  box-shadow:
-    0 0 0 2px #ffcf52,
-    0 0 11px #ffbf4088;
+  --game-card-selection: #61dfbd;
+  box-shadow: 0 0 0 2px var(--game-card-selection), 0 4px 10px #0005;
 }
 @media (width < 768px) {
   .belot-game.match {
