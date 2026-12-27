@@ -5,6 +5,9 @@
   gap: clamp(4px, 1.4vw, 10px);
 }
 .match-choice .trump-tile {
+  min-width: 0;
+  width: 100%;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   display: grid;
   place-items: center;
   padding: 3px;
@@ -26,6 +29,10 @@
   color: white;
   background: linear-gradient(#248bb5, #126b99);
   box-shadow: 0 2px 4px #09476138;
+}
+@media (width < 768px) {
+  .match-choice .trump-tile { height: clamp(44px, 12vw, 52px); }
+  .match-choice .trump-tile img { width: 82%; height: 82%; }
 }
 @media (hover: hover) and (pointer: fine) {
   .match-choice .trump-tile:hover:enabled {
