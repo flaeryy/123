@@ -1,63 +1,137 @@
-.match-choice .trump-buttons {
+.belot-table .match-choice.trump-choice {
+  container-type: inline-size;
+  background: linear-gradient(155deg, #06372b, #021d19);
+  color: #fff3d4;
+  border-color: #d3b777;
+  box-shadow: 0 10px 24px #001c1799, inset 0 1px #fff2;
+  padding-inline: 8px;
+}
+
+.trump-choice > strong {
+  display: flex;
+  align-items: center;
+  width: 96%;
+  gap: 4%;
+  text-wrap: balance;
+}
+
+.trump-choice > strong::before,
+.trump-choice > strong::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #dec584);
+}
+
+.trump-choice > strong::after {
+  transform: rotate(180deg);
+}
+
+.trump-choice .trump-buttons {
   display: grid;
   width: 100%;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(4px, 1.4vw, 10px);
+  gap: 0;
 }
-.match-choice .trump-tile {
-  min-width: 0;
-  width: 100%;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+
+.trump-choice .trump-buttons .trump-tile {
   display: grid;
-  place-items: center;
-  padding: 3px;
-  height: clamp(45px, 14vw, 70px);
-  background: #fff;
-  box-shadow: 0 3px 6px #134d4030;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--highlight, inherit);
+  font-size: clamp(10px, 4.8cqw, 14px);
   -webkit-tap-highlight-color: transparent;
 }
-.match-choice .trump-tile img {
-  width: 90%;
-  height: 100%;
+
+.trump-tile + .trump-tile {
+  box-shadow: -1px 0 #83dabe40;
+  border-radius: 0;
+}
+
+.trump-symbol {
+  display: grid;
+  place-items: center;
+  width: 81%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--highlight, transparent);
+  box-shadow: 0 0 10px var(--glow, transparent);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.trump-symbol img {
+  width: 80%;
+  height: 80%;
   min-height: 0;
   object-fit: contain;
   pointer-events: none;
-  transition: transform 150ms ease;
+  filter: drop-shadow(0 2px 2px #0005);
 }
-.match-choice > .pass-trump-button {
-  width: 55%;
-  color: white;
-  background: linear-gradient(#248bb5, #126b99);
-  box-shadow: 0 2px 4px #09476138;
+
+.trump-choice > .pass-trump-button {
+  width: 48%;
+  border: none;
+  border-radius: 999px;
+  color: #052d21;
+  background: linear-gradient(#85f9b9, #39d990);
+  box-shadow: inset 0 1px #ffffff80, 0 3px 8px #0004;
 }
-@media (width < 768px) {
-  .match-choice .trump-tile { height: clamp(44px, 12vw, 52px); }
-  .match-choice .trump-tile img { width: 82%; height: 82%; }
+
+.trump-choice button:focus-visible {
+  outline-color: #9afac5;
 }
+
+.trump-choice .trump-tile:is(:active, :focus-visible):enabled {
+  --highlight: #82ffb6;
+  --glow: #5dfa9d99;
+  --lift: translateY(-2px) scale(1.06);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .match-choice .trump-tile:hover:enabled {
-    transform: translateY(-4px);
-    background-color: #fff7db;
-    box-shadow: 0 0 0 3px #efa921, 0 7px 12px #164c4336;
+  .trump-choice .trump-tile:hover:enabled {
+    --highlight: #82ffb6;
+    --glow: #5dfa9d99;
+    --lift: translateY(-2px) scale(1.06);
   }
-  .match-choice .trump-tile:hover:enabled img { transform: scale(1.09); }
+  .trump-choice > .pass-trump-button:hover {
+    filter: brightness(1.08);
+  }
 }
-.match-choice .trump-tile:active:enabled,
-.match-choice .trump-tile:focus-visible {
-  background-color: #ffedac;
-  box-shadow: 0 0 0 3px #e6a51a, 0 3px 10px #043a3340;
+
+@container (width < 210px) {
+  .trump-choice .trump-buttons {
+    grid-template-columns: 1fr 1.28fr 1fr 1fr;
+  }
+  .trump-symbol { width: 19cqw; }
 }
-@media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
-  .match-choice .trump-tile:active:enabled img { transform: scale(1.13); }
-  .match-trump img { animation: trump-confirm 260ms ease-out; }
+
+@media (width < 768px) {
+  .belot-table .match-choice.trump-choice {
+    padding: 9px 3px;
+    gap: 8px;
+  }
+  .trump-choice .trump-buttons .trump-tile {
+    font-size: clamp(10px, 4.8cqw, 13px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trump-symbol { transform: var(--lift, none); }
+  @media (pointer: coarse) {
+    .match-trump img { animation: trump-confirm 260ms ease-out; }
+  }
   @keyframes trump-confirm {
     0% { transform: scale(.84); }
     55% { transform: scale(1.1); }
     100% { transform: scale(1); }
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .match-choice .trump-tile:hover:enabled,
-  .match-choice .trump-tile:hover:enabled img,
-  .match-choice button:active:not(:disabled) { transform: none; }
+  .trump-symbol { transition: none; }
+  .trump-choice button:active:not(:disabled) { transform: none; }
 }

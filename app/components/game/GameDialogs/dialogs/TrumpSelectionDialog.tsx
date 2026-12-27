@@ -30,7 +30,7 @@ export function TrumpSelectionDialog({
 }: TrumpSelectionDialogProps) {
   return (
     <section
-      className="in-table-trump-controls match-choice"
+      className="in-table-trump-controls match-choice trump-choice"
       aria-label="Odabir aduta"
     >
       <strong>
@@ -50,7 +50,10 @@ export function TrumpSelectionDialog({
             aria-label={suits[suit].name}
             onClick={() => onChooseTrump?.(suit)}
           >
-            <img src={suits[suit].icon} alt="" draggable={false} />
+            <span className="trump-symbol">
+              <img src={suits[suit].icon} alt="" draggable={false} />
+            </span>
+            <span>{suits[suit].name}</span>
           </button>
         ))}
       </div>
