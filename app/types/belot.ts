@@ -112,6 +112,12 @@ export type Player = {
   sameIpWarning?: boolean;
 };
 
+export type RoomInvite = {
+  roomCode: string;
+  hostName: string;
+  hostAvatarId?: number;
+};
+
 export type Room = {
   code: string;
   players: Player[];

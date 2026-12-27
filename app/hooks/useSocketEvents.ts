@@ -2,7 +2,7 @@ import { getRoomCodeFromPath } from "../utils/roomRoute";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import type { Socket } from "socket.io-client";
 import type { useRouter } from "next/navigation";
-import type { User, Room, RoomResponse, ClientGameState } from "../types/belot";
+import type { User, Room, RoomInvite, RoomResponse, ClientGameState } from "../types/belot";
 import type { AvailablePlayer } from "../components/lobby/WaitingRoom";
 import type { BelotCard } from "../components/game/GameTable";
 
@@ -24,7 +24,7 @@ type Options = {
   setGameStarted: (value: boolean) => void;
   autoJoinRoomCodeRef: RefObject<string | null>;
   setTrickCollectWinner: (value: number | null) => void;
-  setRoomInvite: (value: { roomCode: string; hostName: string } | null) => void;
+  setRoomInvite: (value: RoomInvite | null) => void;
   setPendingInviteIds: Dispatch<SetStateAction<number[]>>;
   setPendingBelaCard: (value: BelotCard | null) => void;
 };
@@ -218,7 +218,7 @@ export function useSocketEvents({
     function handleAvailablePlayers(players: AvailablePlayer[]) {
       setAvailablePlayers(players);
     }
-    function handleRoomInvite(invite: { roomCode: string; hostName: string }) {
+    function handleRoomInvite(invite: RoomInvite) {
       setRoomInvite(invite);
     }
     function handleInviteStatus(data: {

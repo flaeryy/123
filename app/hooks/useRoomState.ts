@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { Room, User } from "../types/belot";
+import type { Room, RoomInvite, User } from "../types/belot";
 import type { AvailablePlayer } from "../components/lobby/WaitingRoom";
 
 export function useRoomState(user: User | null) {
   const [availablePlayers, setAvailablePlayers] = useState<AvailablePlayer[]>(
     [],
   );
-  const [roomInvite, setRoomInvite] = useState<{
-    roomCode: string;
-    hostName: string;
-  } | null>(null);
+  const [roomInvite, setRoomInvite] = useState<RoomInvite | null>(null);
   const [pendingInviteIds, setPendingInviteIds] = useState<number[]>([]);
   const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
   const [roomCode, setRoomCode] = useState("");

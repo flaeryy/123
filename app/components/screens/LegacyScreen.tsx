@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { RefObject, Dispatch, SetStateAction, FormEvent } from "react";
-import type { User, Room, Mode } from "../../types/belot";
+import type { User, Room, RoomInvite, Mode } from "../../types/belot";
 import type { RoomChatMessage } from "../../hooks/useRoomChat";
 import type { AvailablePlayer } from "../lobby/WaitingRoom";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import WaitingRoom from "../lobby/WaitingRoom";
 import RoomInviteNotice from "../lobby/RoomInviteNotice";
 
 type Props = {
-  roomInvite: { roomCode: string; hostName: string } | null;
+  roomInvite: RoomInvite | null;
   respondToInvite: (accepted: boolean) => void;
   GOOGLE_CLIENT_ID: string | undefined;
   user: User | null;

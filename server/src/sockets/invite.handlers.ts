@@ -61,6 +61,7 @@ export function registerInviteHandlers(io: Server, socket: Socket) {
         target.emit("room_invite", {
           roomCode: room.code,
           hostName: sender.username,
+          hostAvatarId: sender.avatarId,
         });
         callback?.({ success: true });
       } catch (error) {

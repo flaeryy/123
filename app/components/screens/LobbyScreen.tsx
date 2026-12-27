@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "../lobby/Dashboard.css";
-import type { User, Room, ActiveGame } from "../../types/belot";
+import type { User, Room, RoomInvite, ActiveGame } from "../../types/belot";
 import Lobby from "../lobby/Lobby";
 import LobbyHeader from "../lobby/LobbyHeader";
 import RoomInviteNotice from "../lobby/RoomInviteNotice";
@@ -21,7 +21,7 @@ type Props = {
   onlineCount: number | null;
   roomSettings: RoomSettings;
   user: User;
-  roomInvite: { roomCode: string; hostName: string } | null;
+  roomInvite: RoomInvite | null;
   respondToInvite: (accepted: boolean) => void;
   avatarRevision: number;
   socketConnected: boolean;

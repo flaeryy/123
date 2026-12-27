@@ -1,6 +1,6 @@
 import type { RefObject, Dispatch, SetStateAction } from "react";
 import type { Socket } from "socket.io-client";
-import type { ClientGameState, Room, RoomResponse } from "../types/belot";
+import type { ClientGameState, Room, RoomInvite, RoomResponse } from "../types/belot";
 
 import type { useRouter } from "next/navigation";
 
@@ -21,8 +21,8 @@ type Options = {
   setRoomCode: (value: string) => void;
   setPendingInviteIds: Dispatch<SetStateAction<number[]>>;
   clearChat: () => void;
-  roomInvite: { roomCode: string; hostName: string } | null;
-  setRoomInvite: (value: { roomCode: string; hostName: string } | null) => void;
+  roomInvite: RoomInvite | null;
+  setRoomInvite: (value: RoomInvite | null) => void;
 };
 
 export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPublic, minRating, autoJoinRoomCodeRef, setLoading, setError, setMessage, setCurrentRoom, setGameState, setGameStarted, setRoomCode, setPendingInviteIds, clearChat, roomInvite, setRoomInvite }: Options) {
