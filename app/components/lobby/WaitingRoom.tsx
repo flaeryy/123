@@ -39,6 +39,15 @@ const paths = {
   flag: "M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0",
 };
 
+function Rating({ value }: { value?: number }) {
+  return (
+    <span className="wr-rating">
+      <Glyph name="star" />
+      Rejting <strong>{value ?? "—"}</strong>
+    </span>
+  );
+}
+
 function Glyph({ name }: { name: keyof typeof paths }) {
   return (
     <svg
@@ -467,8 +476,9 @@ export default function WaitingRoom({
                               >
                                 <strong>{player.username}</strong>
                               </button>
-                              <span>
-                                {player.userId === userId && <b>Ti</b>} Rejting {player.rating}
+                              <span className="wr-rating-row">
+                                {player.userId === userId && <b>Ti</b>}
+                                <Rating value={player.rating} />
                               </span>
                               <span className={`waiting-ready-status ${player.isReady ? "is-ready" : ""}`}>
                                 <Glyph name={player.isReady ? "check" : "clock"} />
@@ -571,7 +581,7 @@ export default function WaitingRoom({
                     >
                       <strong>{player.username}</strong>
                     </button>
-                    <span>Rejting: {player.rating ?? "—"}</span>
+                    <Rating value={player.rating} />
                   </div>
                   {isHost && (
                     <button
