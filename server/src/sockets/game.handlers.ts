@@ -233,7 +233,7 @@ export function registerGameHandlers(io: Server, socket: Socket, authenticatedUs
         broadcastGameState(updatedState);
 
         if (updatedState.activeDeclarations.length > 0) {
-          await new Promise((resolve) => setTimeout(resolve, 3000));
+          await new Promise((resolve) => setTimeout(resolve, 5000));
 
           if (activeGames.get(room.code) !== updatedState) {
             throw new Error("Partija je prekinuta tijekom prikaza zvanja.");

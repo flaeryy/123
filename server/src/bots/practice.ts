@@ -158,7 +158,7 @@ export function registerPractice(
     if (next.phase === "round_finished") {
       later(fast ? 900 : 3000, () => commit(createNextDeal(next)));
     } else if (next.activeDeclarations.length) {
-      later(fast ? 750 : 2500, () => commit({ ...next, activeDeclarations: [] }));
+      later(5000, () => commit({ ...next, activeDeclarations: [] }));
     } else {
       const player = next.players.find((p) => p.playerNumber === turn(next));
       if (player && player.playerNumber !== 1)
