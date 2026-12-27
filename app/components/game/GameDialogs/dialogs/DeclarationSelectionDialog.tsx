@@ -1,4 +1,3 @@
-
 import type { BelotCard } from "../../GameTable";
 import "./DeclarationSelectionDialog.css";
 
@@ -20,34 +19,35 @@ export function DeclarationSelectionDialog({
   onSubmitDeclarations,
 }: DeclarationSelectionDialogProps) {
   return (
-    <section className="trump-controls in-table-trump-controls declaration-controls">
-      <div className="declaration-prompt">
-<strong>
-          {canDeclare
-            ? "Odaberi karte za zvanje"
-            : `Čeka se ${declarationTurnPlayerName}`}
-        </strong>
+    <section className="in-table-trump-controls match-choice declaration-controls">
+      <strong>
+        {canDeclare
+          ? "Odaberi karte za zvanje"
+          : `Čeka se ${declarationTurnPlayerName}`}
+      </strong>
 
-        {canDeclare && (
-          <div className="declaration-actions">
-            <button
-              type="button"
-              className="primary-button"
-              disabled={selectedCards.length === 0}
-              onClick={() => onSubmitDeclarations?.(selectedCards)}
-            >
-              {selectedCards.length === 8 && selectedCards.every(card => card.suit === selectedCards[0].suit) ? "Pozovi BELOT" : "Pozovi"}
-            </button>
-            <button
-              type="button"
-              className="pass-trump-button"
-              onClick={() => onSubmitDeclarations?.([])}
-            >
-              Nemam zvanja
-            </button>
-          </div>
-        )}
-      </div>
+      {canDeclare && (
+        <div className="declaration-actions">
+          <button
+            type="button"
+            className="primary-button declare-submit"
+            disabled={selectedCards.length === 0}
+            onClick={() => onSubmitDeclarations?.(selectedCards)}
+          >
+            {selectedCards.length === 8 &&
+            selectedCards.every((card) => card.suit === selectedCards[0].suit)
+              ? "Pozovi BELOT"
+              : "Pozovi"}
+          </button>
+          <button
+            type="button"
+            className="pass-trump-button"
+            onClick={() => onSubmitDeclarations?.([])}
+          >
+            Nemam zvanja
+          </button>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,67 +1,68 @@
-
 import "./TrumpSelectionDialog.css";
 import type { BelotSuit } from "../../GameTable";
 
 interface TrumpSelectionDialogProps {
-    canChooseTrump: boolean;
-    //Da se zna da je djelitelj
-    canPassTrump: boolean;
-    trumpTurnPlayerNumber: number | undefined;
-    suitOrder: BelotSuit[];
-    suits: Record<BelotSuit, {
-        name: string;
-        icon: string;
-        red: boolean;
-    }>;
-    onChooseTrump?: (suit: BelotSuit) => void;
-    onPassTrump?: () => void;
+  canChooseTrump: boolean;
+  //Da se zna da je djelitelj
+  canPassTrump: boolean;
+  trumpTurnPlayerNumber: number | undefined;
+  suitOrder: BelotSuit[];
+  suits: Record<
+    BelotSuit,
+    {
+      name: string;
+      icon: string;
+      red: boolean;
+    }
+  >;
+  onChooseTrump?: (suit: BelotSuit) => void;
+  onPassTrump?: () => void;
 }
 
 export function TrumpSelectionDialog({
-    canChooseTrump,
-    canPassTrump,
-    trumpTurnPlayerNumber,
-    suitOrder,
-    suits,
-    onChooseTrump,
-    onPassTrump,
+  canChooseTrump,
+  canPassTrump,
+  trumpTurnPlayerNumber,
+  suitOrder,
+  suits,
+  onChooseTrump,
+  onPassTrump,
 }: TrumpSelectionDialogProps) {
-    return (
-        <section className="trump-controls in-table-trump-controls">
-<div className="trump-prompt">
-  <strong>
-    {canChooseTrump && !canPassTrump
-      ? "Zadnji si na redu. Odaberi adut."
-      : canChooseTrump
-        ? "Odaberi adut"
-        : `Čeka se odabir igrača ${trumpTurnPlayerNumber ?? ""}`}
-  </strong>
-
-  {canPassTrump && (
-    <button
-      type="button"
-      className="pass-trump-button"
-      onClick={onPassTrump}
+  return (
+    <section
+      className="in-table-trump-controls match-choice"
+      aria-label="Odabir aduta"
     >
-      Dalje
-    </button>
-  )}
-</div>
-            <div className="trump-buttons">
-                {suitOrder.map((suit) => (
-                    <button
-                        type="button"
-                        key={suit}
-                        disabled={!canChooseTrump}
-                        onClick={() => onChooseTrump?.(suit)}
-                        className={`suit-button ${suits[suit].red ? "red-suit" : "black-suit"
-                            }`}
-                        aria-label={suits[suit].name}
-                    >
-                        <img src={suits[suit].icon} alt={suits[suit].name} />
-                    </button>
-                ))}
-            </div>
-        </section>
-    );
+      <strong>
+        {canChooseTrump
+          ? canPassTrump
+            ? "Odaberi adut"
+            : "Zadnji si na redu. Odaberi adut."
+          : `Čeka se odabir igrača ${trumpTurnPlayerNumber ?? ""}`}
+      </strong>
+      <div className="trump-buttons">
+        {suitOrder.map((suit) => (
+          <button
+            type="button"
+            className="trump-tile"
+            key={suit}
+            disabled={!canChooseTrump}
+            aria-label={suits[suit].name}
+            onClick={() => onChooseTrump?.(suit)}
+          >
+            <img src={suits[suit].icon} alt="" draggable={false} />
+          </button>
+        ))}
+      </div>
+      {canPassTrump && (
+        <button
+          type="button"
+          className="pass-trump-button"
+          onClick={onPassTrump}
+        >
+          Dalje
+        </button>
+      )}
+    </section>
+  );
 }

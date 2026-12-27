@@ -609,17 +609,20 @@ export default function GameTable({
                 </div>
               )}
             </section>
-            {activeDeclarations
-              .filter((declaration) => declaration.playerNumber === viewerSeat + 1)
-              .map((declaration) => (
-                <div className="player-declaration-cards local-declaration-cards"
-                  key={`local-declaration-${declaration.playerNumber}`}
-                  aria-label={`Zvanje: ${declaration.points} bodova`}>
+            {activeDeclarations.map(declaration => {
+              const seat = (declaration.playerNumber - 1 - viewerSeat + 4) % 4;
+              return (
+                <div
+                  className={`player-declaration-cards reveal-${positions[seat]}`}
+                  key={declaration.playerNumber}
+                  aria-label={`Zvanje: ${declaration.points} bodova`}
+                >
                   {sortDeclarationCards(declaration.cards).map((card, index) => (
                     <PlayingCard key={`${card.suit}-${card.rank}-${index}`} card={card} small disabled originalImage />
                   ))}
                 </div>
-              ))}
+              );
+            })}
             {gameNotice && <div className="game-hand-notice">
               <GameToast message={gameNotice} onClose={() => onCloseGameNotice?.()} />
             </div>}
@@ -652,26 +655,6 @@ export default function GameTable({
                   </div>
                   <SharedIpWarning visible={player.sameIpWarning} />
                   {player.isDealer && <span className="match-dealer" title="Djelitelj" aria-label="Djelitelj">D</span>}
-                  {activeDeclarations
-                    .filter((declaration) => position !== "bottom" && declaration.playerNumber === player.seat + 1)
-                    .map((declaration) => (
-                      <div
-                        className="player-declaration-cards"
-                        key={`declaration-${declaration.playerNumber}`}
-                        aria-label={`Zvanje: ${declaration.points} bodova`}
-                      >
-                        {sortDeclarationCards(declaration.cards)
-                          .map((card, cardIndex) => (
-                          <PlayingCard
-                            key={`${card.suit}-${card.rank}-${cardIndex}`}
-                            card={card}
-                            small
-                            disabled
-                            originalImage
-                          />
-                        ))}
-                      </div>
-                    ))}
                   <div className="player-info">
                     <span className="profile-name-button" style={{ cursor: "default" }}><strong>{player.username}</strong></span>
                     {isCurrent && <span className="match-turn">Na potezu{seconds !== null && <b>{seconds} s</b>}</span>}

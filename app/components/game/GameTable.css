@@ -1150,65 +1150,55 @@
 }
 
 /* Karte zvanja prikazane uz igraca, bez modalnog prozora. */
+/* Zvanja su vezana za rub stola na kojem sjedi igrač. */
 .belot-table-wrapper .player-declaration-cards {
   position: absolute;
   z-index: 15;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
+  gap: clamp(2px, .35vw, 6px);
   width: max-content;
-  max-width: min(420px, 65vw);
+  max-width: calc(100% - var(--portrait) - 30px);
   pointer-events: none;
   animation: belot-declaration-show 160ms ease-out both;
 }
-
-/* Zvanja su samo za prikaz: disabled gumb ne smije izblijediti karte. */
-.belot-table-wrapper .player-declaration-cards .hungarian-card:disabled {
-  opacity: 1;
-  filter: none;
-  cursor: default;
+.player-declaration-cards .played-hungarian-card {
+  width: clamp(40px, 5.5vw, 74px);
+  min-width: 0;
 }
-
-.belot-table-wrapper .player-declaration-cards .played-hungarian-card .hungarian-card {
-  width: clamp(36px, 4vw, 54px);
+.player-declaration-cards .played-hungarian-card .hungarian-card:disabled {
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: var(--game-card-ratio);
+  opacity: 1;
+  box-shadow: 0 2px 6px #001c1a55;
 }
-
-.belot-table-wrapper .player-top .player-declaration-cards {
-  top: calc(100% + 16px);
+.belot-table-wrapper .reveal-top,
+.belot-table-wrapper .reveal-bottom {
   left: 50%;
   transform: translateX(-50%);
 }
-
-.belot-table-wrapper .player-bottom .player-declaration-cards {
-  bottom: calc(100% + 16px);
-  transform: translateX(-50%);
-}
-
-.belot-table-wrapper .player-left .player-declaration-cards {
-  left: calc(100% + 18px);
+.reveal-top { top: calc(var(--portrait) / 2 + 10px); }
+.reveal-bottom { bottom: 12px; }
+.reveal-left, .reveal-right {
   top: 50%;
   transform: translateY(-50%);
 }
-
-.belot-table-wrapper .player-right .player-declaration-cards {
-  right: calc(100% + 18px);
-  top: 50%;
-  transform: translateY(-50%);
+.reveal-left { left: calc(var(--portrait) / 2 + 12px); }
+.reveal-right { right: calc(var(--portrait) / 2 + 12px); }
+.belot-table-wrapper:has(> .reveal-left):has(> .reveal-right) > .player-declaration-cards {
+  max-width: calc(50% - var(--portrait) / 2 - 16px);
 }
-
 @keyframes belot-declaration-show {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-
 @media (width < 768px) {
-  .belot-table-wrapper .player-declaration-cards { gap: 1px; }
-  .belot-table-wrapper .player-declaration-cards .played-hungarian-card .hungarian-card {
-    width: clamp(25px, 7vw, 38px);
-  }
+  .player-declaration-cards .played-hungarian-card { width: clamp(31px, 9.5vw, 50px); }
+  .reveal-bottom { bottom: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belot-table-wrapper .player-declaration-cards { animation: none; }
 }
 
 /* Bela modal anchored to the oval table rather than the browser viewport. */
@@ -1234,11 +1224,7 @@
 .belot-table-wrapper .player-bottom {
   transform: translateX(-50%);
 }
-.belot-table-wrapper .player-bottom .player-declaration-cards {
-  bottom: calc(100% + 20px);
-  left: 100%;
-  transform: none;
-}
+
 .belot-main-panel > .belot-hand-area {
   position: relative;
   z-index: 11;
@@ -1351,13 +1337,7 @@
   font-size: 14px;
 }
 
-/* Vlastita zvanja sidrena su na stol, ne na pomaknuti avatar. */
-.belot-table-wrapper > .local-declaration-cards {
-  left: 50%;
-  bottom: 90px;
-  transform: translateX(-50%);
-  z-index: 16;
-}
+
 
 /* Obavijest neposredno iznad ruke, centrirana prema stolu. */
 .belot-table-wrapper > .game-hand-notice {
@@ -1382,7 +1362,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @media (width < 768px) {
-  .belot-table-wrapper > .local-declaration-cards { bottom: 62px; }
   .belot-table-wrapper > .game-hand-notice { bottom: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1910,3 +1889,4 @@
     transform: translateX(-50%);
   }
 }
+

@@ -1,250 +1,56 @@
-
-.in-table-trump-controls {
-  position: absolute;
-  z-index: 10;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-
-  width: min(88%, 320px);
-  max-width: 320px;
-  margin: 0;
-  padding: 0;
-
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.trump-prompt {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
+.match-choice .trump-buttons {
+  display: grid;
   width: 100%;
-  min-height: 82px;
-  padding: 10px;
-
-  background: rgba(220, 242, 235, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 9px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-  box-sizing: border-box;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1.4vw, 10px);
 }
-
-.trump-prompt > strong {
-  color: #273b39;
-  font-size: 16px;
-  font-weight: 800;
-  text-align: center;
+.match-choice .trump-tile {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  height: clamp(45px, 14vw, 70px);
+  background: #fff;
+  box-shadow: 0 3px 6px #134d4030;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.trump-prompt .pass-trump-button {
-  min-width: 112px;
-  height: 30px;
-  padding: 2px 18px;
-
-  color: #fff;
-  font-size: 17px;
-  font-weight: 700;
-
-  background: #64a9c4;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  border-radius: 9px;
-  cursor: pointer;
-}
-
-.trump-prompt .pass-trump-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.in-table-trump-controls .trump-buttons {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-
-  width: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-.in-table-trump-controls .suit-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 38px;
-  height: 38px;
-  padding: 0;
-
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.in-table-trump-controls .suit-button img {
-  width: 34px;
-  height: 34px;
+.match-choice .trump-tile img {
+  width: 90%;
+  height: 100%;
+  min-height: 0;
   object-fit: contain;
+  pointer-events: none;
+  transition: transform 150ms ease;
 }
-
-@media (max-width: 560px) {
-  .in-table-trump-controls {
-    width: min(88%, 300px);
-    gap: 6px;
+.match-choice > .pass-trump-button {
+  width: 55%;
+  color: white;
+  background: linear-gradient(#248bb5, #126b99);
+  box-shadow: 0 2px 4px #09476138;
+}
+@media (hover: hover) and (pointer: fine) {
+  .match-choice .trump-tile:hover:enabled {
+    transform: translateY(-4px);
+    background-color: #fff7db;
+    box-shadow: 0 0 0 3px #efa921, 0 7px 12px #164c4336;
   }
-
-  .trump-prompt {
-    min-height: 76px;
-    padding: 8px;
-  }
-
-  .trump-prompt > strong {
-    font-size: 13px;
-  }
-
-  .trump-prompt .pass-trump-button {
-    min-width: 105px;
-    height: 29px;
-    font-size: 15px;
-  }
-
-  .in-table-trump-controls .trump-buttons {
-    gap: 6px;
-  }
-
-  .in-table-trump-controls .suit-button {
-    width: 34px;
-    height: 34px;
-  }
-
-  .in-table-trump-controls .suit-button img {
-    width: 30px;
-    height: 30px;
+  .match-choice .trump-tile:hover:enabled img { transform: scale(1.09); }
+}
+.match-choice .trump-tile:active:enabled,
+.match-choice .trump-tile:focus-visible {
+  background-color: #ffedac;
+  box-shadow: 0 0 0 3px #e6a51a, 0 3px 10px #043a3340;
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+  .match-choice .trump-tile:active:enabled img { transform: scale(1.13); }
+  .match-trump img { animation: trump-confirm 260ms ease-out; }
+  @keyframes trump-confirm {
+    0% { transform: scale(.84); }
+    55% { transform: scale(1.1); }
+    100% { transform: scale(1); }
   }
 }
-
-
-/* Hover na znakove aduta */
-.in-table-trump-controls .suit-button {
-  transition:
-    transform 160ms ease,
-    filter 160ms ease;
-  cursor: pointer;
-}
-
-.in-table-trump-controls .suit-button:hover:not(:disabled) {
-  transform: translateY(-6px) scale(1.18);
-  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45));
-}
-
-/* Klik na znak aduta */
-.in-table-trump-controls .suit-button:active:not(:disabled) {
-  transform: translateY(-2px) scale(1.08);
-}
-
-/* Hover na gumb DALJE */
-.trump-prompt .pass-trump-button {
-  transition:
-    transform 160ms ease,
-    background 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.trump-prompt .pass-trump-button:hover:not(:disabled) {
-  background: #438eae;
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-}
-
-/* Klik na DALJE */
-.trump-prompt .pass-trump-button:active:not(:disabled) {
-  transform: translateY(0) scale(0.97);
-}
-
-/* Onemogućeni elementi */
-.in-table-trump-controls .suit-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.trump-prompt .pass-trump-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-
-/* Nadjacava stara globalna .trump-controls pravila iz game.css. */
-.belot-table .trump-controls.in-table-trump-controls {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  right: auto;
-  bottom: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: min(88%, 320px);
-  max-width: 320px;
-  margin: 0;
-  padding: 0;
-  transform: translate(-50%, -50%);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
-.belot-table .trump-controls.in-table-trump-controls .trump-prompt {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.belot-table .trump-controls.in-table-trump-controls .trump-buttons {
-  width: 100%;
-  max-width: 320px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-}
-
-@media (max-width: 560px) {
-  .belot-table .trump-controls.in-table-trump-controls {
-    width: min(88%, 300px);
-  }
-}
-
-/* Četiri znaka aduta uvijek u jednom redu na mobitelu. */
-@media (width < 768px) {
-  .belot-table .trump-controls.in-table-trump-controls {
-    width: min(78%, 280px);
-  }
-  .belot-table .trump-controls.in-table-trump-controls .trump-buttons {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    justify-items: center;
-  }
-  .belot-table .trump-controls.in-table-trump-controls .trump-buttons .suit-button {
-    min-width: 0;
-    width: 100%;
-    max-width: 48px;
-    height: 44px;
-    min-height: 44px;
-  }
-  .belot-table .trump-controls.in-table-trump-controls .trump-prompt {
-    min-height: 0;
-    padding: 8px;
-  }
-  .belot-table .trump-controls.in-table-trump-controls .trump-prompt .pass-trump-button {
-    min-height: 36px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .match-choice .trump-tile:hover:enabled,
+  .match-choice .trump-tile:hover:enabled img,
+  .match-choice button:active:not(:disabled) { transform: none; }
 }
