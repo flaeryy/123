@@ -168,7 +168,52 @@
   overscroll-behavior:contain;
 }
 .club-rank dialog::backdrop { background:#08261988; }
-.club-rank dialog h2 { position:sticky; top:0; background:white; }
+.club-rank .rank-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  padding-bottom: 10px;
+}
+.club-rank .rank-period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  background: #edf5f0;
+  border-radius: 12px;
+}
+.club-rank > .rank-period {
+  margin-bottom: 10px;
+}
+.rank-period label {
+  position: relative;
+  cursor: pointer;
+}
+.rank-period input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.rank-period span {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  border-radius: 9px;
+  color: #426351;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rank-period input:checked + span {
+  background: var(--pine);
+  color: white;
+}
+.rank-period input:focus-visible + span {
+  outline: 3px solid #d88a00;
+  outline-offset: 1px;
+}
 .club-rank dialog h2 button { font-size:24px; width:34px; }
 .club-rank footer { display:flex; justify-content:space-between; padding:14px; }
 .club-rank footer button:disabled { opacity:.4; }
