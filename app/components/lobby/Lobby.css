@@ -1865,36 +1865,140 @@
 /* MODERNE KARTICE SOBA */
 
 /* Postavke igre u prozoru za kreiranje sobe. */
-.lobby-game-settings {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(20, 65, 49, 0.16);
+.lobby-create-modal {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.lobby-game-settings h3 {
-  margin: 0;
-  font-size: 0.88rem;
-  font-weight: 800;
+.lobby-create-modal .lobby-modal-header {
+  align-items: center;
+  padding: 18px 24px;
 }
 
-.lobby-game-settings-grid {
+.lobby-create-modal .lobby-modal-body {
+  padding: 20px 24px 24px;
+  gap: 16px;
+}
+
+.room-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.lobby-game-settings-grid .lobby-field:last-child {
-  grid-column: 1 / -1;
+.room-options legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 650;
 }
 
-@media (max-width: 520px) {
-  .lobby-game-settings-grid {
-    grid-template-columns: 1fr;
+.room-choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.room-choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.room-choice span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 1px solid #cbd9d0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  transition: background-color 140ms, border-color 140ms;
+}
+
+.room-choice:hover span {
+  background: #f3fbf6;
+  border-color: #75b795;
+}
+
+.room-choice input:checked + span {
+  color: #075631;
+  background: #ddf9eb;
+  border-color: #14834d;
+  box-shadow: inset 0 0 0 1px #14834d;
+}
+
+.room-choice input:focus-visible + span {
+  outline: 2px solid #126d42;
+  outline-offset: 2px;
+}
+
+.room-rating {
+  position: relative;
+}
+
+.room-rating svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: #db9500;
+  pointer-events: none;
+}
+
+.room-rating select {
+  min-height: 44px;
+  padding-left: 44px;
+  background: white;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lobby-create-modal .lobby-modal-confirm {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  font-size: 16px;
+}
+
+@media (max-width: 480px), (max-height: 700px) {
+  .lobby-create-modal .lobby-modal-header {
+    padding: 12px 14px;
   }
-  .lobby-game-settings-grid .lobby-field:last-child {
-    grid-column: auto;
+
+  .lobby-create-modal .lobby-modal-body {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .room-options {
+    gap: 5px;
+  }
+
+  .room-choice span {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 380px) {
+  .room-options:has(input[name="targetScore"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
   }
 }
 

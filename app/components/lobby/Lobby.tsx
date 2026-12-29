@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { Room , ActiveGame } from "../../types/belot";
 import Icon from "./Icon";
 import Rankings from "./Rankings";
@@ -31,6 +31,20 @@ type LobbyProps = {
 };
 
 type ActivePanel = "create" | "join" | null;
+
+function RoomChoice({ name, checked, onChange, children }: {
+  name: string;
+  checked: boolean;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="room-choice">
+      <input type="radio" name={name} checked={checked} onChange={onChange} />
+      <span>{children}</span>
+    </label>
+  );
+}
 
 export default function Lobby({
   onQuickPlay, username, rankingOpen, setRankingOpen,
@@ -112,7 +126,7 @@ export default function Lobby({
           }}
         >
           <section
-            className="lobby-modal"
+            className={activePanel === "create" ? "lobby-modal lobby-create-modal" : "lobby-modal"}
             role="dialog"
             aria-modal="true"
             aria-labelledby="lobby-modal-title"
@@ -123,11 +137,7 @@ export default function Lobby({
                   {activePanel === "create" ? "Kreiraj sobu" : "Ulazak u sobu"}
                 </h2>
 
-                <p>
-                  {activePanel === "create"
-                    ? "Odaberi postavke nove partije."
-                    : "Unesi šifru privatne sobe."}
-                </p>
+                {activePanel === "join" && <p>Unesi šifru privatne sobe.</p>}
               </div>
 
               <button
@@ -150,106 +160,77 @@ export default function Lobby({
                   }
                 }}
               >
-                <div className="lobby-field">
-                  <label htmlFor="lobby-room-type">Vrsta sobe</label>
-
-                  <select
-                    id="lobby-room-type"
-                    value={isPublic ? "public" : "private"}
-                    onChange={(event) =>
-                      onPublicChange(event.target.value === "public")
-                    }
-                  >
-                    <option value="public">Javna soba</option>
-                    <option value="private">Privatna soba</option>
-                  </select>
-
-                  <small>
-                    {isPublic
-                      ? "Soba je vidljiva ostalim igračima."
-                      : "Igrači ulaze pomoću koda sobe."}
-                  </small>
-                </div>
+                <fieldset className="room-options">
+                  <legend>Vrsta sobe</legend>
+                  <RoomChoice name="visibility" checked={isPublic} onChange={() => onPublicChange(true)}>
+                    <Icon name="globe" /> Javna
+                  </RoomChoice>
+                  <RoomChoice name="visibility" checked={!isPublic} onChange={() => onPublicChange(false)}>
+                    <Icon name="lock" /> Privatna
+                  </RoomChoice>
+                </fieldset>
 
                 <div className="lobby-field">
                   <label htmlFor="lobby-min-rating">Minimalni rejting</label>
-
-                  <select
-                    id="lobby-min-rating"
-                    value={minRating}
-                    onChange={(event) => onMinRatingChange(event.target.value)}
-                  >
-                    {Array.from({ length: 10 }, (_, index) => (
-                      <option key={index + 1} value={index + 1}>
-                        {index + 1}
-                      </option>
-                    ))}
-                  </select>
-
-                  <small>Igrači moraju imati barem odabrani rejting.</small>
-                </div>
-
-                <div className="lobby-game-settings" aria-label="Postavke igre">
-                  <h3>Postavke igre</h3>
-                  <div className="lobby-game-settings-grid">
-                    <div className="lobby-field">
-                      <label htmlFor="lobby-turn-duration">Trajanje poteza (sek)</label>
-                      <select
-                        id="lobby-turn-duration"
-                        value={turnDuration}
-                        onChange={(event) => setTurnDuration(Number(event.target.value) as 15 | 30 | 45)}
-                      >
-                        <option value={15}>15 sekundi</option>
-                        <option value={30}>30 sekundi</option>
-                        <option value={45}>45 sekundi</option>
-                      </select>
-                    </div>
-
-                    <div className="lobby-field">
-                      <label htmlFor="lobby-game-type">Tip igre</label>
-                      <select
-                        id="lobby-game-type"
-                        value={gameType}
-                        onChange={(event) => setGameType(event.target.value as "prolaz" | "dosta")}
-                      >
-                        <option value="prolaz">Prolaz</option>
-                        <option value="dosta">Dosta</option>
-                      </select>
-                    </div>
-
-                    <div className="lobby-field">
-                      <label htmlFor="lobby-target-score">Igra se do</label>
-                      <select
-                        id="lobby-target-score"
-                        value={targetScore}
-                        onChange={(event) => setTargetScore(Number(event.target.value) as 201 | 501 | 701 | 1001)}
-                      >
-                        <option value={1001}>1001 bod</option>
-                        <option value={701}>701 bod</option>
-                        <option value={501}>501 bod</option>
-                         <option value={201}>201 bod (test)</option>
-                      </select>
-                    </div>
+                  <div className="room-rating">
+                    <Icon name="star" />
+                    <select
+                      id="lobby-min-rating"
+                      value={minRating}
+                      onChange={(event) => onMinRatingChange(event.target.value)}
+                    >
+                      {Array.from({ length: 10 }, (_, index) => (
+                        <option key={index + 1} value={index + 1}>{index + 1}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
-                <div className="lobby-modal-footer">
-                  <button
-                    type="button"
-                    className="lobby-modal-cancel"
-                    onClick={closePanel}
-                  >
-                    Odustani
-                  </button>
+                <fieldset className="room-options">
+                  <legend><Icon name="timer" /> Trajanje poteza</legend>
+                  {([15, 30, 45] as const).map((seconds) => (
+                    <RoomChoice
+                      key={seconds}
+                      name="duration"
+                      checked={turnDuration === seconds}
+                      onChange={() => setTurnDuration(seconds)}
+                    >
+                      {seconds} s
+                    </RoomChoice>
+                  ))}
+                </fieldset>
 
-                  <button
-                    type="submit"
-                    className="lobby-modal-confirm"
-                    disabled={loading || !socketConnected}
-                  >
-                    {loading ? "Kreiranje..." : "Kreiraj sobu"}
-                  </button>
-                </div>
+                <fieldset className="room-options">
+                  <legend>Tip igre</legend>
+                  <RoomChoice name="gameType" checked={gameType === "prolaz"} onChange={() => setGameType("prolaz")}>
+                    Prolaz
+                  </RoomChoice>
+                  <RoomChoice name="gameType" checked={gameType === "dosta"} onChange={() => setGameType("dosta")}>
+                    Dosta
+                  </RoomChoice>
+                </fieldset>
+
+                <fieldset className="room-options">
+                  <legend><Icon name="cup" /> Igra se do</legend>
+                  {([201, 501, 701, 1001] as const).map((score) => (
+                    <RoomChoice
+                      key={score}
+                      name="targetScore"
+                      checked={targetScore === score}
+                      onChange={() => setTargetScore(score)}
+                    >
+                      {score === 201 ? "201 (test)" : score}
+                    </RoomChoice>
+                  ))}
+                </fieldset>
+
+                <button
+                  type="submit"
+                  className="lobby-modal-confirm"
+                  disabled={loading || !socketConnected}
+                >
+                  {loading ? "Kreiranje..." : "Kreiraj sobu"}
+                </button>
               </form>
             ) : (
               <form
