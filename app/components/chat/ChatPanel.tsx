@@ -1,10 +1,12 @@
 
 "use client";
 
+import { useEffect, useRef } from "react";
 import "./ChatPanel.css";
 import type { ChatMessage } from "./chat.types";
 
 type ChatPanelProps = {
+    mobileOpen?: boolean;
     avatars?: Record<string, number>;
     messages: ChatMessage[];
     currentUserId?: number;
@@ -20,6 +22,7 @@ type ChatPanelProps = {
 
 export default function ChatPanel({
     messages,
+    mobileOpen = false,
     avatars,
     currentUserId,
     input,
@@ -31,6 +34,30 @@ export default function ChatPanel({
     showLiveDot = false,
     emptyMessage = "Još nema poruka u ovoj partiji.",
 }: ChatPanelProps) {
+    const list = useRef<HTMLDivElement>(null);
+    const followLatest = useRef(true);
+    const last = messages[messages.length - 1];
+
+    useEffect(() => {
+        if (!mobileOpen || !list.current) return;
+        const element = list.current;
+        followLatest.current = true;
+        const scrollToLatest = () => {
+            if (followLatest.current) element.scrollTop = element.scrollHeight;
+        };
+        scrollToLatest();
+        const observer = new ResizeObserver(scrollToLatest);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [mobileOpen]);
+
+    useEffect(() => {
+        if (!mobileOpen || !list.current) return;
+        if (followLatest.current || last?.userId === currentUserId) {
+            list.current.scrollTop = list.current.scrollHeight;
+        }
+    }, [mobileOpen, last?.id, last?.userId, currentUserId]);
+
     return (
         <section
             className={
@@ -55,6 +82,11 @@ export default function ChatPanel({
             </div>
 
             <div
+                ref={list}
+                onScroll={(event) => {
+                    const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+                    followLatest.current = scrollHeight - scrollTop - clientHeight < 32;
+                }}
                 className={
                     variant === "room"
                         ? "room-chat-messages"
@@ -97,14 +129,11 @@ export default function ChatPanel({
                         : "game-chat-input-row"
                 }
             >
-
-            </div>
-
-            <div className="game-chat-input-row">
                 <input
                     type="text"
                     value={input}
                     onChange={(event) => onInputChange?.(event.target.value)}
+                    aria-label="Napiši poruku"
                     placeholder="Napiši poruku..."
                     maxLength={300}
                     onKeyDown={(event) => {

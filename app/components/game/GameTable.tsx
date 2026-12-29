@@ -283,6 +283,29 @@ export default function GameTable({
 
   const [showRoundHistory, setShowRoundHistory] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<"score" | "chat" | null>(null);
+  const sidePanel = useRef<HTMLElement>(null);
+
+  // iOS Safari shrinks the visual viewport when the keyboard opens.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const panel = sidePanel.current;
+    if (mobilePanel !== "chat" || !viewport || !panel) return;
+
+    const fitChat = () => {
+      panel.style.setProperty("--chat-height", `${viewport.height}px`);
+      panel.style.setProperty("--chat-top", `${viewport.offsetTop}px`);
+    };
+    fitChat();
+    viewport.addEventListener("resize", fitChat);
+    viewport.addEventListener("scroll", fitChat);
+    return () => {
+      viewport.removeEventListener("resize", fitChat);
+      viewport.removeEventListener("scroll", fitChat);
+      panel.style.removeProperty("--chat-height");
+      panel.style.removeProperty("--chat-top");
+    };
+  }, [mobilePanel]);
+
   const latestIncomingId = messages.reduce((latest, message) =>
     message.userId !== currentUserId ? Math.max(latest, message.id) : latest, 0);
   const [lastReadMessageId, setLastReadMessageId] = useState(latestIncomingId);
@@ -454,7 +477,7 @@ export default function GameTable({
       </div>
       {mobilePanel && <button type="button" className="game-mobile-backdrop" aria-label="Zatvori bočni panel" onClick={() => changeMobilePanel(null)} />}
       <div className="belot-layout">
-        <aside id="game-side-panel" className={`belot-sidebar${mobilePanel ? ` mobile-panel-open mobile-panel-${mobilePanel}` : ""}`}>
+        <aside ref={sidePanel} id="game-side-panel" className={`belot-sidebar${mobilePanel ? ` mobile-panel-open mobile-panel-${mobilePanel}` : ""}`}>
           <div className="game-mobile-panel-header">
             <strong>{mobilePanel === "score" ? "Rezultat" : practicePanel ? "Trening" : "Chat"}</strong>
             <button type="button" className="game-mobile-tool" aria-label="Zatvori panel" onClick={() => changeMobilePanel(null)}>×</button>
@@ -521,6 +544,7 @@ export default function GameTable({
           </div>
 
           {practicePanel ?? <ChatPanel
+            mobileOpen={mobilePanel === "chat"}
             avatars={playerAvatars}
             title="Chat sobe"
             messages={messages}

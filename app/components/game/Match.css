@@ -145,7 +145,6 @@
   font-weight: 700;
 }
 .match .belot-sidebar .game-chat-messages {
-  max-height: clamp(110px, 22dvh, 310px);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -414,6 +413,44 @@
     gap: 0;
     display: block;
   }
+  .match.belot-game .belot-sidebar.mobile-panel-chat .game-chat-panel {
+    padding: 10px;
+    gap: 10px;
+  }
+  .match .mobile-panel-chat .game-chat-header {
+    display: none;
+  }
+  .match .mobile-panel-chat .game-chat-messages {
+    gap: 8px;
+    padding-right: 0;
+  }
+  .match .mobile-panel-chat .game-chat-message {
+    display: block;
+    margin-left: 0;
+    min-height: 36px;
+    padding: 7px 9px;
+    line-height: 1.4;
+  }
+  .match .mobile-panel-chat .game-chat-message:has(.match-chat-avatar) {
+    margin-left: 36px;
+  }
+  .match .mobile-panel-chat .match-chat-avatar {
+    left: -36px;
+    width: 29px;
+    height: 29px;
+  }
+  .match .mobile-panel-chat .game-chat-message :is(strong, span) {
+    display: inline;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .match .mobile-panel-chat .game-chat-message strong::after {
+    content: ": ";
+  }
+  .match .mobile-panel-chat .game-chat-input-row button {
+    width: 44px;
+    min-height: 44px;
+  }
   .match .belot-sidebar > .match-trump {
     display: none;
   }
@@ -564,6 +601,9 @@
   min-height: 0;
 }
 @media (width >= 768px) {
+  .match .belot-sidebar .game-chat-messages {
+    max-height: clamp(110px, 22dvh, 310px);
+  }
   .match.belot-game .belot-main-panel > .belot-hand-area {
     width: min(calc(100% - 130px), var(--hand));
     margin-left: 120px;

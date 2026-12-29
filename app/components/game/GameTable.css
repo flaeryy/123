@@ -1287,7 +1287,27 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @media (width < 768px) {
-  .belot-table-wrapper > .game-hand-notice { bottom: 42px; }
+  .belot-table-wrapper > .game-hand-notice {
+    bottom: 42px;
+    width: calc(100vw - 24px);
+    max-width: none;
+    pointer-events: none;
+  }
+  .game-hand-notice > .game-toast {
+    margin-inline: auto;
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .game-hand-notice .game-toast-icon {
+    flex-basis: 22px;
+    height: 22px;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .game-hand-notice .game-toast-content {
+    flex: 1 1 auto;
+    line-height: 1.35;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .game-hand-notice > .game-toast { animation: none; }
@@ -1571,6 +1591,12 @@
     max-height: none;
     overflow: visible;
   }
+  .belot-game .belot-sidebar.mobile-panel-open.mobile-panel-chat:has(.game-chat-panel) {
+    top: var(--chat-top, 0px);
+    bottom: auto;
+    height: var(--chat-height, 100dvh);
+    overflow: hidden;
+  }
   .belot-game .mobile-panel-chat > .game-chat-panel {
     flex: 1 1 0;
     min-height: 0;
@@ -1579,8 +1605,14 @@
   }
   .belot-game .mobile-panel-chat .game-chat-messages {
     flex: 1 1 0;
+    max-height: none;
+    overscroll-behavior: contain;
     min-height: 0;
     overflow-y: auto;
+  }
+  .belot-game .mobile-panel-chat .game-chat-input-row {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .belot-game .mobile-panel-chat .game-chat-input-row input {
     font-size: 16px;
