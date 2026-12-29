@@ -23,6 +23,7 @@ async function removePlayerFromRoom(socket: Socket): Promise<boolean> {
 async function removeRoomMember(
   socketId: string,
   socket?: Socket,
+  reason: "leave" | "timeout" = "leave",
 ): Promise<boolean> {
   const initialRoom = roomManager.getPlayerRoom(socketId);
 
@@ -47,7 +48,6 @@ async function removeRoomMember(
   pendingRoomOperations.add(roomCode);
 
   try {
-    const userId = socketUsers.get(socketId);
     const departingPlayer = room.players.find(
       (player) => player.id === socketId,
     );
@@ -55,46 +55,11 @@ async function removeRoomMember(
     const gameWasInProgress =
       gameState !== undefined && gameState.phase !== "finished";
 
-    // Odlazak domaćina raspušta cijelu sobu, bez dodjele novog domaćina.
-    if (departingPlayer?.isHost) {
-      const closeMessage = "Admin sobe je napustio sobu.";
-      const members = [...room.players];
-      const closedRoom = roomManager.closeRoom(roomCode);
-      if (!closedRoom) return false;
-
-      stopTurnTimer(roomCode);
-      activeGames.delete(roomCode);
-      socketUsers.delete(socketId);
-      for (const member of members) {
-        const memberSocket = io.sockets.sockets.get(member.id);
-        if (member.id !== socketId) {
-          memberSocket?.emit("room_closed", { message: closeMessage });
-        }
-        memberSocket?.leave(roomCode);
-      }
-
-      try {
-        const [game] = await db
-          .select({ id: games.id, status: games.status })
-          .from(games)
-          .where(eq(games.roomCode, roomCode))
-          .limit(1);
-        if (game && game.status !== "finished") {
-          await db.transaction(async (tx) => {
-            if (gameWasInProgress && game.status === "playing" && departingPlayer) {
-              await tx.update(users).set({ abandonedGames: sql`${users.abandonedGames} + 1` }).where(eq(users.id, departingPlayer.userId));
-            }
-            await tx.delete(gamePlayers).where(eq(gamePlayers.gameId, game.id));
-            await tx.delete(games).where(eq(games.id, game.id));
-          });
-        }
-      } catch (error) {
-        console.error("Greska pri brisanju raspustene sobe iz baze:", error);
-      }
-
-      io.emit("public_rooms_updated", roomManager.listPublicRooms());
-      return true;
-    }
+    if (!departingPlayer) return false;
+    const userId = departingPlayer.userId;
+    const message = reason === "timeout"
+      ? `Igraču ${departingPlayer.username} isteklo je vrijeme za potez. Partija je prekinuta.`
+      : `${departingPlayer.username} je napustio igru. Partija je prekinuta.`;
 
     let updatedRoom = roomManager.leaveRoom(socketId);
 
@@ -108,7 +73,11 @@ async function removeRoomMember(
     }
 
     socketUsers.delete(socketId);
-    socket?.leave(roomCode);
+    await socket?.leave(roomCode);
+    if (reason === "timeout") {
+      socket?.emit("turn_timeout", { message, socketId });
+      socket?.emit("turn_timeout_closed");
+    }
 
     try {
       const [game] = await db
@@ -130,21 +99,15 @@ async function removeRoomMember(
           return;
         }
 
-        if (gameWasInProgress && game.status === "playing" && departingPlayer) {
+        if (gameWasInProgress && game.status === "playing") {
           await tx.update(users).set({ abandonedGames: sql`${users.abandonedGames} + 1` }).where(eq(users.id, departingPlayer.userId));
         }
 
         // Brišemo igrača samo iz nedovršene partije.
-        if (userId !== undefined) {
-          await tx
-            .delete(gamePlayers)
-            .where(
-              and(
-                eq(gamePlayers.gameId, game.id),
-                eq(gamePlayers.userId, userId),
-              ),
-            );
-        }
+        await tx.delete(gamePlayers).where(and(
+          eq(gamePlayers.gameId, game.id),
+          eq(gamePlayers.userId, userId),
+        ));
 
         // Ako je soba prazna, brišemo nedovršenu partiju.
         if (!updatedRoom) {
@@ -179,44 +142,21 @@ async function removeRoomMember(
             );
         }
       });
-
-      if (!updatedRoom) {
-        io.to(roomCode).emit("room_closed");
-        io.emit("public_rooms_updated", roomManager.listPublicRooms());
-        return true;
-      }
-
-      if (gameWasInProgress) {
-        const message = `${departingPlayer?.username ?? "Igrač"} je napustio igru. Partija je prekinuta.`;
-        io.to(roomCode).emit("game_aborted", {
-          room: roomWithIpWarnings(updatedRoom),
-          message,
-        });
-      }
-
-      io.to(roomCode).emit("room_updated", roomWithIpWarnings(updatedRoom));
-      io.emit("public_rooms_updated", roomManager.listPublicRooms());
-
-      return true;
     } catch (error) {
       console.error("Greška pri ažuriranju sobe u bazi:", error);
-
-      if (!updatedRoom) {
-        io.to(roomCode).emit("room_closed");
-      } else {
-        if (gameWasInProgress) {
-          io.to(roomCode).emit("game_aborted", {
-            room: roomWithIpWarnings(updatedRoom),
-            message: `${departingPlayer?.username ?? "Igrač"} je napustio igru. Partija je prekinuta.`,
-          });
-        }
-
-        io.to(roomCode).emit("room_updated", roomWithIpWarnings(updatedRoom));
-      }
-
-      io.emit("public_rooms_updated", roomManager.listPublicRooms());
-      return true;
     }
+
+    if (updatedRoom) {
+      const view = roomWithIpWarnings(updatedRoom);
+      if (gameWasInProgress) {
+        io.to(roomCode).emit("game_aborted", { room: view, message });
+      }
+      io.to(roomCode).emit("room_updated", view);
+    } else {
+      io.to(roomCode).emit("room_closed");
+    }
+    io.emit("public_rooms_updated", roomManager.listPublicRooms());
+    return true;
   } finally {
     pendingRoomOperations.delete(roomCode);
   }

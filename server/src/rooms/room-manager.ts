@@ -212,6 +212,7 @@ class RoomManager {
       return null;
     }
 
+    const departingSeat = room.players.find(player => player.id === socketId)?.seat;
     room.players = room.players.filter((player) => player.id !== socketId);
     this.resetReady(room);
 
@@ -221,7 +222,12 @@ class RoomManager {
     }
 
     if (!room.players.some((player) => player.isHost)) {
-      room.players[0].isHost = true;
+      // Partner sjedi nasuprot domaćinu (1–3 ili 2–4), čak i nakon zamjene mjesta.
+      const partner = room.players.find(player =>
+        departingSeat !== undefined && Math.abs(player.seat - departingSeat) === 2,
+      );
+      const nextHost = partner ?? room.players[0];
+      nextHost.isHost = true;
     }
 
     return room;

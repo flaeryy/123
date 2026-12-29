@@ -50,8 +50,9 @@ const pendingDeclarationReveals = new Set<string>();
 const pendingRoomOperations = new Set<string>();
 const { socketUsers, socketIps, flaggedSocketIds, roomWithIpWarnings,
   broadcastAvailablePlayers, registerPresence, updateUsername } = createSocketPresenceService(io);
-const { turnTimers, stopTurnTimer, syncTurnTimer } = createGameTimerService(io, {
-  activeGames, socketUsers, pendingRoomOperations, pendingTrickResolutions,
+const { turnTimers, stopTurnTimer, syncTurnTimer } = createGameTimerService({
+  activeGames, pendingTrickResolutions,
+  onTimeout: (id) => removeRoomMember(id, io.sockets.sockets.get(id), "timeout"),
   pendingDeclarationReveals, broadcastAvailablePlayers,
 });
 const getPlayerGameView = createPlayerGameView(turnTimers, flaggedSocketIds);

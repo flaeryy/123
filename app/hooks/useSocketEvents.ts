@@ -170,11 +170,15 @@ export function useSocketEvents({
 
     // Partija je prekinuta.
     function handleGameAborted(data: { room: Room; message: string }) {
+      setTurnTimeout(null);
+      setPendingBelaCard(null);
+      setTrickCollectWinner(null);
       setCurrentRoom(data.room);
       setGameState(null);
       setGameStarted(false);
       setError("");
       setMessage(data.message);
+      router.replace(`/room/${data.room.code}`);
     }
 
     // Početak partije.
