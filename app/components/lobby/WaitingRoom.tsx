@@ -37,6 +37,7 @@ const paths = {
   leave: "M10 3H3v18h7m-1-9h13m-5-5 5 5-5 5",
   crown: "M2 5l5 5 5-7 5 7 5-5-3 12H5zM6 21h12",
   check: "M4 12l5 5L20 6",
+  edit: "M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4",
   flag: "M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0",
 };
 
@@ -158,6 +159,18 @@ export default function WaitingRoom({
   }
 
   const isHost = me?.isHost === true;
+  const removeDialog = useRef<HTMLDialogElement>(null);
+  const [removeId, setRemoveId] = useState<string | null>(null);
+  const removeTarget = isHost
+    ? room.players.find((player) => player.id === removeId && !player.isHost)
+    : undefined;
+
+  useEffect(() => {
+    const dialog = removeDialog.current;
+    if (removeTarget && !dialog?.open) dialog?.showModal();
+    if (!removeTarget && dialog?.open) dialog.close();
+  }, [removeTarget]);
+
   const myReady = me?.isReady === true;
   const evenSeat = me?.seat === 2 || me?.seat === 4;
   const teams = [
@@ -257,7 +270,7 @@ export default function WaitingRoom({
             <Glyph name="leave" /> Napusti sobu
           </LeaveButton>
         </div>
-        <section className="waiting-room-settings" aria-label="Postavke partije">
+        <section className={isHost && settingsDraft ? "waiting-room-settings" : "waiting-room-settings wr-summary"} aria-label="Postavke partije">
           {isHost && settingsDraft ? (
             <form
               onSubmit={(event) => {
@@ -381,7 +394,7 @@ export default function WaitingRoom({
                     })
                   }
                 >
-                  Uredi
+                  <Glyph name="edit" /> Uredi
                 </button>
               )}
             </div>
@@ -493,9 +506,11 @@ export default function WaitingRoom({
                                 type="button"
                                 onClick={(event) => {
                                   event.stopPropagation();
-                                  onKickPlayer(player.id);
+                                  closePlayerProfile();
+                                  setRemoveId(player.id);
                                 }}
-                                disabled={loading}
+                                disabled={loading || !socketConnected}
+                                aria-haspopup="dialog"
                                 title={`Ukloni igrača ${player.username}`}
                                 aria-label={`Ukloni igrača ${player.username}`}
                               >
@@ -605,6 +620,39 @@ export default function WaitingRoom({
           </div>
         </aside>
       </div>
+      <dialog
+        ref={removeDialog}
+        className="wr-remove-dialog"
+        aria-labelledby="wr-remove-title"
+        aria-describedby="wr-remove-description"
+        onClose={() => setRemoveId(null)}
+      >
+        {removeTarget && (
+          <>
+            <img src={avatar(removeTarget.avatarId)} width={60} height={60} alt="" />
+            <h2 id="wr-remove-title">Ukloniti igrača?</h2>
+            <p id="wr-remove-description">
+              Igrač <strong>{removeTarget.username}</strong> napustit će sobu.
+            </p>
+            <div className="wr-remove-actions">
+              <button type="button" onClick={() => removeDialog.current?.close()}>
+                Odustani
+              </button>
+              <button
+                type="button"
+                className="wr-remove-confirm"
+                disabled={loading || !socketConnected}
+                onClick={() => {
+                  removeDialog.current?.close();
+                  onKickPlayer(removeTarget.id);
+                }}
+              >
+                Ukloni
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
     </main>
   );
 }

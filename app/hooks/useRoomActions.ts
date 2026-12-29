@@ -186,12 +186,6 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
       return;
     }
 
-    if (
-      !window.confirm(`Želiš li ukloniti igrača ${target.username} iz sobe?`)
-    ) {
-      return;
-    }
-
     setLoading(true);
     setError("");
 
