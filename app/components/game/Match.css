@@ -511,22 +511,27 @@
   }
   .match.belot-game .belot-main-panel {
     --portrait: clamp(42px, 6.6dvh, 64px);
-    --hand: min(100%, max(232px, 55dvh - 84px), 450px);
+    /* Prostor za veći stol dobivamo iz oba reda karata u ruci. */
+    --table-gain: min(5vw, 2.5dvh, 20px);
+    --hand: calc(min(100%, max(232px, 55dvh - 84px), 450px) - 1.35 * var(--table-gain));
     padding-top: 45px;
   }
   .match.belot-game .belot-main-panel .belot-table-wrapper {
-    width: min(
-      calc(100% - var(--portrait) - 6px),
+    width: calc(min(
+      100% - var(--portrait) - 6px,
       max(248px, 47dvh - 55px),
       450px
-    );
+    ) + var(--table-gain));
     aspect-ratio: 0.97;
   }
   .match.belot-game .belot-table-wrapper > .belot-table {
     border-width: 3px;
   }
   .match.belot-game .belot-table .played-cards {
-    --played-width: min(18cqw, 68px);
+    --played-width: min(20cqw, 76px);
+  }
+  .match.belot-game .belot-table-wrapper > .table-players {
+    inset-inline: calc(var(--table-gain) / 2);
   }
   .match.belot-game .belot-table-wrapper .player-bottom {
     top: calc(100% + var(--portrait) * 0.6);
@@ -651,7 +656,7 @@
     .belot-table-wrapper
     .table-player:is(.player-left, .player-right)
     .player-info {
-    top: calc(100% + 15px);
+    top: calc(100% + 15px + var(--table-gain));
   }
   .match.belot-game
     .belot-table-wrapper:has(.in-table-trump-controls)
@@ -672,11 +677,11 @@
 @media (width < 768px) and (height <= 795px) {
   .match.belot-game .belot-main-panel {
     padding-top: 32px;
-    --hand: min(100%, max(210px, 58dvh - 95px));
+    --hand: calc(min(100%, max(210px, 58dvh - 95px)) - 1.35 * var(--table-gain));
   }
   .match.belot-game .belot-main-panel .belot-table-wrapper {
     aspect-ratio: 1.1;
-    width: min(calc(100% - 48px), max(239px, 45dvh - 16px));
+    width: calc(min(100% - 48px, max(239px, 45dvh - 16px)) + var(--table-gain));
   }
   .match-summary {
     height: 52px;
