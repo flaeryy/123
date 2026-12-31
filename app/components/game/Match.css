@@ -73,16 +73,12 @@
 }
 .match-trump strong {
   display: block;
-  font-size: clamp(23px, 2vw, 36px);
+  font-size: clamp(20px, 1.65vw, 28px);
   line-height: 1.2;
-}
-.match-trump small {
-  display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 5px;
-  font-size: clamp(13px, 1vw, 17px);
+  margin-top: 4px;
 }
 .match .belot-sidebar {
   width: 100%;
@@ -485,12 +481,7 @@
     font-size: 11px;
   }
   .match-trump strong {
-    display: inline;
-    margin-left: 7px;
-    font-size: 19px;
-  }
-  .match-trump small {
-    font-size: 12px;
+    font-size: 18px;
     margin-top: 1px;
   }
   .match-summary button {

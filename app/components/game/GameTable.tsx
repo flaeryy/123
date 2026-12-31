@@ -443,11 +443,12 @@ export default function GameTable({
   const seconds = turnDeadline == null ? null : Math.max(0, Math.ceil((turnDeadline - turnNow) / 1000));
   const trumpInfo = (
     <div className="match-trump">
-      {trump && <img src={SUITS[trump].icon} alt="" />}
+      {trump && <img src={SUITS[trump].icon} alt={SUITS[trump].name} />}
       <div>
         <span>ADUT</span>
-        <strong>{trump ? SUITS[trump].name : "Odabir"}</strong>
-        {trump && trumpCallerName && <small>Zvao: {trumpCallerName}</small>}
+        <strong title={trump ? trumpCallerName : undefined}>
+          {trump ? trumpCallerName || "—" : "Odabir"}
+        </strong>
       </div>
     </div>
   );
