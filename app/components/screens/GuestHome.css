@@ -101,6 +101,10 @@
 .guest-jacks::after { right: 2%; bottom: 24%; }
 
 .guest-home .lobby-available-section {
+  align-self: start;
+}
+
+.guest-home .lobby-available-section:has(> .guest-empty) {
   align-self: stretch;
   display: flex;
   flex-direction: column;
