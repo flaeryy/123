@@ -105,17 +105,17 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
     );
   }
 
-  function joinRoom(code?: string) {
+  function joinRoom(code?: string, onError: (message: string) => void = setError) {
     const socket = socketRef.current;
     const cleanCode = (code ?? roomCode).trim().toUpperCase();
 
     if (!socket?.connected) {
-      setError("Nisi povezan s poslužiteljem.");
+      onError("Nisi povezan s poslužiteljem.");
       return;
     }
 
     if (!cleanCode) {
-      setError("Unesi šifru sobe.");
+      onError("Unesi šifru sobe.");
       return;
     }
 
@@ -130,7 +130,7 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
         setLoading(false);
 
         if (!response.success || !response.room) {
-          setError(response.message ?? "Ulazak u sobu nije uspio.");
+          onError(response.message ?? "Ulazak u sobu nije uspio.");
           return;
         }
 

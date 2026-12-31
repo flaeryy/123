@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Room , ActiveGame } from "../../types/belot";
 import Icon from "./Icon";
 import Rankings from "./Rankings";
@@ -25,7 +25,7 @@ type LobbyProps = {
   onMinRatingChange: (value: string) => void;
   onRoomCodeChange: (value: string) => void;
   onCreateRoom: (settings: { turnDuration: 15 | 30 | 45; gameType: "prolaz" | "dosta"; targetScore: 201 | 501 | 701 | 1001 }) => void;
-  onJoinRoom: (code?: string) => void;
+  onJoinRoom: (code?: string, onError?: (message: string) => void) => void;
   onOpenProfile?: (userId: number, anchor?: DOMRect) => void;
   onCloseProfile?: () => void;
 };
@@ -67,14 +67,21 @@ export default function Lobby({
   const [gameType, setGameType] = useState<"prolaz" | "dosta">("prolaz");
   const [targetScore, setTargetScore] = useState<201 | 501 | 701 | 1001>(1001);
 
-  const closePanel = () => setActivePanel(null);
+  const [joinError, setJoinError] = useState("");
+  const joinAttempt = useRef(0);
+
+  function closePanel() {
+    joinAttempt.current++;
+    setJoinError("");
+    setActivePanel(null);
+  }
 
   useEffect(() => {
     if (!activePanel) return;
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setActivePanel(null);
+        closePanel();
       }
     };
 
@@ -242,7 +249,11 @@ export default function Lobby({
                     !loading &&
                     socketConnected
                   ) {
-                    onJoinRoom();
+                    setJoinError("");
+                    const attempt = ++joinAttempt.current;
+                    onJoinRoom(roomCode, (message) => {
+                      if (attempt === joinAttempt.current) setJoinError(message);
+                    });
                   }
                 }}
               >
@@ -253,9 +264,13 @@ export default function Lobby({
                     id="lobby-room-code"
                     className="lobby-code-input"
                     value={roomCode}
-                    onChange={(event) =>
-                      onRoomCodeChange(event.target.value.replace(/\D/g, "").slice(0, 4))
-                    }
+                    aria-invalid={!!joinError}
+                    aria-describedby="lobby-code-feedback"
+                    onChange={(event) => {
+                      joinAttempt.current++;
+                      setJoinError("");
+                      onRoomCodeChange(event.target.value.replace(/\D/g, "").slice(0, 4));
+                    }}
                     placeholder="1234"
                     maxLength={4}
                     inputMode="numeric"
@@ -264,8 +279,8 @@ export default function Lobby({
                     autoFocus
                   />
 
-                  <small>
-                    Unesi šifru od 6 znakova koji ti je poslao domaćin.
+                  <small id="lobby-code-feedback" role={joinError ? "alert" : undefined}>
+                    {joinError || "Unesi četveroznamenkastu šifru koju ti je poslao domaćin."}
                   </small>
                 </div>
 

@@ -1629,6 +1629,17 @@
   line-height: 1.5;
 }
 
+.lobby-field .lobby-code-input[aria-invalid="true"] {
+  border-color: #b42318;
+  box-shadow: 0 0 0 3px #b423181a;
+}
+
+.lobby-field small[role="alert"] {
+  color: #b42318;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .lobby-code-input {
   text-align: center;
   letter-spacing: 5px;

@@ -14,7 +14,7 @@ type RoomSettings = {
   setMinRating: (value: string) => void;
   setRoomCode: (value: string) => void;
   createRoom: (settings: Pick<Room, "turnDuration" | "gameType" | "targetScore">) => void;
-  joinRoom: (code?: string) => void;
+  joinRoom: (code?: string, onError?: (message: string) => void) => void;
 };
 
 type Props = {
