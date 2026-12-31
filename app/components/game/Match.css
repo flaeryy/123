@@ -611,6 +611,38 @@
     left: -6px;
   }
 }
+@media (width > 1180px) {
+  .belot-game.match {
+    padding: clamp(10px, 1.6dvh, 22px) 20px;
+  }
+
+  .match.belot-game .belot-layout {
+    --sidebar-width: clamp(234px, 17vw, 320px);
+    --table-limit: min(118dvh, 1340px);
+    --seat-space: 88px;
+    /* Desni stupac prati širinu lijevog dok ima mjesta za oba bočna igrača. */
+    --balance: clamp(0px,
+      100% - var(--sidebar-width) - var(--table-limit) - 2 * var(--seat-space),
+      var(--sidebar-width));
+    max-width: calc(var(--table-limit) + 2 * var(--sidebar-width) + 300px);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--balance);
+    column-gap: 0;
+  }
+
+  .match.belot-game .belot-main-panel {
+    --board: min(100% - 2 * var(--seat-space), var(--table-limit));
+    --hand: min(var(--board), 102dvh, 1130px);
+  }
+
+  .match.belot-game .belot-main-panel .belot-table-wrapper {
+    aspect-ratio: 1.94;
+  }
+
+  .match.belot-game .belot-table-wrapper :is(.player-left, .player-right) .player-info strong {
+    max-width: min(10vw, 130px);
+  }
+}
+
 @media (768px <= width <= 1180px) {
   .match.belot-game .belot-main-panel .belot-table-wrapper {
     aspect-ratio: 1.45;
