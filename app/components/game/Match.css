@@ -47,15 +47,19 @@
   box-shadow: 0 6px 16px #0003;
   overflow: hidden;
 }
+.match {
+  --trump-padding: clamp(12px, 1.3vw, 24px);
+  --trump-icon-height: clamp(62px, 6vw, 102px);
+}
 .match-trump {
   display: flex;
   align-items: center;
-  padding: clamp(12px, 1.3vw, 24px);
+  padding: var(--trump-padding);
   gap: 16px;
 }
 .match-trump img {
   width: 26%;
-  height: clamp(62px, 6vw, 102px);
+  height: var(--trump-icon-height);
   object-fit: contain;
 }
 .match-trump div {
@@ -602,6 +606,17 @@
   min-height: 0;
 }
 @media (width >= 768px) {
+  /* Prazno mjesto ima istu visinu kao adut, uključujući obrub. */
+  .match .belot-sidebar > .match-trump,
+  .match .belot-sidebar:not(:has(> .match-trump))::before {
+    box-sizing: border-box;
+    height: calc(var(--trump-icon-height) + 2 * var(--trump-padding) + 2px);
+    flex-shrink: 0;
+  }
+  .match .belot-sidebar:not(:has(> .match-trump))::before {
+    content: "";
+  }
+
   .match .belot-sidebar .game-chat-messages {
     max-height: clamp(110px, 22dvh, 310px);
   }
@@ -646,7 +661,7 @@
     margin-top: 6dvh;
   }
 
-  /* Adut zauzima prvi red samo kad je odabran. Rezultat i chat dijele drugi. */
+  /* Prvi red ostaje rezerviran za adut, a drugi za rezultat i chat. */
   .match.belot-game .belot-sidebar:has(> .game-chat-panel) {
     display: contents;
   }
@@ -655,6 +670,7 @@
     grid-area: 1 / 2 / 3 / 3;
   }
 
+  .match.belot-game .belot-sidebar:has(> .game-chat-panel):not(:has(> .match-trump))::before,
   .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .match-trump {
     grid-area: 1 / 1;
     margin-top: 6dvh;
@@ -668,11 +684,7 @@
   .match.belot-game .belot-sidebar > .game-chat-panel {
     grid-row: 2;
     align-self: start;
-    margin: 6dvh 0 0;
-  }
-
-  .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .match-trump ~ :is(.belot-sidebar-card, .game-chat-panel) {
-    margin-top: 16px;
+    margin: 16px 0 0;
   }
 
   .match.belot-game .belot-sidebar > .game-chat-panel {
