@@ -629,6 +629,33 @@
     column-gap: 0;
   }
 
+  /* U online igri rezerviraj desni stupac za chat, a u treningu zadrži panel botova. */
+  .match.belot-game .belot-layout:has(.game-chat-panel) {
+    position: relative;
+    --balance: var(--sidebar-width);
+  }
+
+  .match.belot-game .belot-sidebar > .game-chat-panel {
+    position: absolute;
+    inset: 50% 0 auto auto;
+    transform: translateY(-50%);
+    width: var(--sidebar-width);
+    height: min(56dvh, 620px);
+    margin: 0;
+  }
+
+  .match.belot-game .belot-sidebar .game-chat-messages {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  .match.belot-game .belot-sidebar .game-chat-input-row {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
   .match.belot-game .belot-main-panel {
     --board: min(100% - 2 * var(--seat-space), var(--table-limit));
     --hand: min(var(--board), 102dvh, 1130px);
@@ -640,6 +667,21 @@
 
   .match.belot-game .belot-table-wrapper :is(.player-left, .player-right) .player-info strong {
     max-width: min(10vw, 130px);
+  }
+}
+
+@media (1180px < width <= 1540px) {
+  .match.belot-game .belot-layout:has(.game-chat-panel) {
+    --sidebar-width: 220px;
+    --seat-space: 72px;
+  }
+
+  .match.belot-game .belot-layout:has(.game-chat-panel) .belot-table-wrapper {
+    aspect-ratio: 1.78;
+  }
+
+  .match.belot-game .belot-layout:has(.game-chat-panel) .table-player:is(.player-left, .player-right) .player-info strong {
+    max-width: 106px;
   }
 }
 
