@@ -98,7 +98,6 @@ export default function HomeScreen({
             </nav>
             <div className="belot-header-right">
               <SoundToggle />
-              <button className="guest-login" onClick={() => openAuth("login")}>Prijavi se</button>
             </div>
           </div>
         </header>

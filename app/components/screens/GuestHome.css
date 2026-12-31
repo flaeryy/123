@@ -52,13 +52,6 @@
   border: 1px solid #efb926;
 }
 
-.guest-home .belot-header-right .guest-login {
-  min-height: 43px;
-  padding: 0 20px;
-  border-radius: 10px;
-  font-size: 15px;
-}
-
 .guest-home :is(.guest-login, .guest-register):hover {
   filter: brightness(.95);
 }
@@ -168,11 +161,6 @@
     grid-area: auto;
     width: min(74%, 290px);
     justify-self: center;
-  }
-  .guest-home .belot-header-right .guest-login {
-    padding: 0 12px;
-    font-size: 14px;
-    min-height: 38px;
   }
   .guest-actions { width: 100%; justify-self: center; }
   .guest-actions button { font-size: 15px; gap: 5px; }
