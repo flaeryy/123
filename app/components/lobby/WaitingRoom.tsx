@@ -428,6 +428,7 @@ export default function WaitingRoom({
                     return (
                       <div
                         key={seat}
+                        data-self={player?.userId === userId || undefined}
                         className={`waiting-player-card ${
                           player ? "occupied" : "open"
                         } ${selectedSeat === seat ? "selected" : ""} ${isHost && player ? "selectable" : ""}`}

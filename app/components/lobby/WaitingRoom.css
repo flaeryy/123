@@ -408,6 +408,11 @@
 .waiting-player-card.selectable:hover {
   border-color: #65a782;
 }
+.waiting-player-card[data-self] {
+  background: #e8f9ef;
+  border-color: var(--pine);
+  box-shadow: inset 0 0 0 2px var(--pine);
+}
 .waiting-player-card.selected {
   box-shadow: inset 0 0 0 3px #f7bd26;
 }
