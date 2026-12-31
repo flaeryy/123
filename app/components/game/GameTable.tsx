@@ -441,17 +441,15 @@ export default function GameTable({
     ? getLegalCards(hand, playedCards[0]?.card.suit ?? null, trump, playedCards)
     : [];
   const seconds = turnDeadline == null ? null : Math.max(0, Math.ceil((turnDeadline - turnNow) / 1000));
-  const trumpInfo = (
+  const trumpInfo = trump ? (
     <div className="match-trump">
-      {trump && <img src={SUITS[trump].icon} alt={SUITS[trump].name} />}
+      <img src={SUITS[trump].icon} alt={SUITS[trump].name} />
       <div>
         <span>ADUT</span>
-        <strong title={trump ? trumpCallerName : undefined}>
-          {trump ? trumpCallerName || "—" : "Odabir"}
-        </strong>
+        <strong title={trumpCallerName}>{trumpCallerName || "—"}</strong>
       </div>
     </div>
-  );
+  ) : null;
 
   return (
     <main className="belot-game match">

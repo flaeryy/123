@@ -461,6 +461,11 @@
     padding: 6px 10px;
     gap: 6px;
   }
+  .match-summary button:only-child {
+    margin-inline: auto;
+    border-left: 0;
+    padding: 0;
+  }
   .match-summary .match-trump {
     border: none;
     background: none;
@@ -631,17 +636,48 @@
 
   /* U online igri rezerviraj desni stupac za chat, a u treningu zadrži panel botova. */
   .match.belot-game .belot-layout:has(.game-chat-panel) {
-    position: relative;
     --balance: var(--sidebar-width);
+    grid-template-rows: max-content 1fr;
+    row-gap: 0;
+  }
+
+  .match.belot-game .belot-sidebar {
+    align-self: start;
+    margin-top: 6dvh;
+  }
+
+  /* Adut zauzima prvi red samo kad je odabran. Rezultat i chat dijele drugi. */
+  .match.belot-game .belot-sidebar:has(> .game-chat-panel) {
+    display: contents;
+  }
+
+  .match.belot-game .belot-layout:has(.game-chat-panel) > .belot-main-panel {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .match-trump {
+    grid-area: 1 / 1;
+    margin-top: 6dvh;
+  }
+
+  .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .belot-sidebar-card {
+    grid-column: 1;
+  }
+
+  .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .belot-sidebar-card,
+  .match.belot-game .belot-sidebar > .game-chat-panel {
+    grid-row: 2;
+    align-self: start;
+    margin: 6dvh 0 0;
+  }
+
+  .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .match-trump ~ :is(.belot-sidebar-card, .game-chat-panel) {
+    margin-top: 16px;
   }
 
   .match.belot-game .belot-sidebar > .game-chat-panel {
-    position: absolute;
-    inset: 50% 0 auto auto;
-    transform: translateY(-50%);
-    width: var(--sidebar-width);
+    grid-column: 3;
     height: min(56dvh, 620px);
-    margin: 0;
   }
 
   .match.belot-game .belot-sidebar .game-chat-messages {
