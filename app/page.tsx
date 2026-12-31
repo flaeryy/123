@@ -162,6 +162,7 @@ function HomeContent() {
   if (pathname === "/" || (pathname === "/login" && !user)) {
     return withProfile(
       <HomeScreen
+        onlineCount={onlineCount}
         authForm={{ mode, authStep, pendingProfile, email, password, username, avatarId, googleButtonRef, setEmail, setPassword, setUsername, setAvatarId, changeMode, submitAuthModal, setAuthStep, closeAuthModal }}
         pathname={pathname}
         router={router}

@@ -1,3 +1,9 @@
+import { useState } from "react";
+import Icon from "../lobby/Icon";
+import Rankings from "../lobby/Rankings";
+import "../lobby/LobbyHeader.css";
+import "../lobby/Dashboard.css";
+import "./GuestHome.css";
 import type { RefObject, FormEvent } from "react";
 import type { useRouter } from "next/navigation";
 import type { User, Room, Mode, ActiveGame } from "../../types/belot";
@@ -28,6 +34,7 @@ type AuthForm = {
 };
 
 type Props = {
+  onlineCount: number | null;
   authForm: AuthForm;
   pathname: string;
   router: ReturnType<typeof useRouter>;
@@ -45,6 +52,7 @@ type Props = {
 };
 
 export default function HomeScreen({
+  onlineCount,
   authForm,
   pathname,
   router,
@@ -61,6 +69,97 @@ export default function HomeScreen({
   message,
 }: Props) {
   const { mode, authStep, pendingProfile, email, password, username, avatarId, googleButtonRef, setEmail, setPassword, setUsername, setAvatarId, changeMode, submitAuthModal, setAuthStep, closeAuthModal } = authForm;
+  const [rankingOpen, setRankingOpen] = useState(false);
+
+  function openAuth(nextMode: Mode) {
+    changeMode(nextMode);
+    router.push("/login");
+  }
+
+  if (!user) {
+    return (
+      <main className="lobby-dashboard club guest-home">
+        <header className="belot-lobby-header">
+          <div className="belot-lobby-header-inner">
+            <Link href="/" className="belot-header-brand">
+              <div className="belot-header-logo" aria-hidden="true">
+                <img className="belot-logo-ace ace-heart" src="/cards/hearts/heart-ace.png" alt="" />
+                <img className="belot-logo-ace ace-bell" src="/cards/bell/bell-ace.png" alt="" />
+                <img className="belot-logo-ace ace-acorn" src="/cards/acorn/acorn-ace.png" alt="" />
+                <img className="belot-logo-ace ace-leaf" src="/cards/leaf/leaf-ace.png" alt="" />
+              </div>
+              <div className="belot-header-brand-text"><strong>BELOT</strong></div>
+            </Link>
+            <nav className="club-nav" aria-label="Pregled igre">
+              <span><i />{onlineCount === null ? "Povezivanje…" : `${onlineCount} online`}</span>
+              <button type="button" onClick={() => setRankingOpen(true)}>
+                <Icon name="cup" /> Rang-lista
+              </button>
+            </nav>
+            <div className="belot-header-right">
+              <SoundToggle />
+              <button className="guest-login" onClick={() => openAuth("login")}>Prijavi se</button>
+            </div>
+          </div>
+        </header>
+
+        <div className="lobby-dashboard-content">
+          <section className="guest-hero">
+            <div className="guest-intro">
+              <h1>Zaigraj belot!</h1>
+              <p>Pronađi suigrače ili pozovi prijatelje za stol.</p>
+            </div>
+            <div className="guest-jacks" aria-hidden="true">
+              <img src="/cards/hearts/heart-unter.png" alt="" />
+              <img src="/cards/leaf/leaf-unter.png" alt="" />
+              <img src="/cards/bell/bell-unter.png" alt="" />
+              <img src="/cards/acorn/acorn-unter.png" alt="" />
+            </div>
+            <div className="guest-actions">
+              <button className="guest-login" onClick={() => openAuth("login")}>
+                <Icon name="login" /> Prijavi se
+              </button>
+              <button className="guest-register" onClick={() => openAuth("register")}>
+                <Icon name="register" /> Registriraj se
+              </button>
+            </div>
+          </section>
+
+          <div className="belot-room-columns">
+            <section className="lobby-available-section">
+              <div className="lobby-available-heading">
+                <h2>Slobodne sobe</h2><span>{publicRooms.length}</span>
+              </div>
+              {publicRooms.length ? (
+                <div className="guest-rooms">
+                  {publicRooms.map(room => (
+                    <RoomCard key={`${room.code}-${room.players[0]?.id}`}
+                      room={room} loading={loading} disabled={false}
+                      onJoin={() => openAuth("login")} onPrivateJoin={() => openAuth("login")} />
+                  ))}
+                </div>
+              ) : (
+                <div className="guest-empty">
+                  <img src="/guest-table.webp" alt="" />
+                  <strong>Nema slobodnih soba</strong>
+                  <p>Prijavi se i otvori prvu sobu.</p>
+                </div>
+              )}
+            </section>
+            <aside className="club-side">
+              <ActiveGames games={activeGames} />
+              <Rankings username="" open={rankingOpen} setOpen={setRankingOpen} />
+            </aside>
+          </div>
+        </div>
+        {pathname === "/login" && <>
+          {GOOGLE_CLIENT_ID && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={initializeGoogleButton}/>}
+          <AuthModal mode={mode} step={authStep} pending={!!pendingProfile} email={email} password={password} username={username} avatarId={avatarId} loading={loading} error={error} message={message} googleEnabled={!!GOOGLE_CLIENT_ID} googleRef={googleButtonRef} onEmail={setEmail} onPassword={setPassword} onUsername={setUsername} onAvatar={setAvatarId} onMode={changeMode} onSubmit={submitAuthModal} onBack={()=>setAuthStep(1)} onClose={()=>void closeAuthModal()}/>
+        </>}
+      </main>
+    );
+  }
+
   return (
       <main className="belot-home">
         <header className="belot-home-header">
@@ -79,23 +178,16 @@ export default function HomeScreen({
 
           <div className="belot-home-header-actions">
             <SoundToggle />
-            {user ? (
               <Link href="/lobby" className="belot-home-profile-link">
                 <span className="belot-home-small-avatar">
                   {user.username.charAt(0).toUpperCase()}
                 </span>
                 <span>{user.username}</span>
               </Link>
-            ) : (
-              <Link href="/login" className="belot-home-login">
-                Prijavi se
-              </Link>
-            )}
           </div>
         </header>
 
         <div className="belot-home-content">
-          {user ? (
             <section className="belot-home-user-card">
               <div className="belot-home-avatar">
                 {user.username.charAt(0).toUpperCase()}
@@ -111,20 +203,6 @@ export default function HomeScreen({
                 {socketConnected ? "Online" : "Povezivanje..."}
               </div>
             </section>
-          ) : (
-            <section className="belot-home-guest-card">
-              <div className="belot-home-avatar">♣</div>
-
-              <div className="belot-home-user-info">
-                <strong>Dobro došao u Belot!</strong>
-                <span>Prijavi se za pristup sobama i igri.</span>
-              </div>
-
-              <Link href="/login" className="belot-home-login">
-                Prijavi se
-              </Link>
-            </section>
-          )}
 
           <div className="belot-room-columns">
           <section className="belot-home-rooms">
@@ -146,17 +224,8 @@ export default function HomeScreen({
                       room={room}
                       loading={loading}
                       disabled={!!currentRoom}
-                      onJoin={(code) => {
-                        if (!user) {
-                          router.push("/login");
-                          return;
-                        }
-
-                        joinRoom(code);
-                      }}
-                      onPrivateJoin={() => {
-                        router.push(user ? "/lobby" : "/login");
-                      }}
+                      onJoin={joinRoom}
+                      onPrivateJoin={() => router.push("/lobby")}
                     />
                   ))}
                 </div>
@@ -172,10 +241,6 @@ export default function HomeScreen({
             </Link>
           )}
         </div>
-        {pathname === "/login" && <>
-          {GOOGLE_CLIENT_ID && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={initializeGoogleButton}/>}
-          <AuthModal mode={mode} step={authStep} pending={!!pendingProfile} email={email} password={password} username={username} avatarId={avatarId} loading={loading} error={error} message={message} googleEnabled={!!GOOGLE_CLIENT_ID} googleRef={googleButtonRef} onEmail={setEmail} onPassword={setPassword} onUsername={setUsername} onAvatar={setAvatarId} onMode={changeMode} onSubmit={submitAuthModal} onBack={()=>setAuthStep(1)} onClose={()=>void closeAuthModal()}/>
-        </>}
       </main>
   );
 }
