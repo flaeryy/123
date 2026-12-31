@@ -579,10 +579,6 @@ export default function GameTable({
                   </div>
                 );
               })}
-
-              {playedCards.length === 0 && phase === "playing" && (
-                <div className="empty-table-message">Čeka se prva karta...</div>
-              )}
             </div>
 
             {phase === "round_finished" && finalScore && (
