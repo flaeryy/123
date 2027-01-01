@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   serial,
@@ -6,6 +7,7 @@ import {
   integer,
   boolean,
   text,
+  index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
@@ -25,7 +27,11 @@ export const users = pgTable("users", {
   avatarId: integer("avatar_id").notNull().default(1),
   currentWinStreak: integer("current_win_streak").notNull().default(0),
   bestWinStreak: integer("best_win_streak").notNull().default(0),
-});
+}, (table) => [
+  index("users_leaderboard_idx")
+    .on(table.wins.desc(), table.username, table.id)
+    .where(sql`${table.gamesPlayed} > 0`),
+]);
 
 // Korisnički računi za prijavu
 export const accounts = pgTable(
@@ -98,7 +104,11 @@ export const games = pgTable("games", {
   declarationPoints: integer("declaration_points"),
   team1Bela: integer("team1_bela"),
   team2Bela: integer("team2_bela"),
-});
+}, (table) => [
+  index("games_finished_at_idx")
+    .on(table.finishedAt)
+    .where(sql`${table.status} = 'finished'`),
+]);
 
 // Poruke iz chat-a po sobi, zadržane i nakon što partija započne
 export const roomMessages = pgTable("room_messages", {
