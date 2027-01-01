@@ -1,7 +1,7 @@
 import type { Server, Socket } from "socket.io";
 import { roomManager, type Room } from "../rooms/room-manager.js";
 import type { GameState } from "../game/game-engine.js";
-import { fetchRoomChatHistory } from "../sockets/chat.handlers.js";
+import { getRoomChatHistory } from "../sockets/chat.handlers.js";
 
 type Dependencies = {
   activeGames: Map<string, GameState>;
@@ -58,13 +58,8 @@ async function restoreActiveGame(socket: Socket, userId: number) {
       io.to(member.socketId).emit("game_state", getPlayerGameView(current, member.socketId));
     }
   }
-  try {
-    const history = await fetchRoomChatHistory(room.code);
-    if (socket.connected && roomManager.getPlayerRoom(socket.id)?.code === room.code) {
-      socket.emit("room_chat_history", history);
-    }
-  } catch (error) {
-    console.error("Dohvat chata nakon ponovnog povezivanja nije uspio:", error);
+  if (socket.connected && roomManager.getPlayerRoom(socket.id) === room) {
+    socket.emit("room_chat_history", getRoomChatHistory(room));
   }
 }
 

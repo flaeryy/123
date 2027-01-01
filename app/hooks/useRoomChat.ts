@@ -8,6 +8,8 @@ import {
 } from "react";
 import type { Socket } from "socket.io-client";
 
+const MAX_CHAT_MESSAGES = 100;
+
 export type RoomChatMessage = {
   id: number;
   roomCode: string;
@@ -29,11 +31,11 @@ export function useRoomChat(
   const registerChatListeners = useCallback(
     (socket: Socket) => {
       function handleChatHistory(messages: RoomChatMessage[]) {
-        setChatMessages([...messages].reverse());
+        setChatMessages(messages.slice(0, MAX_CHAT_MESSAGES).reverse());
       }
 
       function handleChatMessage(message: RoomChatMessage) {
-        setChatMessages((previous) => [...previous, message]);
+        setChatMessages((previous) => [...previous.slice(1 - MAX_CHAT_MESSAGES), message]);
 
         // Zvuk čuje samo korisnik koji je primio poruku.
         if (message.userId !== currentUserId) {

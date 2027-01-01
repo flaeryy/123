@@ -4,7 +4,7 @@ import type { getSessionUser } from "../auth/auth-service.js";
 type AuthenticatedUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
 import { db } from "../db/index.js";
 import { roomMessages } from "../db/schema.js";
-import { desc, eq } from "drizzle-orm";
+
 
 type RoomChatMessage = {
   id: number;
@@ -15,31 +15,14 @@ type RoomChatMessage = {
   createdAt: Date;
 };
 
-export async function fetchRoomChatHistory(
-  roomCode: string,
-  limit = 50,
-): Promise<RoomChatMessage[]> {
-  const rows = await db
-    .select({
-      id: roomMessages.id,
-      roomCode: roomMessages.roomCode,
-      userId: roomMessages.userId,
-      username: roomMessages.username,
-      message: roomMessages.message,
-      createdAt: roomMessages.createdAt,
-    })
-    .from(roomMessages)
-    .where(eq(roomMessages.roomCode, roomCode))
-    .orderBy(desc(roomMessages.createdAt))
-    .limit(limit);
+// Kod se može ponoviti. Samo isti objekt sobe dijeli povijest tijekom revanša.
+const historyByRoom = new WeakMap<Room, RoomChatMessage[]>();
+const HISTORY_LIMIT = 50;
 
-  return rows.map((row) => ({
-    ...row,
-    createdAt: row.createdAt ?? new Date(),
-  }));
+export function getRoomChatHistory(room: Room): RoomChatMessage[] {
+  return historyByRoom.get(room)?.slice() ?? [];
 }
 
-// Svaki igrač dobiva samo svoje karte.
 export function registerChatHandlers(io: Server, socket: Socket, authenticatedUser: AuthenticatedUser) {
   socket.on("room_chat_send", async (data: { message?: unknown }, callback) => {
     try {
@@ -88,10 +71,16 @@ export function registerChatHandlers(io: Server, socket: Socket, authenticatedUs
         throw new Error("Poruka nije spremljena.");
       }
 
-      io.to(room.code).emit("room_chat_message", {
-        ...savedMessage,
-        createdAt: savedMessage.createdAt ?? new Date(),
-      });
+      // Soba se mogla zatvoriti dok je poruka bila u bazi.
+      if (roomManager.getRoom(room.code) !== room) {
+        throw new Error("Soba više nije aktivna.");
+      }
+
+      const history = historyByRoom.get(room) ?? [];
+      history.unshift(savedMessage);
+      if (history.length > HISTORY_LIMIT) history.pop();
+      historyByRoom.set(room, history);
+      io.to(room.code).emit("room_chat_message", savedMessage);
 
       callback?.({
         success: true,

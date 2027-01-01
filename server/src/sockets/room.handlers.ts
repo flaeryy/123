@@ -5,7 +5,7 @@ type AuthenticatedUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>
 import { db } from "../db/index.js";
 import { users, games, gamePlayers } from "../db/schema.js";
 import { and, eq } from "drizzle-orm";
-import { fetchRoomChatHistory } from "./chat.handlers.js";
+import { getRoomChatHistory } from "./chat.handlers.js";
 
 type RoomDependencies = {
   socketUsers: Map<string, number>;
@@ -139,7 +139,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
       socketUsers.set(socket.id, userId);
       socket.join(createdRoom.code);
 
-      const roomHistory = await fetchRoomChatHistory(createdRoom.code);
+      const roomHistory = getRoomChatHistory(createdRoom);
       socket.emit("room_chat_history", roomHistory);
 
       callback?.({
@@ -294,7 +294,7 @@ export function registerRoomHandlers(io: Server, socket: Socket, authenticatedUs
       socketUsers.set(socket.id, userId);
       socket.join(joinedRoom.code);
 
-      const roomHistory = await fetchRoomChatHistory(joinedRoom.code);
+      const roomHistory = getRoomChatHistory(joinedRoom);
       socket.emit("room_chat_history", roomHistory);
 
       io.to(joinedRoom.code).emit(
