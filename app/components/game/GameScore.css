@@ -1,18 +1,5 @@
 /* Scoreboard and round history. Rule order retained from GameTable.css. */
 
-.belot-sidebar-card {
-  background: rgba(217, 216, 210, 0.82);
-  border: 1px solid rgba(12, 24, 20, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-}
-
-.belot-sidebar-title {
-  font-weight: 900;
-  letter-spacing: 1px;
-  color: #0f1e1a;
-  line-height: 1;
-}
-
 .result-table {
   display: flex;
   flex-direction: column;
@@ -64,11 +51,6 @@
   flex: 0 0 auto;
 }
 
-.belot-sidebar-title {
-  font-size: 1.65rem;
-  margin-bottom: 10px;
-}
-
 .belot-sidebar .result-header,
 .belot-sidebar .result-row {
   grid-template-columns: 1.35fr 0.55fr 0.55fr;
@@ -85,13 +67,6 @@
 }
 
 /* REZULTAT - sidebar */
-.belot-sidebar-card {
-  border: 2px solid rgba(220, 235, 224, 0.85);
-  background: rgba(76, 99, 83, 0.94);
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.25),
-    inset 0 0 8px rgba(255, 255, 255, 0.08);
-}
 
 /* Tablica rezultata */
 .belot-sidebar-card table {
@@ -207,9 +182,6 @@
 }
 
 /* Sakrij naslov BELO T */
-.belot-sidebar-title {
-  display: none;
-}
 
 /* Tablica rezultata */
 .belot-sidebar-card .result-table {

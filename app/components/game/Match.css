@@ -405,7 +405,20 @@
 }
 .match.belot-game .belot-hand .hand-hungarian-card .hungarian-card.selected {
   --game-card-selection: #61dfbd;
-  box-shadow: 0 0 0 2px var(--game-card-selection), 0 4px 10px #0005;
+  box-shadow:
+    0 0 0 2px var(--game-card-selection),
+    0 4px 10px #0005;
+}
+.match.belot-game
+  .belot-table-wrapper
+  .table-player
+  .player-info
+  .profile-name-button {
+  min-width: 0;
+  width: auto;
+  padding: 3px 8px;
+  max-width: none;
+  min-height: 0;
 }
 @media (width < 768px) {
   .belot-game.match {
@@ -522,15 +535,16 @@
     --portrait: clamp(42px, 6.6dvh, 64px);
     /* Prostor za veći stol dobivamo iz oba reda karata u ruci. */
     --table-gain: min(5vw, 2.5dvh, 20px);
-    --hand: calc(min(100%, max(232px, 55dvh - 84px), 450px) - 1.35 * var(--table-gain));
+    --hand: calc(
+      min(100%, max(232px, 55dvh - 84px), 450px) - 1.35 * var(--table-gain)
+    );
     padding-top: 45px;
   }
   .match.belot-game .belot-main-panel .belot-table-wrapper {
-    width: calc(min(
-      100% - var(--portrait) - 6px,
-      max(248px, 47dvh - 55px),
-      450px
-    ) + var(--table-gain));
+    width: calc(
+      min(100% - var(--portrait) - 6px, max(248px, 47dvh - 55px), 450px) +
+        var(--table-gain)
+    );
     aspect-ratio: 0.97;
   }
   .match.belot-game .belot-table-wrapper > .belot-table {
@@ -590,20 +604,51 @@
     aspect-ratio: 181 / 586;
     margin-bottom: 7px;
   }
+  .match.belot-game .belot-layout {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+  .match.belot-game
+    .belot-table-wrapper
+    .table-player
+    .player-info
+    .profile-name-button {
+    padding: 3px 6px;
+  }
+  .match.belot-game
+    .belot-table-wrapper
+    .table-player:is(.player-left, .player-right)
+    .player-info {
+    top: calc(100% + 15px + var(--table-gain));
+  }
+  .match.belot-game
+    .belot-table-wrapper:has(.in-table-trump-controls)
+    .table-player:is(.player-left, .player-right)
+    .player-info {
+    top: calc(100% + 48px);
+  }
+  .match.belot-game
+    .belot-table-wrapper
+    .table-player
+    .player-info
+    .profile-name-button
+    strong {
+    font-size: 12px;
+    max-width: 22vw;
+  }
+  .match.belot-game .table-player:not(.player-bottom) .match-turn:has(b) {
+    font-size: 0;
+    gap: 0;
+  }
+  .match.belot-game .table-player:not(.player-bottom) .match-turn b {
+    font-size: 12px;
+  }
+  .match .belot-table-wrapper .player-declaration-announcement {
+    pointer-events: none;
+  }
 }
 .match .belot-sidebar-card .result-row > span:first-child {
   font-size: inherit;
-}
-.match.belot-game
-  .belot-table-wrapper
-  .table-player
-  .player-info
-  .profile-name-button {
-  min-width: 0;
-  width: auto;
-  padding: 3px 8px;
-  max-width: none;
-  min-height: 0;
 }
 @media (width >= 768px) {
   /* Prazno mjesto ima istu visinu kao adut, uključujući obrub. */
@@ -641,9 +686,11 @@
     --table-limit: min(118dvh, 1340px);
     --seat-space: 88px;
     /* Desni stupac prati širinu lijevog dok ima mjesta za oba bočna igrača. */
-    --balance: clamp(0px,
+    --balance: clamp(
+      0px,
       100% - var(--sidebar-width) - var(--table-limit) - 2 * var(--seat-space),
-      var(--sidebar-width));
+      var(--sidebar-width)
+    );
     max-width: calc(var(--table-limit) + 2 * var(--sidebar-width) + 300px);
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--balance);
     column-gap: 0;
@@ -670,17 +717,22 @@
     grid-area: 1 / 2 / 3 / 3;
   }
 
-  .match.belot-game .belot-sidebar:has(> .game-chat-panel):not(:has(> .match-trump))::before,
+  .match.belot-game
+    .belot-sidebar:has(> .game-chat-panel):not(:has(> .match-trump))::before,
   .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .match-trump {
     grid-area: 1 / 1;
     margin-top: 6dvh;
   }
 
-  .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .belot-sidebar-card {
+  .match.belot-game
+    .belot-sidebar:has(> .game-chat-panel)
+    > .belot-sidebar-card {
     grid-column: 1;
   }
 
-  .match.belot-game .belot-sidebar:has(> .game-chat-panel) > .belot-sidebar-card,
+  .match.belot-game
+    .belot-sidebar:has(> .game-chat-panel)
+    > .belot-sidebar-card,
   .match.belot-game .belot-sidebar > .game-chat-panel {
     grid-row: 2;
     align-self: start;
@@ -713,7 +765,11 @@
     aspect-ratio: 1.94;
   }
 
-  .match.belot-game .belot-table-wrapper :is(.player-left, .player-right) .player-info strong {
+  .match.belot-game
+    .belot-table-wrapper
+    :is(.player-left, .player-right)
+    .player-info
+    strong {
     max-width: min(10vw, 130px);
   }
 }
@@ -728,7 +784,11 @@
     aspect-ratio: 1.78;
   }
 
-  .match.belot-game .belot-layout:has(.game-chat-panel) .table-player:is(.player-left, .player-right) .player-info strong {
+  .match.belot-game
+    .belot-layout:has(.game-chat-panel)
+    .table-player:is(.player-left, .player-right)
+    .player-info
+    strong {
     max-width: 106px;
   }
 }
@@ -746,19 +806,6 @@
     margin-left: 116px;
   }
 }
-@media (width < 768px) {
-  .match.belot-game .belot-layout {
-    grid-template-columns: minmax(0, 1fr);
-    margin: 0;
-  }
-  .match.belot-game
-    .belot-table-wrapper
-    .table-player
-    .player-info
-    .profile-name-button {
-    padding: 3px 6px;
-  }
-}
 .match .belot-main-panel > .belot-hand-area,
 .match .belot-main-panel > .belot-hand-area .belot-hand {
   overflow: visible;
@@ -773,33 +820,12 @@
   padding: 0;
   min-width: 0;
 }
-@media (width < 768px) {
-  .match.belot-game
-    .belot-table-wrapper
-    .table-player:is(.player-left, .player-right)
-    .player-info {
-    top: calc(100% + 15px + var(--table-gain));
-  }
-  .match.belot-game
-    .belot-table-wrapper:has(.in-table-trump-controls)
-    .table-player:is(.player-left, .player-right)
-    .player-info {
-    top: calc(100% + 48px);
-  }
-  .match.belot-game
-    .belot-table-wrapper
-    .table-player
-    .player-info
-    .profile-name-button
-    strong {
-    font-size: 12px;
-    max-width: 22vw;
-  }
-}
 @media (width < 768px) and (height <= 795px) {
   .match.belot-game .belot-main-panel {
     padding-top: 32px;
-    --hand: calc(min(100%, max(210px, 58dvh - 95px)) - 1.35 * var(--table-gain));
+    --hand: calc(
+      min(100%, max(210px, 58dvh - 95px)) - 1.35 * var(--table-gain)
+    );
   }
   .match.belot-game .belot-main-panel .belot-table-wrapper {
     aspect-ratio: 1.1;
@@ -817,19 +843,6 @@
     .player-info
     .profile-name-button {
     padding: 2px 4px;
-  }
-}
-
-@media (width < 768px) {
-  .match.belot-game .table-player:not(.player-bottom) .match-turn:has(b) {
-    font-size: 0;
-    gap: 0;
-  }
-  .match.belot-game .table-player:not(.player-bottom) .match-turn b {
-    font-size: 12px;
-  }
-  .match .belot-table-wrapper .player-declaration-announcement {
-    pointer-events: none;
   }
 }
 @media (width >= 768px) and (height < 680px) {
