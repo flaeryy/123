@@ -704,6 +704,11 @@
   width: clamp(40px, 5.5vw, 74px);
   min-width: 0;
 }
+@media (width > 1180px) {
+  .player-declaration-cards .played-hungarian-card {
+    width: clamp(44px, 6.05vw, 81.4px);
+  }
+}
 .player-declaration-cards .played-hungarian-card .hungarian-card:disabled {
   display: block;
   width: 100%;
