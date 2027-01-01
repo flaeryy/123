@@ -30,6 +30,7 @@ export const pendingUsernameChanges = new Set<number>();
 
 class RoomManager {
   private rooms = new Map<string, Room>();
+  private userRooms = new Map<number, Room>();
   private playerRooms = new Map<string, string>();
 
   private generateRoomCode(): string {
@@ -47,9 +48,7 @@ class RoomManager {
 
   // Provjerava nalazi li se korisnički račun već u sobi
   private isUserInRoom(userId: number): boolean {
-    return Array.from(this.rooms.values()).some((room) =>
-      room.players.some((player) => player.userId === userId),
-    );
+    return this.userRooms.has(userId);
   }
 
   // Stvaranje nove sobe
@@ -116,6 +115,7 @@ class RoomManager {
 
     this.rooms.set(code, room);
     this.playerRooms.set(socketId, code);
+    this.userRooms.set(userId, room);
 
     return room;
   }
@@ -192,6 +192,7 @@ class RoomManager {
     room.players.push(player);
     this.resetReady(room);
     this.playerRooms.set(socketId, code);
+    this.userRooms.set(userId, room);
 
     return room;
   }
@@ -212,7 +213,9 @@ class RoomManager {
       return null;
     }
 
-    const departingSeat = room.players.find(player => player.id === socketId)?.seat;
+    const departing = room.players.find(player => player.id === socketId);
+    if (departing) this.userRooms.delete(departing.userId);
+    const departingSeat = departing?.seat;
     room.players = room.players.filter((player) => player.id !== socketId);
     this.resetReady(room);
 
@@ -240,6 +243,7 @@ class RoomManager {
 
     for (const player of room.players) {
       this.playerRooms.delete(player.id);
+      this.userRooms.delete(player.userId);
     }
     this.rooms.delete(room.code);
     return room;
@@ -251,9 +255,7 @@ class RoomManager {
   }
 
   getUserRoom(userId: number): Room | undefined {
-    return Array.from(this.rooms.values()).find((room) =>
-      room.players.some((player) => player.userId === userId),
-    );
+    return this.userRooms.get(userId);
   }
 
   // Ponovno poveži postojeće mjesto s novom autentificiranom vezom.

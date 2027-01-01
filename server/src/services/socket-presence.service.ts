@@ -60,8 +60,14 @@ function getAvailablePlayers(): OnlinePlayer[] {
   );
 }
 
+let broadcastPending = false;
 function broadcastAvailablePlayers() {
-  io.emit("available_players_updated", getAvailablePlayers());
+  if (broadcastPending) return;
+  broadcastPending = true;
+  setTimeout(() => {
+    broadcastPending = false;
+    io.emit("available_players_updated", getAvailablePlayers());
+  }, 40);
 }
   function registerPresence(socket: Socket, authenticatedUser: AuthenticatedUser) {
   console.log("Igrač spojen:", socket.id);

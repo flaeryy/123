@@ -29,3 +29,17 @@ test("chat follows a live room, never a reused code", async (t) => {
   await pending;
   assert.equal(emitted, 51);
 });
+
+test("user index follows reconnect, departure and closure", (t) => {
+  const room = roomManager.createRoom("a", 1, "Ana");
+  t.after(() => roomManager.closeRoom(room.code));
+  roomManager.joinRoom("b", 2, "Bozo", room.code, 1);
+  assert.throws(() => roomManager.createRoom("c", 2, "Bozo"));
+  roomManager.reconnectPlayer(2, "b", "c");
+  assert.equal(roomManager.getUserRoom(2), roomManager.getPlayerRoom("c"));
+  roomManager.leaveRoom("c");
+  assert.equal(roomManager.getUserRoom(2), undefined);
+  assert.equal(roomManager.getUserRoom(1), room);
+  roomManager.closeRoom(room.code);
+  assert.equal(roomManager.getUserRoom(1), undefined);
+});

@@ -15,11 +15,11 @@ export function useRoomDirectory(pathname: string, apiUrl: string) {
     let fetching = false;
 
     async function refresh() {
-      if (fetching || controller.signal.aborted) return;
+      if (document.hidden || fetching || controller.signal.aborted) return;
       fetching = true;
 
       try {
-        const response = await fetch(`${apiUrl}/rooms/public`, {
+        const response = await fetch(`${apiUrl}/rooms/public${pathname === "/lobby" ? "?summary=1" : ""}`, {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error("Dohvat soba nije uspio.");
@@ -50,10 +50,12 @@ export function useRoomDirectory(pathname: string, apiUrl: string) {
       }
     }
 
+    document.addEventListener("visibilitychange", refresh);
     void refresh();
     const interval = window.setInterval(() => void refresh(), REFRESH_INTERVAL_MS);
 
     return () => {
+      document.removeEventListener("visibilitychange", refresh);
       controller.abort();
       window.clearInterval(interval);
     };

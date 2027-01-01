@@ -43,9 +43,9 @@ async function loadRankings(period: Period, month: string): Promise<Entry[]> {
 export function registerPublicRoutes(app: FastifyInstance, onlineCount: () => number) {
   app.get("/", async () => ({ message: "Belot server radi!" }));
 
-  app.get("/rooms/public", async () => ({
+  app.get<{ Querystring: { summary?: string } }>("/rooms/public", async (request) => ({
     success: true,
-    rooms: roomManager.listPublicRooms(),
+    ...(request.query.summary === "1" ? {} : { rooms: roomManager.listPublicRooms() }),
     onlineCount: onlineCount(),
     activeGames: roomManager.listActiveGames(),
   }));
