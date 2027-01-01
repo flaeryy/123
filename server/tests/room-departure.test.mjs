@@ -41,7 +41,7 @@ function setup(t, hostSeat = 1) {
     stopTurnTimer: code => timers.stopTurnTimer(code),
     roomWithIpWarnings: value => value,
   });
-  const client = { id: "a", leave: code => emit("leave", code), emit: (name) => emit("private:" + name) };
+  const client = { id: "a", leave: code => emit("leave", code), emit: (name, data) => emit("private:" + name, data) };
   const timers = createGameTimerService({
     activeGames, pendingTrickResolutions: new Set(), pendingDeclarationReveals: new Set(),
     onTimeout: id => cleanup.removeRoomMember(id, client, "timeout"),
@@ -69,7 +69,10 @@ for (const seat of [1, 2, 3, 4]) {
     assert.equal(socketUsers.size, 3);
     assert.equal(activeGames.size + pendingRoomOperations.size, 0);
     assert.equal(events.filter(e => e.event === "game_aborted").length, 1);
-    assert.ok(events.some(e => e.event === "private:turn_timeout"));
+    const aborted = events.find(e => e.event === "game_aborted").data;
+    assert.equal(aborted.reason, "timeout");
+    assert.equal(aborted.message, "Partija je prekinuta zbog neaktivnosti igrača Ana.");
+    assert.equal(events.find(e => e.event === "private:turn_timeout").data.message, aborted.message);
     assert.ok(!events.some(e => e.event === "room_closed" || e.event === "turn_timeout"));
     assert.ok(queries.some(q => q.text.startsWith('delete from "game_players"') && q.values.at(-1) === 1));
     assert.ok(queries.some(q => q.values?.[0] === true && q.values.at(-1) === partner.userId));
@@ -86,6 +89,7 @@ for (const seat of [1, 2, 3, 4]) {
 test("Odlazak igrača zadržava admina, a ponovljeni odlazak nema učinka", async t => {
   const { cleanup, room, events } = setup(t);
   assert.equal(await cleanup.removeRoomMember("b"), true);
+  assert.equal(events.find(e => e.event === "game_aborted").data.reason, "leave");
   assert.equal(await cleanup.removeRoomMember("b"), false);
   assert.equal(room.status, "waiting");
   assert.deepEqual(room.players.filter(p => p.isHost).map(p => p.id), ["a"]);

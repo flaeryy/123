@@ -169,14 +169,20 @@ export function useSocketEvents({
     }
 
     // Partija je prekinuta.
-    function handleGameAborted(data: { room: Room; message: string }) {
-      setTurnTimeout(null);
+    function handleGameAborted(data: { room: Room; message: string; reason?: "timeout" | "leave" }) {
       setPendingBelaCard(null);
       setTrickCollectWinner(null);
       setCurrentRoom(data.room);
+      setError("");
+      if (data.reason === "timeout") {
+        // Keep the table visible while GameScreen shows the interruption notice.
+        setMessage("");
+        setTurnTimeout({ message: data.message, own: false });
+        return;
+      }
+      setTurnTimeout(null);
       setGameState(null);
       setGameStarted(false);
-      setError("");
       setMessage(data.message);
       router.replace(`/room/${data.room.code}`);
     }

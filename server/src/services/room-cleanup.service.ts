@@ -58,7 +58,7 @@ async function removeRoomMember(
     if (!departingPlayer) return false;
     const userId = departingPlayer.userId;
     const message = reason === "timeout"
-      ? `Igraču ${departingPlayer.username} isteklo je vrijeme za potez. Partija je prekinuta.`
+      ? `Partija je prekinuta zbog neaktivnosti igrača ${departingPlayer.username}.`
       : `${departingPlayer.username} je napustio igru. Partija je prekinuta.`;
 
     let updatedRoom = roomManager.leaveRoom(socketId);
@@ -149,7 +149,7 @@ async function removeRoomMember(
     if (updatedRoom) {
       const view = roomWithIpWarnings(updatedRoom);
       if (gameWasInProgress) {
-        io.to(roomCode).emit("game_aborted", { room: view, message });
+        io.to(roomCode).emit("game_aborted", { room: view, message, reason });
       }
       io.to(roomCode).emit("room_updated", view);
     } else {

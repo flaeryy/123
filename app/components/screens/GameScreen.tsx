@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import { useEffect, type ReactNode, type RefObject } from "react";
 import type { useRouter } from "next/navigation";
 import type { Socket } from "socket.io-client";
 import type { User, Room, ClientGameState } from "../../types/belot";
@@ -70,6 +70,19 @@ export default function GameScreen({
   submitDeclarations,
   startNextDeal,
 }: Props) {
+  const roomCode = currentRoom?.code;
+  useEffect(() => {
+    if (!turnTimeout || turnTimeout.own || !roomCode) return;
+
+    const timer = window.setTimeout(() => {
+      setTurnTimeout(null);
+      setGameState(null);
+      setGameStarted(false);
+      router.replace(`/room/${roomCode}`);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [turnTimeout, roomCode, router, setTurnTimeout, setGameState, setGameStarted]);
+
   const { chatMessages, chatInput, setChatInput, sendChatMessage } = chat;
   return (
       <main className="game-only-page">
@@ -99,11 +112,12 @@ export default function GameScreen({
                 maxWidth: 420,
               }}
             >
-              <h2>
-                {turnTimeout.own
-                  ? "Izbačeni ste zbog neaktivnosti."
-                  : turnTimeout.message}
+              <h2 style={{ color: "#f5d477", fontSize: 22, marginBottom: 10 }}>
+                Kraj partije
               </h2>
+              <p style={{ overflowWrap: "anywhere", marginBottom: 16 }}>
+                {turnTimeout.message}
+              </p>
               {turnTimeout.own ? (
                 <button
                   type="button"
@@ -119,7 +133,7 @@ export default function GameScreen({
                   Povratak u lobby
                 </button>
               ) : (
-                <p>Povratak u lobby...</p>
+                <p style={{ color: "#c5dcd2" }}>Povratak u sobu…</p>
               )}
             </div>
           </div>
