@@ -1,0 +1,174 @@
+.belot-home {
+  min-height: 100vh;
+  background: #f1f8f3;
+  color: #20372b;
+}
+.belot-home-header {
+  min-height: 76px;
+  padding: 12px clamp(20px, 5vw, 76px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--lobby-border);
+}
+.belot-home-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--lobby-green);
+  text-decoration: none;
+  font-size: 25px;
+}
+.belot-home-header-actions,
+.belot-home-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.belot-home-profile-link {
+  color: #20372b;
+  text-decoration: none;
+  font-weight: 700;
+}
+.belot-home-small-avatar,
+.belot-home-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e0f3e6;
+  color: var(--lobby-green);
+  font-weight: 800;
+}
+.belot-home-small-avatar {
+  width: 40px;
+  height: 40px;
+}
+.belot-home-content {
+  width: min(1100px, calc(100% - 32px));
+  margin: 36px auto;
+}
+.belot-home-user-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 26px;
+  border: 1px solid var(--lobby-border);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: var(--lobby-shadow);
+}
+.belot-home-avatar {
+  width: 60px;
+  height: 60px;
+  font-size: 25px;
+}
+.belot-home-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+.belot-home-user-info strong {
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.belot-home-user-info span {
+  color: #758a7e;
+  font-size: 13px;
+}
+.belot-home-online {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 30px;
+  background: #e6f6eb;
+  color: #16834b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.belot-home-online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1db568;
+}
+.belot-home-enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 24px;
+  border-radius: 12px;
+  background: var(--lobby-green);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+.belot-home-enter {
+  margin-top: 22px;
+}
+@media (max-width: 620px) {
+  .belot-home-user-card {
+    padding: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .belot-home-user-info strong {
+    font-size: 15px;
+  }
+
+  .belot-home-avatar {
+    width: 46px;
+    height: 46px;
+  }
+}
+.belot-home-rooms {
+  margin-top: 28px;
+  overflow: hidden;
+  border: 1px solid var(--lobby-border);
+  border-radius: 20px;
+  background: white;
+}
+.belot-home-rooms-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 26px;
+  background: var(--lobby-green);
+  color: white;
+}
+.belot-home-rooms-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: white;
+}
+.belot-home-rooms-header span {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.belot-home-rooms-content {
+  padding: 18px;
+}
+.belot-home-room-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.belot-home-rooms-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 35px 15px;
+  color: #758a7e;
+  text-align: center;
+}
+.belot-home-rooms-notice p {
+  margin: 0;
+}

@@ -1,0 +1,323 @@
+.connection-status {
+  margin: 8px 0 16px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.offline-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #bd665b;
+  margin-left: auto;
+}
+.lobby-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 22px 0;
+  text-align: left;
+}
+.lobby-section h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.lobby-section p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+.lobby-section label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+.lobby-section input,
+.lobby-section select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: #142c24;
+  color: #fff;
+  font: inherit;
+}
+.room-code {
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: rgba(201, 169, 97, 0.16);
+  color: #d9bd7b;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.public-room-list {
+  flex-direction: column;
+}
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.seat > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.seat strong {
+  font-size: 0.88rem;
+}
+.seat span {
+  font-size: 0.76rem;
+  opacity: 0.72;
+}
+.lobby-section .primary-button,
+.lobby-section .secondary-button {
+  width: 100%;
+}
+.lobby-dashboard .online-dot,
+.lobby-dashboard .offline-dot {
+  display: block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  margin-left: 1px;
+}
+.lobby-dashboard-content {
+  margin: 0 auto;
+  padding: clamp(30px, 5vw, 64px) clamp(20px, 5vw, 72px) 72px;
+}
+.lobby-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 20px;
+}
+.lobby-dashboard .lobby-section label {
+  color: #aab8ad;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.lobby-dashboard .lobby-section input,
+.lobby-dashboard .lobby-section select {
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid rgba(224, 235, 225, 0.13);
+  border-radius: 7px;
+  background: rgba(5, 17, 12, 0.4);
+  color: var(--lobby-ink);
+  font-size: 13px;
+}
+.lobby-dashboard .lobby-section input:focus,
+.lobby-dashboard .lobby-section select:focus {
+  border-color: rgba(220, 193, 124, 0.58);
+  outline: 2px solid rgba(220, 193, 124, 0.12);
+}
+.lobby-dashboard .lobby-section .primary-button,
+.lobby-dashboard .lobby-section .secondary-button {
+  min-height: 47px;
+  margin-top: 3px;
+  font-size: 11px;
+}
+.public-room-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px;
+}
+.lobby-dashboard .public-room-list {
+  display: grid;
+  min-width: 680px;
+  gap: 0;
+  border-top: 1px solid rgba(224, 235, 225, 0.1);
+}
+@media (max-width: 900px) {
+  .lobby-dashboard .public-room-list {
+    min-width: 0;
+    border-top: 0;
+  }
+}
+@container (max-width: 700px) {
+  .lobby-dashboard .public-room-list {
+    min-width: 0;
+    border-top: 0;
+  }
+}
+.empty-room-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  border-radius: 8px;
+  text-align: center;
+}
+.empty-room-list strong {
+  font-size: 14px;
+}
+.empty-room-list p {
+  max-width: 240px;
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .lobby-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .lobby-dashboard-content {
+    padding: 30px 16px 48px;
+  }
+
+  .public-room-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lobby-dashboard .lobby-new-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.lobby-main-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.lobby-create-button,
+.lobby-code-button {
+  min-height: 64px;
+  padding: 14px 22px;
+  border-radius: 16px;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lobby-create-button {
+  border: 1px solid var(--lobby-green);
+  background: var(--lobby-green);
+  color: white;
+}
+.lobby-code-button {
+  border: 2px solid var(--lobby-green);
+  background: white;
+  color: var(--lobby-green);
+}
+.lobby-main-actions button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.lobby-available-section {
+  overflow: hidden;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 8px 26px rgba(18, 71, 43, 0.1);
+}
+.lobby-available-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 26px;
+  background: var(--lobby-green);
+  color: white;
+}
+.lobby-available-heading h2 {
+  margin: 0;
+  color: white;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+}
+.lobby-available-heading > span {
+  padding: 7px 16px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+}
+.lobby-available-content {
+  padding: 18px;
+}
+.lobby-dashboard .lobby-available-content .public-room-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+  border: 0;
+}
+@media (max-width: 620px) {
+  .lobby-main-actions {
+    gap: 10px;
+  }
+
+  .lobby-create-button,
+  .lobby-code-button {
+    min-height: 54px;
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .lobby-available-heading {
+    padding: 16px;
+  }
+
+  .lobby-available-heading h2 {
+    font-size: 18px;
+  }
+}
+.lobby-dashboard {
+  --lobby-ink: #20372b;
+  --lobby-muted: #758a7e;
+  --lobby-line: #dce9df;
+
+  background: #f3f8f4;
+  color: #20372b;
+  min-height: 100vh;
+}
+.lobby-dashboard-content {
+  width: min(1100px, 100%);
+  padding-top: 35px;
+}
+.lobby-available-section {
+  border: 1px solid var(--lobby-border);
+}
+.lobby-available-content {
+  background: #ffffff;
+}
+.empty-room-list {
+  border: 1px dashed #d3e5d8;
+  background: #f8fbf9;
+  min-height: 180px;
+}
+.empty-room-list strong {
+  color: #20372b;
+}
+.empty-room-list p {
+  color: #758a7e;
+  opacity: 1;
+}
+.lobby-dashboard .lobby-workspace.lobby-new-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  gap: 24px;
+}
+.lobby-dashboard .lobby-main-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+.lobby-dashboard .lobby-available-section {
+  width: 100%;
+}
