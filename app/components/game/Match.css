@@ -677,6 +677,10 @@
   }
 }
 @media (width > 1180px) {
+  .match.belot-game .belot-table .played-cards {
+    --played-width: min(13.2cqw, 12.1dvh, 130px);
+  }
+
   .belot-game.match {
     padding: clamp(10px, 1.6dvh, 22px) 20px;
   }
