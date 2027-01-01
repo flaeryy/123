@@ -79,7 +79,7 @@ export default function GameScreen({
       setGameState(null);
       setGameStarted(false);
       router.replace(`/room/${roomCode}`);
-    }, 3000);
+    }, 5000);
     return () => window.clearTimeout(timer);
   }, [turnTimeout, roomCode, router, setTurnTimeout, setGameState, setGameStarted]);
 
