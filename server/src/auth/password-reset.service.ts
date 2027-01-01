@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNotNull, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
@@ -34,7 +35,7 @@ export async function requestPasswordReset(rawEmail: string) {
   const url = new URL("/reset-password", process.env.FRONTEND_URL ?? "http://localhost:3000");
   url.hash = token;
   try {
-    await sendEmail(email, "Resetiranje Belot lozinke",
+    await sendEmail(email, `${APP_NAME} – resetiranje lozinke`,
       `<h2>Resetiranje lozinke</h2><p><a href="${url.toString()}">Postavi novu lozinku</a></p><p>Poveznica vrijedi 30 minuta. Ako nisi zatražio resetiranje, zanemari ovu poruku.</p>`);
   } catch {
     // Isti odgovor i za nepostojeći račun i za grešku dostave.

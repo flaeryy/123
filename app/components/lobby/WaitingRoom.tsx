@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "../../../server/src/brand";
 import LeaveButton from "../game/GameDialogs/LeaveButton";
 import SoundToggle from "../common/SoundToggle";
 import type { Room } from "../../types/belot";
@@ -225,7 +226,7 @@ export default function WaitingRoom({
     <main className="waiting-room-screen">
       <header className="waiting-room-topbar">
         <div className="waiting-room-brand">
-          <Cards images={aces} /> BELOT
+          <Cards images={aces} /> {APP_NAME}
         </div>
         <div className="waiting-room-topbar-meta">
           <SoundToggle />

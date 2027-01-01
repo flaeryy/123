@@ -54,6 +54,7 @@
 }
 
 .belot-header-brand-text strong {
+  white-space: nowrap;
   color: #187b47;
   font-size: 25px;
   font-weight: 850;

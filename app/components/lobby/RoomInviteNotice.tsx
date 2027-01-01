@@ -45,7 +45,7 @@ export default function RoomInviteNotice({
       </div>
       <div className="room-invite-body">
         <strong>{roomInvite.hostName} te poziva u sobu</strong>
-        <p>Želiš li se pridružiti i zaigrati Belot?</p>
+        <p>Želiš li se pridružiti i zaigrati belot?</p>
         <div className="room-invite-actions">
           <button
             className="room-invite-decline"

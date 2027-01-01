@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "../../../server/src/brand";
 import Icon from "./Icon";
 import SoundToggle from "../common/SoundToggle";
 import Link from "next/link";
@@ -55,7 +56,7 @@ export default function LobbyHeader({
           </div>
 
           <div className="belot-header-brand-text">
-            <strong>BELOT</strong>
+            <strong>{APP_NAME}</strong>
 
           </div>
         </Link>

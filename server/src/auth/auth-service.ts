@@ -1,4 +1,5 @@
 
+import { APP_NAME } from "../brand.js";
 import { randomBytes, createHash } from "node:crypto";
 import { and, eq, isNull, gt } from "drizzle-orm";
 import { OAuth2Client } from "google-auth-library";
@@ -177,9 +178,9 @@ export async function registerUser(
   try {
     await sendEmail(
       email,
-      "Potvrdi svoju Belot registraciju",
+      `${APP_NAME} – potvrdi registraciju`,
       `
-        <h2>Dobrodošao u Belot!</h2>
+        <h2>Dobrodošao u ${APP_NAME}</h2>
         <p>Za potvrdu svoje e-mail adrese klikni na poveznicu:</p>
         <p><a href="${verificationUrl.toString()}">Potvrdi e-mail adresu</a></p>
         <p>Poveznica vrijedi 30 minuta.</p>

@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand.js";
 import { registerPractice } from "./bots/practice.js";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
@@ -118,7 +119,7 @@ const start = async () => {
       host: "0.0.0.0",
     });
 
-    console.log("Belot server radi na portu 3001");
+    console.log(`${APP_NAME} Server radi na portu 3001`);
   } catch (error) {
     app.log.error(error);
     await pool.end();

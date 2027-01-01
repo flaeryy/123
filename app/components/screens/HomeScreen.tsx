@@ -1,3 +1,4 @@
+import { APP_NAME } from "../../../server/src/brand";
 import { useState } from "react";
 import Icon from "../lobby/Icon";
 import Rankings from "../lobby/Rankings";
@@ -88,7 +89,7 @@ export default function HomeScreen({
                 <img className="belot-logo-ace ace-acorn" src="/cards/acorn/acorn-ace.png" alt="" />
                 <img className="belot-logo-ace ace-leaf" src="/cards/leaf/leaf-ace.png" alt="" />
               </div>
-              <div className="belot-header-brand-text"><strong>BELOT</strong></div>
+              <div className="belot-header-brand-text"><strong>{APP_NAME}</strong></div>
             </Link>
             <nav className="club-nav" aria-label="Pregled igre">
               <span><i />{onlineCount === null ? "Povezivanje…" : `${onlineCount} online`}</span>
@@ -170,7 +171,7 @@ export default function HomeScreen({
               <img className="belot-logo-ace ace-leaf" src="/cards/leaf/leaf-ace.png" alt="" />
             </div>
             <div className="belot-header-brand-text">
-              <strong>BELOT</strong>
+              <strong>{APP_NAME}</strong>
               <small>Online kartaška igra</small>
             </div>
           </Link>
@@ -194,7 +195,7 @@ export default function HomeScreen({
 
               <div className="belot-home-user-info">
                 <strong>{user.username}</strong>
-                <span>Belot igrač</span>
+                <span>Igrač belota</span>
               </div>
 
               <div className="belot-home-online">

@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "../server/src/brand";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
@@ -11,7 +12,7 @@ export default function PersistentAppShell({ children }: { children: ReactNode }
   if (pathname === "/forgot-password" || pathname === "/reset-password") return <>{children}</>;
   return (
     <>
-      <Suspense fallback={<div className="route-loading">Belot se učitava...</div>}>
+      <Suspense fallback={<div className="route-loading">Učitavanje aplikacije {APP_NAME}</div>}>
         <AppShellContext.Provider value={true}>
           <Home />
         </AppShellContext.Provider>

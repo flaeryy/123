@@ -1,3 +1,4 @@
+import { APP_NAME } from "../../../server/src/brand";
 import { useState } from "react";
 import type { RefObject, Dispatch, SetStateAction, FormEvent } from "react";
 import type { User, Room, RoomInvite, Mode } from "../../types/belot";
@@ -128,7 +129,7 @@ export default function LegacyScreen({
       <header className="topbar">
         <Link className="brand" href={user ? "/lobby" : "/login"}>
           <span className="brand-mark">♠</span>
-          <span>BELOT</span>
+          <span>{APP_NAME}</span>
         </Link>
         <span className="topbar-label">HRVATSKI KLASIČNI BELOT</span>
       </header>
@@ -148,7 +149,7 @@ export default function LegacyScreen({
 
           <p className="hero-description">
             Okupi četiri igrača, odaberi svoju sobu i pokaži tko najbolje
-            poznaje Belot.
+            poznaje belot.
           </p>
 
           <div className="suit-decoration" aria-hidden="true">
@@ -400,7 +401,7 @@ export default function LegacyScreen({
               <p className="terms-note">
                 {mode === "login"
                   ? "Nemaš račun? Odaberi registraciju iznad."
-                  : "Registracijom potvrđuješ da želiš igrati po pravilima Belota."}
+                  : "Registracijom potvrđuješ da želiš igrati po pravilima belota."}
               </p>
             </>
           )}
@@ -408,7 +409,7 @@ export default function LegacyScreen({
       </section>
 
       <footer className="footer">
-        <span>BELOT ONLINE</span>
+        <span>{APP_NAME}</span>
         <span>ČETIRI IGRAČA. DVA PARA. JEDNA POBJEDA.</span>
       </footer>
     </main>

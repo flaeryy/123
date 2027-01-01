@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand.js";
 import type { FastifyInstance } from "fastify";
 import { gamePlayers, games, users } from "../db/schema.js";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
@@ -41,7 +42,7 @@ async function loadRankings(period: Period, month: string): Promise<Entry[]> {
 }
 
 export function registerPublicRoutes(app: FastifyInstance, onlineCount: () => number) {
-  app.get("/", async () => ({ message: "Belot server radi!" }));
+  app.get("/", async () => ({ message: `${APP_NAME} Server radi.` }));
 
   app.get<{ Querystring: { summary?: string } }>("/rooms/public", async (request) => ({
     success: true,
