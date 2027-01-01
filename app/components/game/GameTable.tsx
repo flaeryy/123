@@ -9,7 +9,7 @@ import HungarianCard from "./HungarianCard";
 import GameToast from "./GameToast";
 import { GameDialogs } from "./GameDialogs/GameDialogs";
 import ChatPanel from "../chat/ChatPanel";
-import SharedIpWarning from "../common/SharedIpWarning";
+import PlayerSeat from "./PlayerSeat";
 import type { ChatMessage } from "../chat/chat.types";
 
 import type { BelotSuit, BelotRank, BelotCard, TablePlayer, PlayedCard } from "../../types/belot";
@@ -251,8 +251,6 @@ export default function GameTable({
   onSubmitDeclarations,
   onStartNextDeal,
 }: GameTableProps) {
-  const profileHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); }, []);
   // Zvuk samo pri dolasku na vlastiti potez, ne pri svakom renderu.
   const lastTurnSoundKey = useRef<string | null>(null);
   const ownTurnSoundKey =
@@ -328,21 +326,6 @@ export default function GameTable({
     return () => window.removeEventListener("keydown", handleEscape);
   }, [mobilePanel, latestIncomingId]);
 
-  const [turnNow, setTurnNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (turnDeadline == null) return;
-    const updateTime = () => {
-      const now = Date.now();
-      setTurnNow(now);
-      if (now >= turnDeadline) clearInterval(timer);
-    };
-    const timer = setInterval(updateTime, 100);
-    updateTime();
-    return () => clearInterval(timer);
-  }, [turnDeadline]);
-  const turnFraction = turnDeadline != null && turnDuration
-    ? Math.max(0, Math.min(1, (turnDeadline - turnNow) / (turnDuration * 1000)))
-    : null;
   const [playerAvatars, setPlayerAvatars] = useState<Record<string, number>>({});
   const playerNamesKey = players.filter(p => !practicePanel || p.id === viewerId).map((player) => player.username).join("|");
 
@@ -440,7 +423,6 @@ export default function GameTable({
   const legalCards = canPlay && phase === "playing" && trump && playedCards.length < 4
     ? getLegalCards(hand, playedCards[0]?.card.suit ?? null, trump, playedCards)
     : [];
-  const seconds = turnDeadline == null ? null : Math.max(0, Math.ceil((turnDeadline - turnNow) / 1000));
   const trumpInfo = trump ? (
     <div className="match-trump">
       <img src={SUITS[trump].icon} alt={SUITS[trump].name} />
@@ -656,41 +638,24 @@ export default function GameTable({
               <GameToast message={gameNotice} onClose={() => onCloseGameNotice?.()} />
             </div>}
             <div className="table-players">
-            {sortedPlayers.map((player, index) => {
-              const position = positions[index];
-              const isCurrent = player.id === currentPlayerId;
-
-              return (
-                <div
-                  key={player.id}
-                  className={`table-player player-${position} ${
-                    isCurrent ? "active-player" : ""
-                  }`}
-                >
-                  <div className="player-avatar" role="button" tabIndex={0} aria-label={`Profil igrača ${player.username}`} onMouseEnter={(event) => { const anchor = event.currentTarget.getBoundingClientRect(); if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); profileHoverTimer.current = setTimeout(() => onOpenProfile?.(player.username, anchor), 500); }} onMouseLeave={() => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); onCloseProfile?.(); }} onClick={(event) => { if (profileHoverTimer.current) clearTimeout(profileHoverTimer.current); onOpenProfile?.(player.username, event.currentTarget.getBoundingClientRect()); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpenProfile?.(player.username, event.currentTarget.getBoundingClientRect()); } }} style={isCurrent && turnFraction !== null ? {
-                    borderColor: "transparent",
-                    background: `linear-gradient(#181c20, #181c20) padding-box, conic-gradient(#ffcf54 ${turnFraction * 360}deg, #173a2d 0deg) border-box`,
-                    boxShadow: "0 0 14px #fbc94566",
-                  } : undefined}>
-                    <img
-                      src={`/avatars/avatar-${String(practicePanel && player.id !== viewerId ? [1, 3, 4, 2][player.seat] : playerAvatars[player.username] ?? 1).padStart(2, "0")}.png`}
-                      alt={player.username}
-                      className="man"
-                      onError={(event) => {
-                        const image = event.currentTarget;
-                        if (!image.src.endsWith("/avatars/avatar-01.png")) image.src = "/avatars/avatar-01.png";
-                      }}
-                    />
-                  </div>
-                  <SharedIpWarning visible={player.sameIpWarning} />
-                  {player.isDealer && <span className="match-dealer" title="Djelitelj" aria-label="Djelitelj">D</span>}
-                  <div className="player-info">
-                    <span className="profile-name-button" style={{ cursor: "default" }}><strong>{player.username}</strong></span>
-                    {isCurrent && <span className="match-turn">Na potezu{seconds !== null && <b>{seconds} s</b>}</span>}
-                  </div>
-                </div>
-              );
-            })}
+              {sortedPlayers.map((player, index) => {
+                const isCurrent = player.id === currentPlayerId;
+                return (
+                  <PlayerSeat
+                    key={player.id}
+                    player={player}
+                    position={positions[index]}
+                    avatarId={practicePanel && player.id !== viewerId
+                      ? [1, 3, 4, 2][player.seat]
+                      : playerAvatars[player.username] ?? 1}
+                    isCurrent={isCurrent}
+                    turnDeadline={isCurrent ? turnDeadline : null}
+                    turnDuration={turnDuration}
+                    onOpenProfile={onOpenProfile}
+                    onCloseProfile={onCloseProfile}
+                  />
+                );
+              })}
 
             </div>
             {belaDecisionOpen && pendingBelaCard && (

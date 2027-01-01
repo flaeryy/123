@@ -701,18 +701,6 @@
   }
 }
 
-/* PORUKA KAD NEMA KARATA */
-
-.belot-table .empty-table-message {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: rgba(232, 238, 232, 0.7);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
 /* KARTE U RUCI */
 
 .belot-hand-area {
@@ -1846,4 +1834,5 @@
     transform: translateX(-50%);
   }
 }
+
 
