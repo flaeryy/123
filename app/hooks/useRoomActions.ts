@@ -30,11 +30,11 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
     turnDuration: 15 | 30 | 45;
     gameType: "prolaz" | "dosta";
     targetScore: 201 | 501 | 701 | 1001;
-  }) {
+  }, onError: (message: string) => void = setError) {
     const socket = socketRef.current;
 
     if (!socket?.connected) {
-      setError("Nisi povezan s poslužiteljem.");
+      onError("Nisi povezan s poslužiteljem.");
       return;
     }
 
@@ -53,7 +53,7 @@ export function useRoomActions({ socketRef, router, currentRoom, roomCode, isPub
         setLoading(false);
 
         if (!response.success || !response.room) {
-          setError(response.message ?? "Stvaranje sobe nije uspjelo.");
+          onError(response.message ?? "Stvaranje sobe nije uspjelo.");
           return;
         }
 

@@ -13,7 +13,10 @@ type RoomSettings = {
   setIsPublic: (value: boolean) => void;
   setMinRating: (value: string) => void;
   setRoomCode: (value: string) => void;
-  createRoom: (settings: Pick<Room, "turnDuration" | "gameType" | "targetScore">) => void;
+  createRoom: (
+    settings: Pick<Room, "turnDuration" | "gameType" | "targetScore">,
+    onError?: (message: string) => void,
+  ) => void;
   joinRoom: (code?: string, onError?: (message: string) => void) => void;
 };
 

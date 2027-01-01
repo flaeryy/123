@@ -24,7 +24,10 @@ type LobbyProps = {
   onPublicChange: (value: boolean) => void;
   onMinRatingChange: (value: string) => void;
   onRoomCodeChange: (value: string) => void;
-  onCreateRoom: (settings: { turnDuration: 15 | 30 | 45; gameType: "prolaz" | "dosta"; targetScore: 201 | 501 | 701 | 1001 }) => void;
+  onCreateRoom: (
+    settings: Pick<Room, "turnDuration" | "gameType" | "targetScore">,
+    onError?: (message: string) => void,
+  ) => void;
   onJoinRoom: (code?: string, onError?: (message: string) => void) => void;
   onOpenProfile?: (userId: number, anchor?: DOMRect) => void;
   onCloseProfile?: () => void;
@@ -67,12 +70,20 @@ export default function Lobby({
   const [gameType, setGameType] = useState<"prolaz" | "dosta">("prolaz");
   const [targetScore, setTargetScore] = useState<201 | 501 | 701 | 1001>(1001);
 
-  const [joinError, setJoinError] = useState("");
-  const joinAttempt = useRef(0);
+  const [panelError, setPanelError] = useState("");
+  const panelAttempt = useRef(0);
+
+  function beginPanelRequest() {
+    setPanelError("");
+    const attempt = ++panelAttempt.current;
+    return (message: string) => {
+      if (attempt === panelAttempt.current) setPanelError(message);
+    };
+  }
 
   function closePanel() {
-    joinAttempt.current++;
-    setJoinError("");
+    panelAttempt.current++;
+    setPanelError("");
     setActivePanel(null);
   }
 
@@ -163,7 +174,7 @@ export default function Lobby({
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!loading && socketConnected) {
-                    onCreateRoom({ turnDuration, gameType, targetScore });
+                    onCreateRoom({ turnDuration, gameType, targetScore }, beginPanelRequest());
                   }
                 }}
               >
@@ -231,6 +242,9 @@ export default function Lobby({
                   ))}
                 </fieldset>
 
+                {panelError && (
+                  <div className="lobby-create-error" role="alert">{panelError}</div>
+                )}
                 <button
                   type="submit"
                   className="lobby-modal-confirm"
@@ -249,11 +263,7 @@ export default function Lobby({
                     !loading &&
                     socketConnected
                   ) {
-                    setJoinError("");
-                    const attempt = ++joinAttempt.current;
-                    onJoinRoom(roomCode, (message) => {
-                      if (attempt === joinAttempt.current) setJoinError(message);
-                    });
+                    onJoinRoom(roomCode, beginPanelRequest());
                   }
                 }}
               >
@@ -264,11 +274,11 @@ export default function Lobby({
                     id="lobby-room-code"
                     className="lobby-code-input"
                     value={roomCode}
-                    aria-invalid={!!joinError}
+                    aria-invalid={!!panelError}
                     aria-describedby="lobby-code-feedback"
                     onChange={(event) => {
-                      joinAttempt.current++;
-                      setJoinError("");
+                      panelAttempt.current++;
+                      setPanelError("");
                       onRoomCodeChange(event.target.value.replace(/\D/g, "").slice(0, 4));
                     }}
                     placeholder="1234"
@@ -279,8 +289,8 @@ export default function Lobby({
                     autoFocus
                   />
 
-                  <small id="lobby-code-feedback" role={joinError ? "alert" : undefined}>
-                    {joinError || "Unesi četveroznamenkastu šifru koju ti je poslao domaćin."}
+                  <small id="lobby-code-feedback" role={panelError ? "alert" : undefined}>
+                    {panelError || "Unesi četveroznamenkastu šifru koju ti je poslao domaćin."}
                   </small>
                 </div>
 

@@ -110,6 +110,14 @@
   border-color: #b42318;
   box-shadow: 0 0 0 3px #b423181a;
 }
+.lobby-create-error {
+  padding: 10px 12px;
+  background: #fff1f0;
+  border: 1px solid #ffc9c4;
+  border-radius: 9px;
+  text-align: center;
+}
+.lobby-create-error,
 .lobby-field small[role="alert"] {
   color: #b42318;
   font-size: 14px;
