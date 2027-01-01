@@ -63,7 +63,7 @@ export default function LobbyHeader({
         <nav className="club-nav" aria-label="Pregled igre">
           <span><i />{socketConnected && onlineCount !== null ? onlineCount + " online" : "Povezivanje…"}</span>
           <button onClick={openRanking}><Icon name="cup" />Rang-lista</button>
-          <button onClick={onOpenProfile}><Icon name="chart" />Moja statistika</button>
+          <button onClick={onOpenProfile}><Icon name="chart" />Prikaz profila</button>
         </nav>
         <div className="belot-header-right">
           <details className="club-alerts" onBlur={e => {
@@ -74,23 +74,20 @@ export default function LobbyHeader({
           </details>
           <SoundToggle />
           <div className="belot-header-user">
-            <button type="button" className="belot-header-avatar belot-header-avatar-button" onClick={onOpenProfile} aria-label={`Otvori profil ${username}`} title="Moj profil">
-              <img
-                src={`/avatars/avatar-${String(avatarId).padStart(2, "0")}.png`}
-                alt={`Avatar ${username}`}
-                style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }}
-              />
-            </button>
-
+            <img
+              className="belot-header-avatar"
+              src={`/avatars/avatar-${String(avatarId).padStart(2, "0")}.png`}
+              alt=""
+            />
             <div className="belot-header-user-info">
-              <button type="button" className="profile-name-button" onClick={onOpenProfile}><strong>{username}</strong></button>
+              <strong>{username}</strong>
               <span>
                 <i
                   className={`belot-header-status ${
                     socketConnected ? "online" : "offline"
                   }`}
                 />
-                {rating ? "Rejting " + rating : "Online"}
+                {rating != null ? `Rejting ${rating}` : socketConnected ? "Online" : "Povezivanje…"}
               </span>
             </div>
           </div>
